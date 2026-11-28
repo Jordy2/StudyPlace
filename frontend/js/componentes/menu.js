@@ -42,7 +42,7 @@ const MenuComponente = {
       case 'mentor':
         items.push(
           { texto: 'Mi Disponibilidad', url: rutas.disponibilidad },
-          { texto: 'Solicitudes', url: rutas.solicitudes }
+          { texto: 'Mis Reservas', url: rutas.reservas }
         );
         break;
 

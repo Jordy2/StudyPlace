@@ -10,4 +10,7 @@ interface GamificacionServicioInterface {
 
   /** Retorna nivel, xp actual y datos para la barra de progreso. */
   public function calcularNivel(int $xp): array;
+
+  /** Retorna el resumen de logros del Primer Parcial (nivel, XP, historial y reglas). */
+  public function obtenerResumenLogros(int $usuarioId): array;
 }

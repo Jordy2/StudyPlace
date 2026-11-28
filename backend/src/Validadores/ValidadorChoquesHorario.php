@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Validadores;
+
+use App\Contratos\ReservaRepositorioInterface;
+use App\Contratos\ValidadorReservaInterface;
+use InvalidArgumentException;
+
+class ValidadorChoquesHorario implements ValidadorReservaInterface {
+  public function __construct(private ReservaRepositorioInterface $reservaRepo) {}
+
+  public function soporta(string $fase): bool {
+    return $fase === 'crear_transaccion' || $fase === 'unirse';
+  }
+
+  public function validar(array $contexto): void {
+    $fase = (string) ($contexto['fase'] ?? '');
+    $estudianteId = (int) ($contexto['estudiante_id'] ?? 0);
+    $fecha = (string) ($contexto['fecha'] ?? '');
+    $inicio = (string) ($contexto['hora_inicio'] ?? '');
+    $fin = (string) ($contexto['hora_fin'] ?? '');
+
+    if ($fase === 'crear_transaccion') {
+      $mentorId = (int) ($contexto['mentor_id'] ?? 0);
+      if ($this->reservaRepo->existeChoqueMentor($mentorId, $fecha, $inicio, $fin)) {
+        throw new InvalidArgumentException('El mentor ya tiene una reserva en ese horario.');
+      }
+    }
+
+    if ($this->reservaRepo->existeChoqueEstudiante($estudianteId, $fecha, $inicio, $fin)) {
+      throw new InvalidArgumentException('Ya tienes otra tutoría en ese horario.');
+    }
+  }
+}

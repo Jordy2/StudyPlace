@@ -103,12 +103,16 @@ ON DUPLICATE KEY UPDATE
 
 -- Datos semilla iniciales para espacios (RF8)
 INSERT INTO `espacios` (`nombre`, `tipo`, `capacidad`, `ubicacion`, `enlace_virtual`, `estado`)
-VALUES
-  ('Aula 104 - Edificio Central', 'fisico', 25, 'Facultad de Ingeniería, Piso 1', NULL, 'activo'),
-  ('Laboratorio de Cómputo B', 'fisico', 20, 'Edificio de Tecnologías, Piso 2', NULL, 'activo'),
-  ('Sala Virtual Google Meet 1', 'virtual', NULL, NULL, 'https://meet.google.com/abc-defg-hij', 'activo'),
-  ('Sala Virtual Zoom Académica', 'virtual', NULL, NULL, 'https://zoom.us/j/1234567890', 'activo')
-ON DUPLICATE KEY UPDATE `nombre` = VALUES(`nombre`);
+SELECT e.nombre, e.tipo, e.capacidad, e.ubicacion, e.enlace_virtual, 'activo'
+FROM (
+  SELECT 'Aula 104 - Edificio Central' AS nombre, 'fisico' AS tipo, 25 AS capacidad, 'Facultad de Ingeniería, Piso 1' AS ubicacion, NULL AS enlace_virtual
+  UNION ALL SELECT 'Laboratorio de Cómputo B', 'fisico', 20, 'Edificio de Tecnologías, Piso 2', NULL
+  UNION ALL SELECT 'Sala Virtual Google Meet 1', 'virtual', NULL, NULL, 'https://meet.google.com/abc-defg-hij'
+  UNION ALL SELECT 'Sala Virtual Zoom Académica', 'virtual', NULL, NULL, 'https://zoom.us/j/1234567890'
+) AS e
+WHERE NOT EXISTS (
+  SELECT 1 FROM `espacios` ex WHERE ex.nombre = e.nombre
+);
 
 -- Tabla de materias dominadas por mentores (RF5)
 CREATE TABLE IF NOT EXISTS `mentor_materias` (
@@ -157,3 +161,229 @@ CREATE TABLE IF NOT EXISTS `auditoria_admin` (
   CONSTRAINT `fk_auditoria_afectado` FOREIGN KEY (`usuario_afectado_id`)
     REFERENCES `usuarios` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla de reservas de tutorías (M6: RF10, RF11, RNF3)
+CREATE TABLE IF NOT EXISTS `reservas` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `mentor_id` INT NOT NULL,
+  `materia_id` INT NOT NULL,
+  `disponibilidad_id` INT NOT NULL,
+  `espacio_id` INT NULL,
+  `solicitante_id` INT NOT NULL,
+  `tipo` ENUM('individual', 'grupal') NOT NULL DEFAULT 'individual',
+  `fecha` DATE NOT NULL,
+  `hora_inicio` TIME NOT NULL,
+  `hora_fin` TIME NOT NULL,
+  `cupo_maximo` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `estado` ENUM('pendiente', 'aceptada', 'rechazada', 'cancelada', 'completada') NOT NULL DEFAULT 'pendiente',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_reservas_mentor_fecha` (`mentor_id`, `fecha`, `estado`),
+  INDEX `idx_reservas_espacio_fecha` (`espacio_id`, `fecha`, `estado`),
+  INDEX `idx_reservas_solicitante` (`solicitante_id`),
+  INDEX `idx_reservas_disponibilidad` (`disponibilidad_id`),
+  CONSTRAINT `fk_reservas_mentor` FOREIGN KEY (`mentor_id`)
+    REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_reservas_materia` FOREIGN KEY (`materia_id`)
+    REFERENCES `materias` (`id`),
+  CONSTRAINT `fk_reservas_disponibilidad` FOREIGN KEY (`disponibilidad_id`)
+    REFERENCES `disponibilidad_mentor` (`id`),
+  CONSTRAINT `fk_reservas_espacio` FOREIGN KEY (`espacio_id`)
+    REFERENCES `espacios` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_reservas_solicitante` FOREIGN KEY (`solicitante_id`)
+    REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Participantes inscritos en cada reserva (M6: RF10, RF11)
+CREATE TABLE IF NOT EXISTS `reserva_participantes` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `reserva_id` INT NOT NULL,
+  `estudiante_id` INT NOT NULL,
+  `estado` ENUM('activo', 'cancelado') NOT NULL DEFAULT 'activo',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uk_reserva_estudiante` (`reserva_id`, `estudiante_id`),
+  INDEX `idx_participantes_estudiante` (`estudiante_id`, `estado`),
+  CONSTRAINT `fk_participantes_reserva` FOREIGN KEY (`reserva_id`)
+    REFERENCES `reservas` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_participantes_estudiante` FOREIGN KEY (`estudiante_id`)
+    REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Reglas de puntos XP por acción (M10 base: RF20)
+CREATE TABLE IF NOT EXISTS `reglas_puntos` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `accion` VARCHAR(50) NOT NULL UNIQUE,
+  `descripcion` VARCHAR(150) NOT NULL,
+  `puntos` INT NOT NULL,
+  `estado` ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Historial de XP ganado. El UNIQUE evita puntos duplicados (M10 base: RNF8)
+CREATE TABLE IF NOT EXISTS `historial_xp` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` INT NOT NULL,
+  `accion` VARCHAR(50) NOT NULL,
+  `referencia` VARCHAR(50) NOT NULL DEFAULT '',
+  `puntos` INT NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uk_xp_unico` (`usuario_id`, `accion`, `referencia`),
+  INDEX `idx_historial_xp_usuario` (`usuario_id`),
+  CONSTRAINT `fk_historial_xp_usuario` FOREIGN KEY (`usuario_id`)
+    REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_historial_xp_accion` FOREIGN KEY (`accion`)
+    REFERENCES `reglas_puntos` (`accion`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- DATOS SEMILLA DE PROYECTO (IDEMPOTENTES)
+-- =====================================================================
+
+-- 1. Reglas de puntos XP (RF20)
+INSERT INTO `reglas_puntos` (`accion`, `descripcion`, `puntos`)
+VALUES
+  ('completar_perfil', 'Completar el perfil', 50),
+  ('configurar_disponibilidad', 'Configurar disponibilidad horaria', 30),
+  ('solicitar_sesion', 'Solicitar una sesión', 10),
+  ('asistir_sesion', 'Asistir a una sesión', 25),
+  ('dictar_sesion', 'Dictar una sesión', 40),
+  ('dejar_resena', 'Dejar una reseña', 10),
+  ('recibir_resena', 'Recibir una reseña', 15)
+ON DUPLICATE KEY UPDATE
+  `descripcion` = VALUES(`descripcion`),
+  `puntos` = VALUES(`puntos`);
+
+-- 2. Usuarios semilla (Mentores: Mentor123* | Estudiantes: Estudiante123*)
+INSERT IGNORE INTO `usuarios` (`nombre`, `correo`, `password_hash`, `rol`, `semestre`, `estado`)
+VALUES
+  ('Carlos Mendoza', 'mentor.carlos@studyplace.local', '$2y$12$Vm/8azWFNONXM4ysiDsoJetcEJ9VlLK2qvoKsoEYuKn.SXVhajmRa', 'mentor', NULL, 'activo'),
+  ('Ana Torres', 'mentor.ana@studyplace.local', '$2y$12$Vm/8azWFNONXM4ysiDsoJetcEJ9VlLK2qvoKsoEYuKn.SXVhajmRa', 'mentor', NULL, 'activo'),
+  ('Luis Paredes', 'mentor.luis@studyplace.local', '$2y$12$Vm/8azWFNONXM4ysiDsoJetcEJ9VlLK2qvoKsoEYuKn.SXVhajmRa', 'mentor', NULL, 'activo'),
+  ('Sofía Castro', 'estudiante.sofia@studyplace.local', '$2y$12$oTL6OV23DS7iiUIDdV3nFuX5d.ZfK7z9F0knpztZ3..y3vVxoX6Jq', 'estudiante', 4, 'activo'),
+  ('Diego Salazar', 'estudiante.diego@studyplace.local', '$2y$12$oTL6OV23DS7iiUIDdV3nFuX5d.ZfK7z9F0knpztZ3..y3vVxoX6Jq', 'estudiante', 5, 'activo'),
+  ('Lucía Herrera', 'estudiante.lucia@studyplace.local', '$2y$12$oTL6OV23DS7iiUIDdV3nFuX5d.ZfK7z9F0knpztZ3..y3vVxoX6Jq', 'estudiante', 2, 'activo'),
+  ('Mateo Vega', 'suspendido.prueba@studyplace.local', '$2y$12$oTL6OV23DS7iiUIDdV3nFuX5d.ZfK7z9F0knpztZ3..y3vVxoX6Jq', 'estudiante', 3, 'suspendido');
+
+-- 3. Materias dominadas por mentores semilla (RF5)
+INSERT IGNORE INTO `mentor_materias` (`usuario_id`, `materia_id`)
+SELECT u.id, m.id
+FROM `usuarios` u
+INNER JOIN `materias` m ON (
+  (u.correo = 'mentor.carlos@studyplace.local' AND m.codigo IN ('MAT-101', 'MAT-103', 'PRG-101', 'EST-201')) OR
+  (u.correo = 'mentor.ana@studyplace.local' AND m.codigo IN ('PRG-201', 'PRG-301', 'PRG-401', 'BD-301')) OR
+  (u.correo = 'mentor.luis@studyplace.local' AND m.codigo IN ('BD-301', 'FIS-101', 'RED-301', 'ING-401'))
+);
+
+-- 4. Disponibilidad horaria de mentores semilla (RF7)
+INSERT INTO `disponibilidad_mentor` (`mentor_id`, `dia_semana`, `hora_inicio`, `hora_fin`, `estado`)
+SELECT u.id, franja.dia_semana, franja.hora_inicio, franja.hora_fin, 'activo'
+FROM `usuarios` u
+INNER JOIN (
+  SELECT 'mentor.carlos@studyplace.local' AS correo, 'lunes' AS dia_semana, '08:00:00' AS hora_inicio, '12:00:00' AS hora_fin
+  UNION ALL SELECT 'mentor.carlos@studyplace.local', 'miercoles', '14:00:00', '18:00:00'
+  UNION ALL SELECT 'mentor.ana@studyplace.local', 'martes', '09:00:00', '13:00:00'
+  UNION ALL SELECT 'mentor.ana@studyplace.local', 'jueves', '15:00:00', '19:00:00'
+  UNION ALL SELECT 'mentor.luis@studyplace.local', 'viernes', '10:00:00', '14:00:00'
+  UNION ALL SELECT 'mentor.luis@studyplace.local', 'sabado', '09:00:00', '12:00:00'
+) AS franja ON franja.correo = u.correo
+WHERE NOT EXISTS (
+  SELECT 1 FROM `disponibilidad_mentor` d
+  WHERE d.mentor_id = u.id
+    AND d.dia_semana = franja.dia_semana
+    AND d.hora_inicio = franja.hora_inicio
+);
+
+-- 5. Reservas semilla (1 individual y 1 grupal abierta para probar unión en M6)
+INSERT INTO `reservas` (`mentor_id`, `materia_id`, `disponibilidad_id`, `espacio_id`, `solicitante_id`, `tipo`, `fecha`, `hora_inicio`, `hora_fin`, `cupo_maximo`, `estado`)
+SELECT
+  mentor.id,
+  mat.id,
+  disp.id,
+  esp.id,
+  est.id,
+  'individual',
+  DATE_ADD(CURDATE(), INTERVAL (7 + (0 - WEEKDAY(CURDATE()) + 7) % 7) DAY),
+  '09:00:00',
+  '10:00:00',
+  1,
+  'pendiente'
+FROM `usuarios` mentor
+INNER JOIN `materias` mat ON mat.codigo = 'MAT-101'
+INNER JOIN `disponibilidad_mentor` disp ON disp.mentor_id = mentor.id AND disp.dia_semana = 'lunes' AND disp.estado = 'activo'
+INNER JOIN `espacios` esp ON esp.nombre = 'Aula 104 - Edificio Central'
+INNER JOIN `usuarios` est ON est.correo = 'estudiante.sofia@studyplace.local'
+WHERE mentor.correo = 'mentor.carlos@studyplace.local'
+  AND NOT EXISTS (
+    SELECT 1 FROM `reservas` r
+    WHERE r.mentor_id = mentor.id AND r.solicitante_id = est.id AND r.tipo = 'individual'
+  )
+LIMIT 1;
+
+INSERT INTO `reservas` (`mentor_id`, `materia_id`, `disponibilidad_id`, `espacio_id`, `solicitante_id`, `tipo`, `fecha`, `hora_inicio`, `hora_fin`, `cupo_maximo`, `estado`)
+SELECT
+  mentor.id,
+  mat.id,
+  disp.id,
+  esp.id,
+  est.id,
+  'grupal',
+  DATE_ADD(CURDATE(), INTERVAL (7 + (1 - WEEKDAY(CURDATE()) + 7) % 7) DAY),
+  '10:00:00',
+  '11:30:00',
+  5,
+  'pendiente'
+FROM `usuarios` mentor
+INNER JOIN `materias` mat ON mat.codigo = 'PRG-401'
+INNER JOIN `disponibilidad_mentor` disp ON disp.mentor_id = mentor.id AND disp.dia_semana = 'martes' AND disp.estado = 'activo'
+INNER JOIN `espacios` esp ON esp.nombre = 'Sala Virtual Google Meet 1'
+INNER JOIN `usuarios` est ON est.correo = 'estudiante.diego@studyplace.local'
+WHERE mentor.correo = 'mentor.ana@studyplace.local'
+  AND NOT EXISTS (
+    SELECT 1 FROM `reservas` r
+    WHERE r.mentor_id = mentor.id AND r.solicitante_id = est.id AND r.tipo = 'grupal'
+  )
+LIMIT 1;
+
+-- Participantes semilla de las reservas creadas
+INSERT IGNORE INTO `reserva_participantes` (`reserva_id`, `estudiante_id`, `estado`)
+SELECT r.id, r.solicitante_id, 'activo'
+FROM `reservas` r;
+
+-- 6. Historial XP semilla (RF20, RNF8)
+INSERT IGNORE INTO `historial_xp` (`usuario_id`, `accion`, `referencia`, `puntos`)
+SELECT u.id, 'completar_perfil', '', 50
+FROM `usuarios` u
+WHERE u.correo IN (
+  'mentor.carlos@studyplace.local',
+  'mentor.ana@studyplace.local',
+  'mentor.luis@studyplace.local',
+  'estudiante.sofia@studyplace.local',
+  'estudiante.diego@studyplace.local'
+);
+
+INSERT IGNORE INTO `historial_xp` (`usuario_id`, `accion`, `referencia`, `puntos`)
+SELECT u.id, 'configurar_disponibilidad', '', 30
+FROM `usuarios` u
+WHERE u.correo IN (
+  'mentor.carlos@studyplace.local',
+  'mentor.ana@studyplace.local',
+  'mentor.luis@studyplace.local'
+);
+
+INSERT IGNORE INTO `historial_xp` (`usuario_id`, `accion`, `referencia`, `puntos`)
+SELECT r.solicitante_id, 'solicitar_sesion', CAST(r.id AS CHAR), 10
+FROM `reservas` r;
+
+-- 7. Auditoría inicial semilla (RF19 base)
+INSERT INTO `auditoria_admin` (`admin_id`, `accion`, `usuario_afectado_id`, `detalle`)
+SELECT adm.id, 'suspender_usuario', af.id, 'Usuario suspendido.prueba@studyplace.local suspendido (semilla inicial).'
+FROM `usuarios` adm
+INNER JOIN `usuarios` af ON af.correo = 'suspendido.prueba@studyplace.local'
+WHERE adm.correo = 'admin@studyplace.local'
+  AND NOT EXISTS (
+    SELECT 1 FROM `auditoria_admin` a
+    WHERE a.usuario_afectado_id = af.id AND a.accion = 'suspender_usuario'
+  )
+LIMIT 1;

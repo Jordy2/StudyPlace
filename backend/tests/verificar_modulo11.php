@@ -4,6 +4,7 @@ require_once __DIR__ . '/../lib/autoload.php';
 
 use App\Contenedor;
 use App\Contratos\AuditoriaRepositorioInterface;
+use App\Contratos\AuditoriaServicioInterface;
 use App\Contratos\GestionUsuariosServicioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
 
@@ -13,6 +14,7 @@ $contenedor = new Contenedor();
 $pdo = $contenedor->obtenerConexion();
 $authServicio = $contenedor->obtenerAutenticacionServicio();
 $gestion = $contenedor->obtenerGestionUsuariosServicio();
+$auditoriaServicio = $contenedor->obtenerAuditoriaServicio();
 $auditoriaRepo = $contenedor->obtenerAuditoriaRepositorio();
 $usuarioRepo = $contenedor->obtenerUsuarioRepositorio();
 
@@ -24,9 +26,9 @@ function assertPrueba(string $descripcion, bool $condicion): void {
   $totalPruebas++;
   if ($condicion) {
     $pruebasPasadas++;
-    echo "[PASS] " . $descripcion . "\n";
+    echo "\033[32m✔ [PASS]\033[0m " . $descripcion . "\n";
   } else {
-    echo "[FAIL] " . $descripcion . "\n";
+    echo "\033[31m✘ [FAIL]\033[0m " . $descripcion . "\n";
   }
 }
 
@@ -59,8 +61,9 @@ $idOtroAdmin = (int)$pdo->lastInsertId();
 
 // 1. SOLID
 assertPrueba(
-  'SOLID (DIP/LSP): Servicio y repositorios de M11 implementan sus interfaces',
+  'SOLID (DIP/LSP/ISP): Servicios y repositorios de M11 implementan sus interfaces',
   $gestion instanceof GestionUsuariosServicioInterface &&
+  $auditoriaServicio instanceof AuditoriaServicioInterface &&
   $auditoriaRepo instanceof AuditoriaRepositorioInterface &&
   $usuarioRepo instanceof UsuarioRepositorioInterface
 );
@@ -180,7 +183,7 @@ assertPrueba(
   count($filas) === 3 && (int)$filas[0]['admin_id'] === (int)$admin->getId()
 );
 
-$historial = $gestion->listarAuditoria(10);
+$historial = $auditoriaServicio->listar(10);
 assertPrueba(
   'RF19: el historial incluye nombre del administrador y está ordenado',
   count($historial) > 0 && isset($historial[0]['admin_nombre'])
@@ -189,3 +192,4 @@ assertPrueba(
 limpiar($pdo);
 
 echo "\n" . sprintf("RESULTADOS: %d/%d pruebas superadas exitosamente.\n", $pruebasPasadas, $totalPruebas);
+exit($pruebasPasadas === $totalPruebas ? 0 : 1);

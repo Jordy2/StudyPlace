@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyPlace - Reservas de Tutorías</title>
+  <link rel="stylesheet" href="../css/base.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo">
+        <span>StudyPlace</span>
+      </a>
+      <nav>
+        <ul class="nav-links" id="menu-navegacion"></ul>
+      </nav>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú">&#9776;</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Reservas de Tutorías</h1>
+        <p class="page-subtitle">Agenda sesiones individuales o grupales sin choques de horario ni sobrecupos.</p>
+      </div>
+    </div>
+
+    <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
+
+    <!-- Vista Estudiante (M6 Primer Parcial) -->
+    <section id="seccion-estudiante-reservas" style="display: none;">
+      <div class="notice-scope">
+        <strong>Alcance Primer Parcial (M6):</strong> Puedes solicitar tutorías individuales o grupales, unirte a sesiones grupales con cupo y cancelar tu participación. La aceptación/rechazo por el mentor (M7), asistencia con PIN (M8) y reseñas (M9) se habilitarán en el Segundo Parcial.
+      </div>
+
+      <div class="tabs-nav">
+        <button class="tab-btn active" type="button" data-target="tab-nueva-reserva">Nueva Reserva</button>
+        <button class="tab-btn" type="button" data-target="tab-grupales">Grupales Disponibles</button>
+        <button class="tab-btn" type="button" data-target="tab-mis-reservas">Mis Reservas</button>
+      </div>
+
+      <section id="tab-nueva-reserva" class="tab-content active">
+        <div class="card-section">
+          <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;">Solicitar Nueva Tutoría</h2>
+          <form id="form-reserva">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="reserva-mentor">Mentor disponible *</label>
+                <select id="reserva-mentor" class="form-select" required>
+                  <option value="">Cargando mentores...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reserva-materia">Materia dominada *</label>
+                <select id="reserva-materia" class="form-select" required>
+                  <option value="">-- Selecciona primero un mentor --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="reserva-disponibilidad">Franja de disponibilidad *</label>
+                <select id="reserva-disponibilidad" class="form-select" required>
+                  <option value="">-- Selecciona primero un mentor --</option>
+                </select>
+                <small id="ayuda-dia-franja" style="font-size: 0.75rem; color: var(--color-text-muted);">
+                  Selecciona una franja horaria del mentor.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reserva-fecha">Fecha *</label>
+                <input type="date" id="reserva-fecha" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="reserva-inicio">Hora de inicio *</label>
+                <input type="time" id="reserva-inicio" class="form-input" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reserva-fin">Hora de fin *</label>
+                <input type="time" id="reserva-fin" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="reserva-espacio">Espacio (opcional)</label>
+                <select id="reserva-espacio" class="form-select">
+                  <option value="">Cargando espacios...</option>
+                </select>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="reserva-tipo">Modalidad *</label>
+                  <select id="reserva-tipo" class="form-select" required>
+                    <option value="individual">Individual (1 estudiante)</option>
+                    <option value="grupal">Grupal (2 o más)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="reserva-cupo">Cupo máximo *</label>
+                  <input type="number" id="reserva-cupo" class="form-input" min="1" max="100" value="1" required>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+              <button type="submit" id="btn-submit-reserva" class="btn btn-primary">Confirmar Reserva (+10 XP)</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-grupales" class="tab-content">
+        <div class="table-responsive">
+          <table class="table-custom">
+            <thead>
+              <tr>
+                <th>Materia</th>
+                <th>Mentor</th>
+                <th>Solicitante</th>
+                <th>Fecha y Horario</th>
+                <th>Espacio</th>
+                <th>Cupos</th>
+                <th style="width: 110px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-grupales-body">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--color-text-muted);">Cargando tutorías grupales...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-mis-reservas" class="tab-content">
+        <div class="table-responsive">
+          <table class="table-custom">
+            <thead>
+              <tr>
+                <th>Materia</th>
+                <th>Mentor</th>
+                <th>Fecha y Horario</th>
+                <th>Espacio</th>
+                <th>Modalidad / Cupo</th>
+                <th>Estado</th>
+                <th style="width: 110px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-mis-reservas-body">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--color-text-muted);">Cargando tus reservas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Vista Mentor (Solo lectura en Primer Parcial) -->
+    <section id="seccion-mentor-reservas" style="display: none;">
+      <div class="notice-scope">
+        <strong>Vista de Solo Lectura (Primer Parcial - M6):</strong> Puedes consultar las tutorías que los estudiantes han agendado contigo. La gestión de aceptación o rechazo de solicitudes (M7) y generación de PIN (M8) corresponden al Segundo Parcial.
+      </div>
+
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Materia</th>
+              <th>Solicitante</th>
+              <th>Fecha y Horario</th>
+              <th>Espacio</th>
+              <th>Modalidad / Cupo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-mentor-reservas-body">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando tutorías agendadas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Confirmar Cancelación (RNF7) -->
+  <div class="modal-overlay" id="modal-confirmar-cancelar">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Cancelar Participación</h3>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmar-cancelar-mensaje" style="color: var(--color-text);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-modal-cancelar">Volver</button>
+        <button type="button" class="btn btn-danger" id="btn-confirmar-cancelar">Confirmar Cancelación</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 StudyPlace - Plataforma de Mentoría Académica</p>
+    </div>
+  </footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/componentes/menu.js"></script>
+  <script src="../js/componentes/layout.js"></script>
+  <script src="../js/modelos/reservaModelo.js"></script>
+  <script src="../js/vistas/reservaVista.js"></script>
+  <script src="../js/controladores/reservaControlador.js"></script>
+</body>
+</html>

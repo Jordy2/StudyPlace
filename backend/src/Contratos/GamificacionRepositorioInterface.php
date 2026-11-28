@@ -9,4 +9,8 @@ interface GamificacionRepositorioInterface {
   public function registrarXp(int $usuarioId, string $accion, string $referencia, int $puntos): bool;
 
   public function obtenerXpTotal(int $usuarioId): int;
+
+  public function obtenerHistorialPorUsuario(int $usuarioId, int $limite = 50): array;
+
+  public function listarReglasActivas(): array;
 }

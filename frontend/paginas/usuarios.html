@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyPlace - Gestión de Usuarios</title>
+  <link rel="stylesheet" href="../css/base.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo">
+        <span>StudyPlace</span>
+      </a>
+      <nav>
+        <ul class="nav-links" id="menu-navegacion"></ul>
+      </nav>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú">&#9776;</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Gestión de Usuarios</h1>
+        <p class="page-subtitle">Lista, filtra, suspende, reactiva o cambia el rol de estudiantes y mentores.</p>
+      </div>
+      <a href="auditoria.html" class="btn btn-secondary">Ver Auditoría</a>
+    </div>
+
+    <div class="notice-scope">
+      <strong>Alcance Primer Parcial (M11 base):</strong> Gestión de estado (suspender/reactivar) y cambio de rol con trazabilidad en auditoría. La moderación avanzada de sesiones y reseñas pertenece al Segundo Parcial.
+    </div>
+
+    <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
+
+    <form id="form-filtros" class="filters-bar">
+      <div class="form-group">
+        <label class="form-label" for="filtro-q">Buscar por nombre o correo</label>
+        <input type="text" id="filtro-q" class="form-input" placeholder="Ej. Sofia o @studyplace.local">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="filtro-rol">Rol</label>
+        <select id="filtro-rol" class="form-select">
+          <option value="">Todos</option>
+          <option value="estudiante">Estudiante</option>
+          <option value="mentor">Mentor</option>
+          <option value="administrador">Administrador</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="filtro-estado">Estado</label>
+        <select id="filtro-estado" class="form-select">
+          <option value="">Todos</option>
+          <option value="activo">Activo</option>
+          <option value="suspendido">Suspendido</option>
+          <option value="eliminado">Eliminado</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Semestre</th>
+            <th>Estado</th>
+            <th style="width: 210px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-usuarios-body">
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando usuarios...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modal-confirmar-accion">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirmar Acción Administrativa</h3>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmar-accion-mensaje" style="color: var(--color-text); margin-bottom: 1rem;"></p>
+        <div class="form-group" id="grupo-nuevo-rol" style="display: none; margin-bottom: 0;">
+          <label class="form-label" for="nuevo-rol">Nuevo rol</label>
+          <select id="nuevo-rol" class="form-select">
+            <option value="estudiante">Estudiante</option>
+            <option value="mentor">Mentor</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-modal-cancelar">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-confirmar-accion">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 StudyPlace - Plataforma de Mentoría Académica</p>
+    </div>
+  </footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/componentes/menu.js"></script>
+  <script src="../js/componentes/layout.js"></script>
+  <script src="../js/modelos/usuarioAdminModelo.js"></script>
+  <script src="../js/vistas/usuarioAdminVista.js"></script>
+  <script src="../js/controladores/usuarioAdminControlador.js"></script>
+</body>
+</html>

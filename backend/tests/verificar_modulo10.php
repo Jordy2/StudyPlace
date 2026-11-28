@@ -3,12 +3,19 @@
 require_once __DIR__ . '/../lib/autoload.php';
 
 use App\Contenedor;
+use App\Contratos\GamificacionRepositorioInterface;
+use App\Contratos\GamificacionServicioInterface;
+use App\Controladores\GamificacionControlador;
 
-echo "INICIANDO PRUEBAS AUTOMATIZADAS DEL MÓDULO 10 (BASE: PUNTOS XP)\n\n";
+echo "INICIANDO PRUEBAS AUTOMATIZADAS DEL MÓDULO 10 (BASE: PUNTOS XP Y LOGROS)\n\n";
 
 $contenedor = new Contenedor();
 $pdo = $contenedor->obtenerConexion();
+$gamificacionRepo = $contenedor->obtenerGamificacionRepositorio();
 $gamificacion = $contenedor->obtenerGamificacionServicio();
+$gamificacionControlador = $contenedor->obtenerGamificacionControlador();
+$perfilServicio = $contenedor->obtenerPerfilServicio();
+$disponibilidadServicio = $contenedor->obtenerDisponibilidadServicio();
 
 $totalPruebas = 0;
 $pruebasPasadas = 0;
@@ -18,16 +25,24 @@ function assertPrueba(string $descripcion, bool $condicion): void {
   $totalPruebas++;
   if ($condicion) {
     $pruebasPasadas++;
-    echo "[PASS] " . $descripcion . "\n";
+    echo "\033[32m✔ [PASS]\033[0m " . $descripcion . "\n";
   } else {
-    echo "[FAIL] " . $descripcion . "\n";
+    echo "\033[31m✘ [FAIL]\033[0m " . $descripcion . "\n";
   }
 }
 
+assertPrueba(
+  'SOLID (DIP/LSP): Contenedor resuelve interfaces y controlador de Gamificación',
+  $gamificacionRepo instanceof GamificacionRepositorioInterface &&
+  $gamificacion instanceof GamificacionServicioInterface &&
+  $gamificacionControlador instanceof GamificacionControlador
+);
+
 // Usuario temporal solo para esta prueba
 $correoPrueba = 'xp.test@studyplace.local';
-$stmtClean = $pdo->prepare('DELETE FROM usuarios WHERE correo = :correo');
-$stmtClean->execute([':correo' => $correoPrueba]);
+$correoMentor = 'xp.mentor.test@studyplace.local';
+$stmtClean = $pdo->prepare('DELETE FROM usuarios WHERE correo IN (?, ?)');
+$stmtClean->execute([$correoPrueba, $correoMentor]);
 
 $stmtCrear = $pdo->prepare(
   "INSERT INTO usuarios (nombre, correo, password_hash, rol, semestre)
@@ -35,6 +50,13 @@ $stmtCrear = $pdo->prepare(
 );
 $stmtCrear->execute([':correo' => $correoPrueba]);
 $usuarioId = (int) $pdo->lastInsertId();
+
+$stmtMentor = $pdo->prepare(
+  "INSERT INTO usuarios (nombre, correo, password_hash, rol, semestre)
+   VALUES ('Mentor XP', :correo, 'no_usar', 'mentor', NULL)"
+);
+$stmtMentor->execute([':correo' => $correoMentor]);
+$mentorId = (int) $pdo->lastInsertId();
 
 try {
   // 1. Las reglas iniciales existen (RF20)
@@ -72,10 +94,11 @@ try {
     $gamificacion->otorgarPuntos($usuarioId, 'solicitar_sesion', '1') === 0
   );
 
-  // 5. Acción inexistente
+  // 5. Acción inexistente o parámetros inválidos
   assertPrueba(
     'RF20: Una acción que no existe en la tabla de reglas devuelve 0 puntos',
-    $gamificacion->otorgarPuntos($usuarioId, 'accion_que_no_existe') === 0
+    $gamificacion->otorgarPuntos($usuarioId, 'accion_que_no_existe') === 0 &&
+    $gamificacion->otorgarPuntos(0, 'completar_perfil') === 0
   );
 
   // 6. XP total
@@ -93,23 +116,44 @@ try {
     (int) $stmtHist->fetchColumn() === 3
   );
 
-  // 8. Cálculo de nivel (RF20)
+  // 8. Cálculo de nivel (RF20) incluyendo casos límite
   $nivel = $gamificacion->calcularNivel(250);
+  $nivelCero = $gamificacion->calcularNivel(0);
+  $nivelNegativo = $gamificacion->calcularNivel(-30);
   assertPrueba(
-    'RF20: calcularNivel(250) devuelve nivel 3 con 50% de progreso',
-    $nivel['nivel'] === 3 && $nivel['progreso_porcentaje'] === 50
+    'RF20: calcularNivel(250) -> nivel 3 (50%), y entradas <= 0 -> nivel 1 (0%)',
+    $nivel['nivel'] === 3 && $nivel['progreso_porcentaje'] === 50 &&
+    $nivelCero['nivel'] === 1 && $nivelCero['progreso_porcentaje'] === 0 &&
+    $nivelNegativo['nivel'] === 1 && $nivelNegativo['xp'] === 0
+  );
+
+  // 9. Resumen de logros para pantalla Mis Logros
+  $resumen = $gamificacion->obtenerResumenLogros($usuarioId);
+  assertPrueba(
+    'RF20: obtenerResumenLogros devuelve nivel, historial (3) y reglas activas (>= 7)',
+    $resumen['nivel']['xp'] === 70 &&
+    count($resumen['historial']) === 3 &&
+    count($resumen['reglas']) >= 7
+  );
+
+  // 10. Integración real con PerfilServicio y DisponibilidadServicio
+  $perfilServicio->actualizarPerfil($mentorId, ['nombre' => 'Mentor XP Actualizado']);
+  $disponibilidadServicio->crear($mentorId, [
+    'dia_semana' => 'lunes',
+    'hora_inicio' => '08:00',
+    'hora_fin' => '10:00',
+  ]);
+  $xpMentor = $gamificacion->obtenerXpTotal($mentorId);
+  assertPrueba(
+    "RF20: PerfilServicio (+50) y DisponibilidadServicio (+30) otorgan 80 XP al mentor (obtenido: {$xpMentor})",
+    $xpMentor === 80
   );
 } catch (Throwable $e) {
   assertPrueba('Error inesperado durante las pruebas: ' . $e->getMessage(), false);
 }
 
-// Limpieza (el historial se borra solo por ON DELETE CASCADE)
-$stmtClean->execute([':correo' => $correoPrueba]);
+// Limpieza (historial_xp y disponibilidad se borran por ON DELETE CASCADE)
+$stmtClean->execute([$correoPrueba, $correoMentor]);
 
 echo "\nRESULTADOS: {$pruebasPasadas}/{$totalPruebas} pruebas superadas exitosamente.\n";
-
-if ($pruebasPasadas === $totalPruebas) {
-  exit(0);
-} else {
-  exit(1);
-}
+exit($pruebasPasadas === $totalPruebas ? 0 : 1);

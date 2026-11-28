@@ -9,5 +9,4 @@ interface GestionUsuariosServicioInterface {
   public function suspender(Usuario $admin, int $idUsuario): array;
   public function reactivar(Usuario $admin, int $idUsuario): array;
   public function cambiarRol(Usuario $admin, int $idUsuario, string $nuevoRol): array;
-  public function listarAuditoria(int $limite = 100): array;
 }
