@@ -1,3 +1,4 @@
+/** Vista administrativa de tabla de usuarios, modal de confirmación y tabla de auditoría. */
 const UsuarioAdminVista = {
   ETIQUETAS_ACCION: {
     suspender_usuario: 'Suspender usuario',
@@ -6,30 +7,47 @@ const UsuarioAdminVista = {
   },
 
   escaparHtml(texto) {
-    if (texto === null || texto === undefined) return '';
-    const div = document.createElement('div');
-    div.textContent = String(texto);
-    return div.innerHTML;
+    return window.Utilidades.escaparHtml(texto);
   },
 
   mostrarAlerta(mensaje, esError = false) {
-    const alerta = document.getElementById('alerta-global');
-    if (!alerta) return;
-
-    alerta.textContent = mensaje;
-    alerta.className = `alert visible ${esError ? 'alert-error' : 'alert-success'}`;
-    setTimeout(() => {
-      alerta.className = 'alert';
-      alerta.textContent = '';
-    }, 4500);
+    window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError);
   },
 
-  abrirModal(modalId) {
-    document.getElementById(modalId)?.classList.add('active');
+  abrirModal(modalId, focoInicialId = null) {
+    window.Utilidades.Modal.abrir(modalId, focoInicialId);
   },
 
   cerrarModal(modalId) {
-    document.getElementById(modalId)?.classList.remove('active');
+    window.Utilidades.Modal.cerrar(modalId);
+  },
+
+  abrirConfirmacionAccion(accion, usuario) {
+    const mensaje = document.getElementById('confirmar-accion-mensaje');
+    const grupoRol = document.getElementById('grupo-nuevo-rol');
+    const selectRol = document.getElementById('nuevo-rol');
+    const boton = document.getElementById('btn-confirmar-accion');
+    const nombre = `${usuario.nombre} (${usuario.correo})`;
+
+    grupoRol.style.display = 'none';
+    boton.className = 'btn btn-danger';
+
+    if (accion === 'suspender') {
+      mensaje.textContent = `¿Seguro que deseas suspender a ${nombre}? No podrá iniciar sesión hasta que lo reactives.`;
+      boton.textContent = 'Suspender';
+    } else if (accion === 'reactivar') {
+      mensaje.textContent = `¿Seguro que deseas reactivar a ${nombre}?`;
+      boton.textContent = 'Reactivar';
+      boton.className = 'btn btn-primary';
+    } else {
+      mensaje.textContent = `Selecciona el nuevo rol para ${nombre}. Su sesión se cerrará para aplicar el cambio.`;
+      boton.textContent = 'Cambiar rol';
+      boton.className = 'btn btn-primary';
+      selectRol.value = usuario.rol === 'mentor' ? 'estudiante' : 'mentor';
+      grupoRol.style.display = 'block';
+    }
+
+    this.abrirModal('modal-confirmar-accion', accion === 'cambiar_rol' ? 'nuevo-rol' : 'btn-confirmar-accion');
   },
 
   renderizarUsuarios(usuarios, adminId, onSuspender, onReactivar, onCambiarRol) {
@@ -37,7 +55,7 @@ const UsuarioAdminVista = {
     if (!tbody) return;
 
     if (!usuarios || usuarios.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted);">No se encontraron usuarios.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No se encontraron usuarios.</td></tr>';
       return;
     }
 
@@ -51,7 +69,7 @@ const UsuarioAdminVista = {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${this.escaparHtml(u.nombre)}</strong></td>
-        <td style="color: var(--color-text-muted);">${this.escaparHtml(u.correo)}</td>
+        <td class="text-muted">${this.escaparHtml(u.correo)}</td>
         <td><span class="badge badge-rol">${this.escaparHtml(u.rol)}</span></td>
         <td>${this.escaparHtml(u.semestre ?? '-')}</td>
         <td><span class="badge ${badgeEstado}">${this.escaparHtml(u.estado)}</span></td>
@@ -61,7 +79,7 @@ const UsuarioAdminVista = {
       const acciones = tr.querySelector('.table-actions');
 
       if (protegido || eliminado) {
-        acciones.innerHTML = '<span style="color: var(--color-text-muted);">-</span>';
+        acciones.innerHTML = '<span class="text-muted">-</span>';
       } else {
         const btnEstado = document.createElement('button');
         btnEstado.type = 'button';
@@ -95,7 +113,7 @@ const UsuarioAdminVista = {
     if (!tbody) return;
 
     if (!registros || registros.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--color-text-muted);">Aún no hay acciones registradas.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Aún no hay acciones registradas.</td></tr>';
       return;
     }
 
@@ -104,15 +122,15 @@ const UsuarioAdminVista = {
       const accion = this.ETIQUETAS_ACCION[r.accion] || r.accion;
       const afectado = r.afectado_nombre
         ? this.escaparHtml(r.afectado_nombre)
-        : '<span style="color: var(--color-text-muted);">-</span>';
+        : '<span class="text-muted">-</span>';
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td style="white-space: nowrap;">${this.escaparHtml(r.created_at)}</td>
+        <td class="nowrap">${this.escaparHtml(r.created_at)}</td>
         <td>${this.escaparHtml(r.admin_nombre)}</td>
         <td><span class="badge badge-rol">${this.escaparHtml(accion)}</span></td>
         <td>${afectado}</td>
-        <td style="color: var(--color-text-muted);">${this.escaparHtml(r.detalle || '-')}</td>
+        <td class="text-muted">${this.escaparHtml(r.detalle || '-')}</td>
       `;
       tbody.appendChild(tr);
     });

@@ -7,21 +7,22 @@
   <link rel="stylesheet" href="../css/base.css">
 </head>
 <body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
   <header class="header">
     <div class="container navbar">
       <a href="../index.html" class="logo">
         <span>StudyPlace</span>
       </a>
-      <nav>
+      <nav aria-label="Navegación principal">
         <ul class="nav-links" id="menu-navegacion">
           <!-- Renderizado dinámicamente por MenuComponente -->
         </ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" aria-label="Abrir menú">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
     </div>
   </header>
 
-  <main class="container">
+  <main id="contenido-principal" class="container">
     <div class="page-header">
       <div>
         <h1 class="page-title">Gestión de Catálogos</h1>
@@ -29,18 +30,18 @@
       </div>
     </div>
 
-    <div id="alerta-global" class="alert"></div>
+    <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
 
-    <div class="tabs-nav">
-      <button class="tab-btn active" data-target="tab-materias">Materias (RF6)</button>
-      <button class="tab-btn" data-target="tab-espacios">Espacios de Tutoría (RF8)</button>
+    <div class="tabs-nav" role="tablist" aria-label="Catálogos académicos">
+      <button class="tab-btn active" type="button" role="tab" id="tab-btn-materias" aria-selected="true" aria-controls="tab-materias" data-target="tab-materias">Materias (RF6)</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-btn-espacios" aria-selected="false" aria-controls="tab-espacios" tabindex="-1" data-target="tab-espacios">Espacios de Tutoría (RF8)</button>
     </div>
 
     <!-- Pestaña Materias -->
-    <section id="tab-materias" class="tab-content active">
+    <section id="tab-materias" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-materias">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Materias</h2>
-        <button class="btn btn-primary" id="btn-nueva-materia">+ Nueva Materia</button>
+        <button type="button" class="btn btn-primary" id="btn-nueva-materia">+ Nueva Materia</button>
       </div>
 
       <div class="table-responsive">
@@ -64,10 +65,10 @@
     </section>
 
     <!-- Pestaña Espacios -->
-    <section id="tab-espacios" class="tab-content">
+    <section id="tab-espacios" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-espacios" hidden>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Espacios</h2>
-        <button class="btn btn-primary" id="btn-nuevo-espacio">+ Nuevo Espacio</button>
+        <button type="button" class="btn btn-primary" id="btn-nuevo-espacio">+ Nuevo Espacio</button>
       </div>
 
       <div class="table-responsive">
@@ -93,11 +94,11 @@
   </main>
 
   <!-- Modal Materia -->
-  <div class="modal-overlay" id="modal-materia">
-    <div class="modal-card">
+  <div class="modal-overlay" id="modal-materia" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-materia-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-materia-titulo">Nueva Materia</h3>
-        <button class="modal-close" type="button">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <form id="form-materia">
         <div class="modal-body">
@@ -135,11 +136,11 @@
   </div>
 
   <!-- Modal Espacio -->
-  <div class="modal-overlay" id="modal-espacio">
-    <div class="modal-card">
+  <div class="modal-overlay" id="modal-espacio" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-espacio-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-espacio-titulo">Nuevo Espacio</h3>
-        <button class="modal-close" type="button">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <form id="form-espacio">
         <div class="modal-body">
@@ -195,11 +196,11 @@
   </div>
 
   <!-- Modal Confirmar Eliminación (RNF7) -->
-  <div class="modal-overlay" id="modal-confirmar-eliminar">
-    <div class="modal-card">
+  <div class="modal-overlay" id="modal-confirmar-eliminar" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-eliminar-titulo">
       <div class="modal-header">
-        <h3 class="modal-title">Confirmar Acción Destructiva</h3>
-        <button class="modal-close" type="button">&times;</button>
+        <h3 class="modal-title" id="modal-confirmar-eliminar-titulo">Confirmar Acción Destructiva</h3>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
         <p id="confirmar-eliminar-mensaje" style="color: var(--color-text);">¿Estás seguro de que deseas eliminar este registro?</p>
@@ -222,6 +223,7 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/componentes/utilidades.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
   <script src="../js/modelos/catalogoModelo.js"></script>

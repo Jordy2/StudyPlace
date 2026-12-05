@@ -1,3 +1,6 @@
+/**
+ * Componente de barra de navegación dinámica adaptada al rol del usuario autenticado (RNF4).
+ */
 const MenuComponente = {
   obtenerRutas() {
     const esSubpagina = window.location.pathname.includes('/paginas/');
@@ -157,7 +160,8 @@ const MenuComponente = {
       btnLogout.addEventListener('click', async () => {
         try {
           await window.API?.fetch('auth/logout.php', { method: 'POST' });
-        } catch (_) {
+        } catch (err) {
+          console.warn('No se pudo cerrar la sesión en el servidor:', err?.message || err);
         } finally {
           window.API?.eliminarToken();
           localStorage.removeItem(window.API_CONFIG?.USER_KEY || 'studyplace_user');
@@ -199,9 +203,12 @@ const MenuComponente = {
   },
 
   escaparHtml(texto) {
-    if (!texto) return '';
+    if (window.Utilidades) {
+      return window.Utilidades.escaparHtml(texto);
+    }
+    if (texto === null || texto === undefined) return '';
     const div = document.createElement('div');
-    div.textContent = texto;
+    div.textContent = String(texto);
     return div.innerHTML;
   },
 };

@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para una reserva de tutoría individual o grupal (RF10). */
 class Reserva {
   public function __construct(
     private ?int $id,
@@ -87,6 +88,7 @@ class Reserva {
     ];
   }
 
+  /** Hidrata la entidad truncando las horas SQL a formato HH:MM. */
   public static function fromArray(array $datos): self {
     return new self(
       isset($datos['id']) ? (int) $datos['id'] : null,

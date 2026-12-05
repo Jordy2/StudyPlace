@@ -6,15 +6,22 @@ use App\Contratos\UsuarioRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
+/**
+ * Verifica que la franja del mentor esté activa, pertenezca a un mentor habilitado y cubra el día/horario pedido (fase: crear_transaccion).
+ */
 class ValidadorDisponibilidadReserva implements ValidadorReservaInterface {
   public function __construct(
-    private ?UsuarioRepositorioInterface $usuarioRepo = null
+    private UsuarioRepositorioInterface $usuarioRepo
   ) {}
 
   public function soporta(string $fase): bool {
     return $fase === 'crear_transaccion';
   }
 
+  /**
+   * @param array<string, mixed> $contexto Claves esperadas: disponibilidad, estudiante_id, dia_semana, hora_inicio, hora_fin.
+   * @throws InvalidArgumentException Si el mentor o la franja no cumplen las condiciones de reserva.
+   */
   public function validar(array $contexto): void {
     $disponibilidad = $contexto['disponibilidad'] ?? null;
     if (!$disponibilidad) {
@@ -28,11 +35,9 @@ class ValidadorDisponibilidadReserva implements ValidadorReservaInterface {
       throw new InvalidArgumentException('No puedes reservar una tutoría contigo mismo.');
     }
 
-    if ($this->usuarioRepo !== null) {
-      $mentor = $this->usuarioRepo->buscarPorId($mentorId);
-      if (!$mentor || !$mentor->esActivo() || !$mentor->tieneRol('mentor')) {
-        throw new InvalidArgumentException('El mentor seleccionado no está disponible.');
-      }
+    $mentor = $this->usuarioRepo->buscarPorId($mentorId);
+    if (!$mentor || !$mentor->esActivo() || !$mentor->tieneRol('mentor')) {
+      throw new InvalidArgumentException('El mentor seleccionado no está disponible.');
     }
 
     $dia = (string) ($contexto['dia_semana'] ?? '');

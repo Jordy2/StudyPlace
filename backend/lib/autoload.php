@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Arranque común del backend: zona horaria explícita, autocarga PSR-4 para App\ y helpers de respuesta.
+ */
+$zonaHoraria = getenv('APP_TIMEZONE');
+date_default_timezone_set($zonaHoraria !== false && trim($zonaHoraria) !== '' ? trim($zonaHoraria) : 'America/Guayaquil');
+
 spl_autoload_register(function (string $clase): void {
   $prefijoConfig = 'App\\Config\\';
   $prefijoSrc = 'App\\';

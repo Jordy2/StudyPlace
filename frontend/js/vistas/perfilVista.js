@@ -1,16 +1,7 @@
+/** Vista de perfil académico y selector de materias dominadas para mentores. */
 const PerfilVista = {
   mostrarAlerta(mensaje, esError = false) {
-    const alerta = document.getElementById('alerta-global');
-    if (!alerta) return;
-
-    alerta.textContent = mensaje;
-    alerta.className = `alert visible ${esError ? 'alert-error' : 'alert-success'}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    setTimeout(() => {
-      alerta.className = 'alert';
-      alerta.textContent = '';
-    }, 4500);
+    window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { scrollArriba: true });
   },
 
   renderizarDatosUsuario(usuario) {
@@ -26,7 +17,6 @@ const PerfilVista = {
     if (rolInput) rolInput.value = usuario.rol ? usuario.rol.toUpperCase() : '';
     if (semestreInput && usuario.semestre) semestreInput.value = usuario.semestre;
 
-    // Resumen en cabecera de perfil
     const elNombre = document.getElementById('resumen-nombre');
     const elCorreo = document.getElementById('resumen-correo');
     const elRol = document.getElementById('resumen-rol');
@@ -36,7 +26,7 @@ const PerfilVista = {
     if (elCorreo) elCorreo.textContent = usuario.correo;
     if (elRol) {
       elRol.textContent = usuario.rol;
-      elRol.className = `badge badge-rol`;
+      elRol.className = 'badge badge-rol';
     }
     if (elAvatar) {
       const iniciales = (usuario.nombre || 'U')
@@ -72,11 +62,7 @@ const PerfilVista = {
     if (!contenedor) return;
 
     if (!catalogo || catalogo.length === 0) {
-      contenedor.innerHTML = `
-        <div style="grid-column: 1 / -1; padding: 1rem; text-align: center; color: var(--color-text-muted);">
-          No hay materias activas en el catálogo general.
-        </div>
-      `;
+      contenedor.innerHTML = '<div class="empty-cell materias-empty">No hay materias activas en el catálogo general.</div>';
       this.actualizarContadorMaterias(0);
       return;
     }
@@ -87,57 +73,48 @@ const PerfilVista = {
     catalogo.forEach((materia) => {
       const label = document.createElement('label');
       label.className = 'materia-card-label';
-      label.style.display = 'flex';
-      label.style.alignItems = 'flex-start';
-      label.style.gap = '0.75rem';
-      label.style.padding = '0.75rem 1rem';
-      label.style.background = 'var(--color-surface)';
-      label.style.border = '1px solid var(--color-border)';
-      label.style.borderRadius = 'var(--radius)';
-      label.style.cursor = 'pointer';
-      label.style.transition = 'all 0.15s ease';
-
       const isChecked = idsSet.has(Number(materia.id));
 
       label.innerHTML = `
         <input
           type="checkbox"
           name="materias[]"
-          value="${materia.id}"
+          value="${this.escaparHtml(materia.id)}"
           ${isChecked ? 'checked' : ''}
-          style="margin-top: 0.25rem; cursor: pointer; accent-color: var(--color-primary);"
         >
-        <div style="flex: 1;">
-          <div style="font-weight: 600; font-size: 0.875rem; color: var(--color-text);">
-            ${this.escaparHtml(materia.nombre)}
-          </div>
-          <div style="font-size: 0.75rem; color: var(--color-text-muted);">
-            Código: <strong>${this.escaparHtml(materia.codigo)}</strong>
-          </div>
-          ${materia.descripcion ? `<div style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">${this.escaparHtml(materia.descripcion)}</div>` : ''}
+        <div class="materia-card-info">
+          <div class="materia-card-title">${this.escaparHtml(materia.nombre)}</div>
+          <div class="materia-card-code">Código: <strong>${this.escaparHtml(materia.codigo)}</strong></div>
+          ${materia.descripcion ? `<div class="materia-card-desc">${this.escaparHtml(materia.descripcion)}</div>` : ''}
         </div>
       `;
 
       const checkbox = label.querySelector('input[type="checkbox"]');
       checkbox.addEventListener('change', () => {
-        if (checkbox.checked) {
-          label.style.borderColor = 'var(--color-primary)';
-          label.style.backgroundColor = 'color-mix(in srgb, var(--color-primary) 6%, var(--color-surface))';
-        } else {
-          label.style.borderColor = 'var(--color-border)';
-          label.style.backgroundColor = 'var(--color-surface)';
-        }
+        label.classList.toggle('selected', checkbox.checked);
         this.actualizarContadorMaterias();
       });
 
-      if (isChecked) {
-        label.style.borderColor = 'var(--color-primary)';
-        label.style.backgroundColor = 'color-mix(in srgb, var(--color-primary) 6%, var(--color-surface))';
-      }
-
+      label.classList.toggle('selected', isChecked);
       contenedor.appendChild(label);
     });
 
+    this.actualizarContadorMaterias();
+  },
+
+  filtrarMateriasVisual(termino) {
+    const limpio = termino.toLowerCase().trim();
+    document.querySelectorAll('#contenedor-materias .materia-card-label').forEach((tarjeta) => {
+      const texto = tarjeta.textContent.toLowerCase();
+      tarjeta.style.display = texto.includes(limpio) ? 'flex' : 'none';
+    });
+  },
+
+  marcarTodasMaterias(seleccionar) {
+    document.querySelectorAll('#contenedor-materias input[type="checkbox"]').forEach((cb) => {
+      cb.checked = seleccionar;
+      cb.closest('label')?.classList.toggle('selected', seleccionar);
+    });
     this.actualizarContadorMaterias();
   },
 
@@ -178,10 +155,7 @@ const PerfilVista = {
   },
 
   escaparHtml(texto) {
-    if (!texto) return '';
-    const div = document.createElement('div');
-    div.textContent = texto;
-    return div.innerHTML;
+    return window.Utilidades.escaparHtml(texto);
   },
 };
 

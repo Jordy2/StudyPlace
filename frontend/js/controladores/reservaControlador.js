@@ -1,3 +1,6 @@
+/**
+ * Controlador de reservas.html: agenda del mentor, nuevas reservas, unión a grupales y cancelaciones (RF10, RF11).
+ */
 const ReservaControlador = {
   mentores: [],
   espacios: [],
@@ -14,15 +17,7 @@ const ReservaControlador = {
   },
 
   async inicializar() {
-    if (!window.Layout?.obtenerUsuario()) {
-      setTimeout(() => this.arrancar(), 250);
-      return;
-    }
-
-    await this.arrancar();
-  },
-
-  async arrancar() {
+    await window.Layout?.esperarInicializacion();
     if (!window.Layout?.requerirRol(['estudiante', 'mentor'])) return;
 
     const usuario = window.Layout.obtenerUsuario();
@@ -49,13 +44,11 @@ const ReservaControlador = {
   },
 
   configurarEventosEstudiante() {
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this.activarTab(btn.dataset.target));
-    });
+    window.Utilidades.configurarTabs();
 
     const inputFecha = document.getElementById('reserva-fecha');
     if (inputFecha) {
-      inputFecha.min = new Date().toISOString().split('T')[0];
+      inputFecha.min = this.fechaHoyLocal();
     }
 
     document.getElementById('reserva-mentor')?.addEventListener('change', () => this.alCambiarMentor());
@@ -80,10 +73,15 @@ const ReservaControlador = {
 
   activarTab(targetId) {
     document.querySelectorAll('.tab-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.target === targetId);
+      const activo = b.dataset.target === targetId;
+      b.classList.toggle('active', activo);
+      b.setAttribute('aria-selected', activo ? 'true' : 'false');
+      b.setAttribute('tabindex', activo ? '0' : '-1');
     });
     document.querySelectorAll('.tab-content').forEach((c) => {
-      c.classList.toggle('active', c.id === targetId);
+      const activo = c.id === targetId;
+      c.classList.toggle('active', activo);
+      c.hidden = !activo;
     });
   },
 
@@ -174,6 +172,15 @@ const ReservaControlador = {
     }
   },
 
+  fechaHoyLocal() {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  },
+
+  /** Calcula la fecha local (YYYY-MM-DD) más próxima para el día de la franja seleccionada. */
   proximaFechaParaDia(diaSemana) {
     const objetivo = this.DIAS_INDICE[diaSemana];
     if (objetivo === undefined) return '';
@@ -243,8 +250,21 @@ const ReservaControlador = {
       throw new Error('Selecciona la fecha de la tutoría.');
     }
 
+    const hoyStr = this.fechaHoyLocal();
+    if (fecha < hoyStr) {
+      throw new Error('No puedes reservar en una fecha pasada.');
+    }
+
     if (!horaInicio || !horaFin || horaInicio >= horaFin) {
       throw new Error('La hora de inicio debe ser anterior a la hora de fin.');
+    }
+
+    if (fecha === hoyStr) {
+      const ahora = new Date();
+      const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+      if (horaInicio <= horaActual) {
+        throw new Error('No puedes reservar en un horario que ya pasó.');
+      }
     }
 
     const mentor = this.obtenerMentorSeleccionado();
@@ -348,7 +368,7 @@ const ReservaControlador = {
     if (msg) {
       msg.textContent = `¿Seguro que deseas cancelar tu participación en ${reserva.materia_nombre} con ${reserva.mentor_nombre} el ${reserva.fecha}?`;
     }
-    window.ReservaVista.abrirModal('modal-confirmar-cancelar');
+    window.ReservaVista.abrirModal('modal-confirmar-cancelar', 'btn-confirmar-cancelar');
   },
 
   async confirmarCancelacion() {

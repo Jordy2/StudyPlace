@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para un aula física o sala virtual de tutorías (RF8). */
 class Espacio {
   private ?int $id;
   private string $nombre;

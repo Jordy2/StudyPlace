@@ -2,17 +2,24 @@
 
 namespace App\Validadores;
 
-use App\Contratos\ReservaRepositorioInterface;
+use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
+/**
+ * Garantiza que ni el mentor ni el estudiante tengan reservas activas solapadas (fases: crear_transaccion, unirse).
+ */
 class ValidadorChoquesHorario implements ValidadorReservaInterface {
-  public function __construct(private ReservaRepositorioInterface $reservaRepo) {}
+  public function __construct(private ReservaLecturaRepositorioInterface $reservaRepo) {}
 
   public function soporta(string $fase): bool {
     return $fase === 'crear_transaccion' || $fase === 'unirse';
   }
 
+  /**
+   * @param array<string, mixed> $contexto Claves esperadas: fase, estudiante_id, fecha, hora_inicio, hora_fin y mentor_id al crear.
+   * @throws InvalidArgumentException Si existe solapamiento de horario para mentor o estudiante.
+   */
   public function validar(array $contexto): void {
     $fase = (string) ($contexto['fase'] ?? '');
     $estudianteId = (int) ($contexto['estudiante_id'] ?? 0);

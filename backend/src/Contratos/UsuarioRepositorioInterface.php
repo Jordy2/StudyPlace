@@ -4,6 +4,7 @@ namespace App\Contratos;
 
 use App\Modelos\Usuario;
 
+/** Contrato de persistencia para cuentas de usuario y gestión de roles/estados (RF1, RF3, RF17). */
 interface UsuarioRepositorioInterface {
   public function buscarPorId(int $id): ?Usuario;
   public function buscarPorCorreo(string $correo): ?Usuario;

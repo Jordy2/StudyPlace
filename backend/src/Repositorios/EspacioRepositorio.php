@@ -7,6 +7,7 @@ use App\Modelos\Espacio;
 use PDO;
 use RuntimeException;
 
+/** Repositorio PDO para el catálogo de espacios físicos y virtuales (con soporte de baja lógica). */
 class EspacioRepositorio implements EspacioRepositorioInterface {
   private PDO $pdo;
 

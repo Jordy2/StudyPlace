@@ -5,6 +5,7 @@ namespace App\Repositorios;
 use App\Contratos\GamificacionRepositorioInterface;
 use PDO;
 
+/** Repositorio PDO para reglas de XP e historial idempotente de gamificación. */
 class GamificacionRepositorio implements GamificacionRepositorioInterface {
   public function __construct(private PDO $pdo) {
   }
@@ -46,11 +47,13 @@ class GamificacionRepositorio implements GamificacionRepositorioInterface {
               h.referencia, h.puntos, h.created_at
        FROM historial_xp h
        LEFT JOIN reglas_puntos r ON r.accion = h.accion
-       WHERE h.usuario_id = ?
+       WHERE h.usuario_id = :usuario_id
        ORDER BY h.created_at DESC, h.id DESC
-       LIMIT {$limite}"
+       LIMIT :limite"
     );
-    $st->execute([$usuarioId]);
+    $st->bindValue(':usuario_id', $usuarioId, PDO::PARAM_INT);
+    $st->bindValue(':limite', $limite, PDO::PARAM_INT);
+    $st->execute();
 
     return $st->fetchAll(PDO::FETCH_ASSOC);
   }

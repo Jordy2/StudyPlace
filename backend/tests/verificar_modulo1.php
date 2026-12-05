@@ -1,4 +1,5 @@
 <?php
+/** Pruebas de integración contra MySQL del Módulo 1 (autenticación, tokens Bearer y middleware). */
 
 require_once __DIR__ . '/../lib/autoload.php';
 

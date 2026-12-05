@@ -7,6 +7,7 @@ use App\Modelos\Materia;
 use PDO;
 use RuntimeException;
 
+/** Repositorio PDO para el catálogo de materias académicas (con soporte de baja lógica). */
 class MateriaRepositorio implements MateriaRepositorioInterface {
   private PDO $pdo;
 

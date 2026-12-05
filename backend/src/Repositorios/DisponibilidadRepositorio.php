@@ -6,6 +6,7 @@ use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Modelos\Disponibilidad;
 use PDO;
 
+/** Repositorio PDO de franjas de disponibilidad y consulta combinada de mentores. */
 class DisponibilidadRepositorio implements DisponibilidadRepositorioInterface {
   public function __construct(private PDO $pdo) {}
 
@@ -54,6 +55,7 @@ class DisponibilidadRepositorio implements DisponibilidadRepositorioInterface {
     return $stmt->execute([':id' => $id]);
   }
 
+  /** Verifica solapamiento estricto usando intervalos semiabiertos (inicio < fin_existente y fin > inicio_existente). */
   public function existeChoque(int $mentorId, string $dia, string $inicio, string $fin, ?int $excluirId = null): bool {
     $sql = 'SELECT COUNT(*) FROM disponibilidad_mentor
             WHERE mentor_id=:mentor AND dia_semana=:dia AND estado="activo"

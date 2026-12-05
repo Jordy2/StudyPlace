@@ -1,4 +1,5 @@
 <?php
+/** Pruebas unitarias con mocks en memoria y contratos SOLID del Módulo 2 (perfil y materias dominadas). */
 
 require_once __DIR__ . '/../lib/autoload.php';
 

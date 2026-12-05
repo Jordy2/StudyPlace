@@ -7,12 +7,13 @@
   <link rel="stylesheet" href="../css/base.css">
 </head>
 <body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
   <header class="header">
     <div class="container navbar">
       <a href="../index.html" class="logo">
         <span>StudyPlace</span>
       </a>
-      <nav>
+      <nav aria-label="Navegación principal">
         <ul class="nav-links">
           <li><a href="../index.html" class="nav-link">Inicio</a></li>
           <li><a href="registro.html" class="btn btn-primary">Registrarse</a></li>
@@ -21,7 +22,7 @@
     </div>
   </header>
 
-  <main class="container auth-container">
+  <main id="contenido-principal" class="container auth-container">
     <section class="auth-card">
       <h1 class="auth-title">Iniciar Sesión</h1>
       <p class="auth-subtitle">Ingresa tus credenciales para acceder a la plataforma</p>
@@ -80,6 +81,9 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/componentes/utilidades.js"></script>
+  <script src="../js/modelos/authModelo.js"></script>
+  <script src="../js/vistas/authVista.js"></script>
   <script src="../js/controladores/authControlador.js"></script>
 </body>
 </html>

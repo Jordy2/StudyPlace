@@ -6,6 +6,7 @@ use App\Contratos\UsuarioRepositorioInterface;
 use App\Modelos\Usuario;
 use PDO;
 
+/** Repositorio PDO para gestión de usuarios, roles, estados y filtros administrativos. */
 class UsuarioRepositorio implements UsuarioRepositorioInterface {
   private PDO $pdo;
 

@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de consulta y actualización del perfil académico y materias dominadas (RF5). */
 interface PerfilServicioInterface {
   /**
    * Obtiene los datos del perfil de un usuario, incluyendo materias si es mentor.

@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para una materia del catálogo académico (RF6). */
 class Materia {
   private ?int $id;
   private string $codigo;

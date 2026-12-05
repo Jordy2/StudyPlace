@@ -1,12 +1,12 @@
+/**
+ * Controlador de perfil.html: edición de cuenta, contraseña y materias dominadas del mentor (RF5).
+ */
 const PerfilControlador = {
   perfilActual: null,
 
   async inicializar() {
-    const token = window.API?.obtenerToken();
-    if (!token) {
-      window.location.href = 'login.html';
-      return;
-    }
+    await window.Layout?.esperarInicializacion();
+    if (!window.Layout?.requerirRol(['estudiante', 'mentor', 'administrador'])) return;
 
     this.configurarEventos();
     await this.cargarDatos();
@@ -37,30 +37,8 @@ const PerfilControlador = {
   },
 
   configurarEventos() {
-    // 0. Alternar visibilidad de contraseñas
-    document.querySelectorAll('.btn-toggle-password').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-target');
-        const input = document.getElementById(targetId);
-        if (!input) return;
+    window.Utilidades.inicializarTogglePasswords();
 
-        const esPassword = input.type === 'password';
-        input.type = esPassword ? 'text' : 'password';
-
-        const eyeOpen = btn.querySelector('.eye-open');
-        const eyeClosed = btn.querySelector('.eye-closed');
-        if (eyeOpen && eyeClosed) {
-          eyeOpen.style.display = esPassword ? 'none' : 'block';
-          eyeClosed.style.display = esPassword ? 'block' : 'none';
-        }
-
-        const nuevoEstado = esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña';
-        btn.setAttribute('aria-label', nuevoEstado);
-        btn.setAttribute('title', nuevoEstado);
-      });
-    });
-
-    // 1. Envío del formulario de perfil (datos de cuenta y contraseña)
     const formPerfil = document.getElementById('form-perfil');
     if (formPerfil) {
       formPerfil.addEventListener('submit', async (e) => {
@@ -69,7 +47,6 @@ const PerfilControlador = {
       });
     }
 
-    // 2. Envío del formulario de materias dominadas (solo mentores)
     const formMaterias = document.getElementById('form-materias');
     if (formMaterias) {
       formMaterias.addEventListener('submit', async (e) => {
@@ -78,45 +55,19 @@ const PerfilControlador = {
       });
     }
 
-    // 3. Filtro en vivo para materias (mejora de usabilidad RNF4)
     const inputFiltro = document.getElementById('filtro-materias');
     if (inputFiltro) {
       inputFiltro.addEventListener('input', (e) => {
-        const termino = e.target.value.toLowerCase().trim();
-        const tarjetas = document.querySelectorAll('#contenedor-materias .materia-card-label');
-
-        tarjetas.forEach((tarjeta) => {
-          const texto = tarjeta.textContent.toLowerCase();
-          tarjeta.style.display = texto.includes(termino) ? 'flex' : 'none';
-        });
+        window.PerfilVista.filtrarMateriasVisual(e.target.value);
       });
     }
 
-    // 4. Botones para selección rápida de materias
     document.getElementById('btn-seleccionar-todas')?.addEventListener('click', () => {
-      const checkboxes = document.querySelectorAll('#contenedor-materias input[type="checkbox"]');
-      checkboxes.forEach((cb) => {
-        cb.checked = true;
-        const label = cb.closest('label');
-        if (label) {
-          label.style.borderColor = 'var(--color-primary)';
-          label.style.backgroundColor = 'color-mix(in srgb, var(--color-primary) 6%, var(--color-surface))';
-        }
-      });
-      window.PerfilVista.actualizarContadorMaterias();
+      window.PerfilVista.marcarTodasMaterias(true);
     });
 
     document.getElementById('btn-deseleccionar-todas')?.addEventListener('click', () => {
-      const checkboxes = document.querySelectorAll('#contenedor-materias input[type="checkbox"]');
-      checkboxes.forEach((cb) => {
-        cb.checked = false;
-        const label = cb.closest('label');
-        if (label) {
-          label.style.borderColor = 'var(--color-border)';
-          label.style.backgroundColor = 'var(--color-surface)';
-        }
-      });
-      window.PerfilVista.actualizarContadorMaterias();
+      window.PerfilVista.marcarTodasMaterias(false);
     });
   },
 
@@ -130,12 +81,12 @@ const PerfilControlador = {
     const rol = this.perfilActual?.usuario?.rol;
 
     // Validaciones del lado del cliente
-    if (!nombre) {
-      window.PerfilVista.mostrarAlerta('El nombre completo es obligatorio.', true);
+    if (!nombre || nombre.length > 100) {
+      window.PerfilVista.mostrarAlerta('El nombre completo es obligatorio y no puede exceder los 100 caracteres.', true);
       return;
     }
 
-    if (!correo || !correo.includes('@')) {
+    if (!correo || correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
       window.PerfilVista.mostrarAlerta('Por favor ingresa un correo electrónico válido.', true);
       return;
     }
@@ -154,7 +105,7 @@ const PerfilControlador = {
         return;
       }
 
-      if (password !== passwordConfirm) {
+      if (!passwordConfirm || password !== passwordConfirm) {
         window.PerfilVista.mostrarAlerta('Las contraseñas ingresadas no coinciden.', true);
         return;
       }

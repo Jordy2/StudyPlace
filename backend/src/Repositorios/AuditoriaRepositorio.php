@@ -5,6 +5,7 @@ namespace App\Repositorios;
 use App\Contratos\AuditoriaRepositorioInterface;
 use PDO;
 
+/** Repositorio PDO de registro y lectura de auditoría administrativa. */
 class AuditoriaRepositorio implements AuditoriaRepositorioInterface {
   private PDO $pdo;
 
@@ -35,8 +36,12 @@ class AuditoriaRepositorio implements AuditoriaRepositorioInterface {
             INNER JOIN usuarios adm ON adm.id = a.admin_id
             LEFT JOIN usuarios af ON af.id = a.usuario_afectado_id
             ORDER BY a.created_at DESC, a.id DESC
-            LIMIT ' . $limite;
+            LIMIT :limite';
 
-    return $this->pdo->query($sql)->fetchAll();
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
   }
 }

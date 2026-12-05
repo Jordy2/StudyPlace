@@ -6,6 +6,9 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
+/**
+ * Gestor de conexión PDO única por proceso con modo estricto de excepciones y zona horaria sincronizada.
+ */
 class Conexion {
   private static ?PDO $instancia = null;
 
@@ -31,8 +34,13 @@ class Conexion {
 
       try {
         self::$instancia = new PDO($dsn, $config['user'], $config['password'], $opciones);
+        $offset = date('P');
+        if (preg_match('/^[+-]\d{2}:\d{2}$/', $offset) === 1) {
+          self::$instancia->exec("SET time_zone = '{$offset}'");
+        }
       } catch (PDOException $e) {
-        throw new RuntimeException('Error de conexión a la base de datos: ' . $e->getMessage(), (int)$e->getCode(), $e);
+        error_log('[StudyPlace][Conexion] ' . $e->getMessage());
+        throw new RuntimeException('No se pudo establecer conexión con la base de datos.', (int)$e->getCode(), $e);
       }
     }
 

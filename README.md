@@ -106,6 +106,23 @@ Si la base ya tenía la versión anterior de `disponibilidad_mentor` vinculada a
    - Abre `http://localhost/StudyPlace/backend/api/health.php`. Si la API está bien, responderá sin errores.
    - Abre `http://localhost/StudyPlace/frontend/index.html` para ver la aplicación.
 
+### Credenciales de prueba (datos semilla)
+
+Al importar `database/script.sql`, el sistema carga usuarios de demostración para todos los roles:
+
+| Rol | Estado | Correo | Contraseña |
+|---|---|---|---|
+| **Administrador** | `activo` | `admin@studyplace.local` | `Admin123*` |
+| **Mentor** (Carlos Mendoza) | `activo` | `mentor.carlos@studyplace.local` | `Mentor123*` |
+| **Mentor** (Ana Torres) | `activo` | `mentor.ana@studyplace.local` | `Mentor123*` |
+| **Mentor** (Luis Paredes) | `activo` | `mentor.luis@studyplace.local` | `Mentor123*` |
+| **Estudiante** (Sofía Castro) | `activo` | `estudiante.sofia@studyplace.local` | `Estudiante123*` |
+| **Estudiante** (Diego Salazar) | `activo` | `estudiante.diego@studyplace.local` | `Estudiante123*` |
+| **Estudiante** (Lucía Herrera) | `activo` | `estudiante.lucia@studyplace.local` | `Estudiante123*` |
+| **Estudiante** (Mateo Vega — prueba bloqueo) | `suspendido` | `suspendido.prueba@studyplace.local` | `Estudiante123*` |
+
+> **Nota:** Estas credenciales son exclusivamente para pruebas y demostración en entorno local; deben reemplazarse antes de cualquier despliegue en producción.
+
 ### Ejecutar las pruebas
 
 Abre la terminal de Visual Studio Code (menú Terminal → Nueva terminal) y ejecuta estos comandos, uno por uno, desde la carpeta del proyecto:
@@ -117,6 +134,8 @@ Abre la terminal de Visual Studio Code (menú Terminal → Nueva terminal) y eje
 `php backend/tests/verificar_modulo6.php`
 `php backend/tests/verificar_modulo10.php`
 `php backend/tests/verificar_modulo11.php`
+`php backend/tests/verificar_integracion_repositorios.php`
+`php backend/tests/verificar_seguridad_y_http.php`
 
 ## Roles
  
@@ -238,7 +257,7 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [x] Adjuntar el **Plan de Pruebas**.
 - [x] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
 - [x] Implementar y documentar una **técnica de tolerancia a fallos**.
-- [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
+- [x] Comentar el código fuente (`backend/` y `frontend/js/`).
 - [x] Documentar cómo abrir y ejecutar el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
 - [x] Incluir el **Artículo de investigación**.

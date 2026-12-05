@@ -1,4 +1,5 @@
 <?php
+/** Pruebas de integración contra MySQL del Módulo 11 base (gestión de usuarios y auditoría). */
 
 require_once __DIR__ . '/../lib/autoload.php';
 

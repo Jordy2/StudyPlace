@@ -9,7 +9,8 @@ use InvalidArgumentException;
 use OutOfBoundsException;
 use Throwable;
 
-class UsuarioAdminControlador {
+/** Controlador REST administrativo para listar y moderar cuentas de usuarios (GET/POST/PUT; rol administrador). */
+class UsuarioAdminControlador extends ControladorBase {
   private GestionUsuariosServicioInterface $servicio;
   private AutenticacionMiddleware $authMiddleware;
 
@@ -21,20 +22,6 @@ class UsuarioAdminControlador {
     $this->authMiddleware = $authMiddleware;
   }
 
-  private function obtenerCuerpoJson(): array {
-    $raw = file_get_contents('php://input');
-    if ($raw === false || trim($raw) === '') {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    $datos = json_decode($raw, true);
-    if (!is_array($datos)) {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    return $datos;
-  }
-
   public function index(): void {
     $this->authMiddleware->verificarRol('administrador');
 
@@ -44,11 +31,9 @@ class UsuarioAdminControlador {
         'estado' => $_GET['estado'] ?? '',
         'q' => $_GET['q'] ?? '',
       ]);
-      respuestaJson(true, $usuarios, 200);
-    } catch (InvalidArgumentException $e) {
-      respuestaError($e->getMessage(), 400);
+      $this->responderExito($usuarios, 200);
     } catch (Throwable $e) {
-      respuestaError('Error al listar usuarios: ' . $e->getMessage(), 500);
+      $this->manejarExcepcion($e, 'UsuarioAdminControlador::index', 'Error interno al listar usuarios.');
     }
   }
 
@@ -77,24 +62,17 @@ class UsuarioAdminControlador {
           break;
 
         default:
-          respuestaError('Acción no válida. Use suspender, reactivar o cambiar_rol.', 400);
-          return;
+          $this->responderError('Acción no válida. Use suspender, reactivar o cambiar_rol.', 400);
       }
 
-      respuestaJson(true, $usuario, 200, $mensaje);
-    } catch (OutOfBoundsException $e) {
-      respuestaError($e->getMessage(), 404);
-    } catch (InvalidArgumentException $e) {
-      respuestaError($e->getMessage(), 400);
-    } catch (DomainException $e) {
-      respuestaError($e->getMessage(), 403);
+      $this->responderExito($usuario, 200, $mensaje);
     } catch (Throwable $e) {
-      respuestaError('Error interno al gestionar el usuario: ' . $e->getMessage(), 500);
+      $this->manejarExcepcion($e, 'UsuarioAdminControlador::accion', 'Error interno al gestionar el usuario.');
     }
   }
 
   public function manejar(): void {
-    $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $metodo = $this->resolverMetodoHttp();
 
     switch ($metodo) {
       case 'GET':
@@ -107,7 +85,7 @@ class UsuarioAdminControlador {
         break;
 
       default:
-        respuestaError('Método HTTP no soportado: ' . $metodo, 405);
+        $this->responderError('Método HTTP no soportado: ' . $metodo, 405);
         break;
     }
   }

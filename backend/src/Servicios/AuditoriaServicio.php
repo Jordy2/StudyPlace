@@ -6,6 +6,9 @@ use App\Contratos\AuditoriaRepositorioInterface;
 use App\Contratos\AuditoriaServicioInterface;
 use InvalidArgumentException;
 
+/**
+ * Servicio de registro y consulta de auditoría de acciones administrativas (RF19, RNF7).
+ */
 class AuditoriaServicio implements AuditoriaServicioInterface {
   public function __construct(private AuditoriaRepositorioInterface $auditoriaRepo) {
   }

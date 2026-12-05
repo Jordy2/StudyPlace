@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para una franja semanal de disponibilidad del mentor (RF7). */
 class Disponibilidad {
   public function __construct(
     private ?int $id,
@@ -12,6 +13,7 @@ class Disponibilidad {
     private string $estado = 'activo'
   ) {}
 
+  /** Hidrata la entidad normalizando horas de MySQL (HH:MM:SS) a HH:MM. */
   public static function fromArray(array $fila): self {
     return new self(
       isset($fila['id']) ? (int)$fila['id'] : null,

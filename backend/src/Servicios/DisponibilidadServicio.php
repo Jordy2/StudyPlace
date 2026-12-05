@@ -5,15 +5,20 @@ namespace App\Servicios;
 use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Contratos\DisponibilidadServicioInterface;
 use App\Contratos\GamificacionServicioInterface;
-use App\Contratos\MateriaRepositorioInterface;
+use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Modelos\Disponibilidad;
+use DomainException;
 use InvalidArgumentException;
+use Throwable;
 
+/**
+ * Servicio de gestión de franjas generales de disponibilidad del mentor (RF7).
+ */
 class DisponibilidadServicio implements DisponibilidadServicioInterface {
   public function __construct(
     private DisponibilidadRepositorioInterface $disponibilidadRepo,
-    private MateriaRepositorioInterface $materiaRepo,
-    private ?GamificacionServicioInterface $gamificacionServicio = null
+    private ?GamificacionServicioInterface $gamificacionServicio = null,
+    private ?ReservaLecturaRepositorioInterface $reservaRepo = null
   ) {}
 
   public function listarPorMentor(int $mentorId): array {
@@ -47,7 +52,11 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
     [$dia, $inicio, $fin] = $this->validarDatos($mentorId, $datos);
     $d = new Disponibilidad(null, $mentorId, $dia, $inicio, $fin);
     $creada = $this->disponibilidadRepo->crear($d);
-    $this->gamificacionServicio?->otorgarPuntos($mentorId, 'configurar_disponibilidad');
+    try {
+      $this->gamificacionServicio?->otorgarPuntos($mentorId, 'configurar_disponibilidad');
+    } catch (Throwable $e) {
+      error_log('[StudyPlace][DisponibilidadServicio::gamificacion] ' . $e->getMessage());
+    }
     return $creada;
   }
 
@@ -63,6 +72,10 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
       'hora_fin' => $datos['hora_fin'] ?? $data['hora_fin'],
     ];
     [$dia, $inicio, $fin] = $this->validarDatos($mentorId, $datosCompletos, $id);
+    // Evita modificar una franja dejando reservas activas fuera del nuevo día o rango horario.
+    if ($this->reservaRepo?->existeReservaActivaEnDisponibilidad($id, date('Y-m-d'), $dia, $inicio, $fin)) {
+      throw new DomainException('No puedes modificar la franja porque existen reservas activas fuera del nuevo horario.');
+    }
     $d = new Disponibilidad($id, $mentorId, $dia, $inicio, $fin);
     $this->disponibilidadRepo->actualizar($d);
     return $this->disponibilidadRepo->buscarPorId($id);
@@ -73,21 +86,9 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
     if ($existente === null || $existente->getMentorId() !== $mentorId) {
       throw new InvalidArgumentException('La disponibilidad no existe.');
     }
+    if ($this->reservaRepo?->existeReservaActivaEnDisponibilidad($id, date('Y-m-d'))) {
+      throw new DomainException('No puedes eliminar la franja porque tiene reservas activas pendientes o aceptadas.');
+    }
     return $this->disponibilidadRepo->eliminar($id, true);
-  }
-
-  public function buscarMentores(?int $materiaId, ?string $dia): array {
-    if ($materiaId !== null && $this->materiaRepo->buscarPorId($materiaId) === null) {
-      throw new InvalidArgumentException('La materia seleccionada no existe.');
-    }
-    $dias = ['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
-    $diaNormalizado = $dia === null ? null : strtolower(trim($dia));
-    if ($diaNormalizado !== null && $diaNormalizado !== '' && !in_array($diaNormalizado, $dias, true)) {
-      throw new InvalidArgumentException('El día seleccionado no es válido.');
-    }
-    return $this->disponibilidadRepo->buscarMentores(
-      $materiaId,
-      $diaNormalizado === '' ? null : $diaNormalizado
-    );
   }
 }

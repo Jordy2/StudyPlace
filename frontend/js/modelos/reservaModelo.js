@@ -1,3 +1,4 @@
+/** Modelo cliente para reservas, tutorías grupales disponibles y cancelación de participación. */
 const ReservaModelo = {
   async listarMentores() {
     const res = await window.API.fetch('busqueda/mentores.php');

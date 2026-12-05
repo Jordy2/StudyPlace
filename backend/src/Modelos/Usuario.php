@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para cuentas de usuario (estudiante, mentor o administrador). */
 class Usuario {
   private ?int $id;
   private string $nombre;
@@ -110,6 +111,7 @@ class Usuario {
     return $this->rol === $roles;
   }
 
+  /** Serializa el usuario omitiendo password_hash por defecto para respuestas HTTP seguras. */
   public function toArray(bool $incluirHash = false): array {
     $datos = [
       'id' => $this->id,

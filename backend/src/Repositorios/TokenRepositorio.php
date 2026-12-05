@@ -6,6 +6,7 @@ use App\Contratos\TokenRepositorioInterface;
 use App\Modelos\TokenSesion;
 use PDO;
 
+/** Repositorio PDO para emisión, búsqueda e invalidación de tokens de sesión. */
 class TokenRepositorio implements TokenRepositorioInterface {
   private PDO $pdo;
 
@@ -50,6 +51,12 @@ class TokenRepositorio implements TokenRepositorioInterface {
 
   public function eliminarTokensDeUsuario(int $usuarioId): bool {
     $sql = 'DELETE FROM tokens_sesion WHERE usuario_id = :usuario_id';
+    $stmt = $this->pdo->prepare($sql);
+    return $stmt->execute([':usuario_id' => $usuarioId]);
+  }
+
+  public function eliminarTokensExpiradosDeUsuario(int $usuarioId): bool {
+    $sql = 'DELETE FROM tokens_sesion WHERE usuario_id = :usuario_id AND expira_en <= NOW()';
     $stmt = $this->pdo->prepare($sql);
     return $stmt->execute([':usuario_id' => $usuarioId]);
   }

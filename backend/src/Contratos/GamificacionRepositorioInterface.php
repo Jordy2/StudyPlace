@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de persistencia para reglas de puntos XP e historial idempotente (RF20, RNF8). */
 interface GamificacionRepositorioInterface {
   public function obtenerReglaActiva(string $accion): ?array;
 
