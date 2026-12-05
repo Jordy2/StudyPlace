@@ -35,9 +35,17 @@ const ReservaVista = {
     if (!r.espacio_nombre) {
       return '<span style="color: var(--color-text-muted);">Sin especificar</span>';
     }
-    const detalle = r.espacio_tipo === 'virtual'
-      ? (r.espacio_enlace ? `<small style="display:block;"><a href="${this.escaparHtml(r.espacio_enlace)}" target="_blank" rel="noopener noreferrer">Enlace virtual</a></small>` : '')
-      : (r.espacio_ubicacion ? `<small style="display:block; color: var(--color-text-muted);">${this.escaparHtml(r.espacio_ubicacion)}</small>` : '');
+    let detalle = '';
+    if (r.espacio_tipo === 'virtual') {
+      if (r.espacio_enlace) {
+        const limpia = String(r.espacio_enlace).trim();
+        detalle = /^https?:\/\//i.test(limpia)
+          ? `<small style="display:block;"><a href="${this.escaparHtml(limpia)}" target="_blank" rel="noopener noreferrer">Enlace virtual</a></small>`
+          : `<small style="display:block; color: var(--color-text-muted);">${this.escaparHtml(limpia)}</small>`;
+      }
+    } else if (r.espacio_ubicacion) {
+      detalle = `<small style="display:block; color: var(--color-text-muted);">${this.escaparHtml(r.espacio_ubicacion)}</small>`;
+    }
 
     return `<strong>${this.escaparHtml(r.espacio_nombre)}</strong>${detalle}`;
   },
@@ -115,8 +123,8 @@ const ReservaVista = {
     reservas.forEach((r) => {
       const tr = document.createElement('tr');
       const puedeCancelar = r.estado === 'pendiente' || r.estado === 'aceptada';
-      const horaIni = String(r.hora_inicio).slice(0, 5);
-      const horaFin = String(r.hora_fin).slice(0, 5);
+      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
+      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
 
       tr.innerHTML = `
         <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
@@ -156,8 +164,8 @@ const ReservaVista = {
     tbody.innerHTML = '';
     reservas.forEach((r) => {
       const tr = document.createElement('tr');
-      const horaIni = String(r.hora_inicio).slice(0, 5);
-      const horaFin = String(r.hora_fin).slice(0, 5);
+      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
+      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
       const libres = Math.max(0, Number(r.cupo_maximo) - Number(r.participantes));
 
       tr.innerHTML = `
@@ -192,8 +200,8 @@ const ReservaVista = {
     }
 
     tbody.innerHTML = reservas.map((r) => {
-      const horaIni = String(r.hora_inicio).slice(0, 5);
-      const horaFin = String(r.hora_fin).slice(0, 5);
+      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
+      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
       return `
         <tr>
           <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>

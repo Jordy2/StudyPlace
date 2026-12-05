@@ -29,11 +29,11 @@ const CatalogoVista = {
         <td><strong>${this.escaparHtml(m.codigo)}</strong></td>
         <td>${this.escaparHtml(m.nombre)}</td>
         <td style="color: var(--color-text-muted);">${this.escaparHtml(m.descripcion || '-')}</td>
-        <td><span class="badge ${badgeClass}">${m.estado}</span></td>
+        <td><span class="badge ${badgeClass}">${this.escaparHtml(m.estado)}</span></td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-secondary btn-sm btn-editar-materia" data-id="${m.id}">Editar</button>
-            <button class="btn btn-danger btn-sm btn-eliminar-materia" data-id="${m.id}">Eliminar</button>
+            <button class="btn btn-secondary btn-sm btn-editar-materia" data-id="${this.escaparHtml(m.id)}">Editar</button>
+            <button class="btn btn-danger btn-sm btn-eliminar-materia" data-id="${this.escaparHtml(m.id)}">Eliminar</button>
           </div>
         </td>
       `;
@@ -60,22 +60,25 @@ const CatalogoVista = {
 
       let detalleHtml = '-';
       if (e.tipo === 'fisico') {
-        detalleHtml = `Capacidad: <strong>${e.capacidad ?? '-'} personas</strong>`;
+        detalleHtml = `Capacidad: <strong>${this.escaparHtml(e.capacidad ?? '-')} personas</strong>`;
       } else if (e.enlace_virtual) {
-        detalleHtml = `<a href="${this.escaparHtml(e.enlace_virtual)}" target="_blank" rel="noopener">Abrir Enlace Virtual &nearr;</a>`;
+        const urlSegura = this.esUrlWebSegura(e.enlace_virtual);
+        detalleHtml = urlSegura
+          ? `<a href="${this.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">Abrir Enlace Virtual &nearr;</a>`
+          : `<span>${this.escaparHtml(e.enlace_virtual)}</span>`;
       }
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${this.escaparHtml(e.nombre)}</strong></td>
-        <td><span class="badge ${badgeTipo}">${e.tipo}</span></td>
+        <td><span class="badge ${badgeTipo}">${this.escaparHtml(e.tipo)}</span></td>
         <td>${detalleHtml}</td>
         <td style="color: var(--color-text-muted);">${this.escaparHtml(e.ubicacion || '-')}</td>
-        <td><span class="badge ${badgeEstado}">${e.estado}</span></td>
+        <td><span class="badge ${badgeEstado}">${this.escaparHtml(e.estado)}</span></td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-secondary btn-sm btn-editar-espacio" data-id="${e.id}">Editar</button>
-            <button class="btn btn-danger btn-sm btn-eliminar-espacio" data-id="${e.id}">Eliminar</button>
+            <button class="btn btn-secondary btn-sm btn-editar-espacio" data-id="${this.escaparHtml(e.id)}">Editar</button>
+            <button class="btn btn-danger btn-sm btn-eliminar-espacio" data-id="${this.escaparHtml(e.id)}">Eliminar</button>
           </div>
         </td>
       `;
@@ -96,10 +99,15 @@ const CatalogoVista = {
     if (modal) modal.classList.remove('active');
   },
 
+  esUrlWebSegura(url) {
+    const limpia = String(url ?? '').trim();
+    return /^https?:\/\//i.test(limpia) ? limpia : null;
+  },
+
   escaparHtml(texto) {
-    if (!texto) return '';
+    if (texto === null || texto === undefined) return '';
     const div = document.createElement('div');
-    div.textContent = texto;
+    div.textContent = String(texto);
     return div.innerHTML;
   },
 };

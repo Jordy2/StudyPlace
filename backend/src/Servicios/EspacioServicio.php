@@ -55,10 +55,7 @@ class EspacioServicio implements EspacioServicioInterface {
         ? trim($datos['ubicacion'])
         : null;
     } else {
-      $enlaceVirtual = trim($datos['enlace_virtual'] ?? '');
-      if ($enlaceVirtual === '' || !filter_var($enlaceVirtual, FILTER_VALIDATE_URL)) {
-        throw new InvalidArgumentException('Para salas virtuales se debe proporcionar un enlace URL válido.');
-      }
+      $enlaceVirtual = $this->validarEnlaceVirtual((string)($datos['enlace_virtual'] ?? ''));
     }
 
     $espacio = new Espacio(
@@ -105,10 +102,9 @@ class EspacioServicio implements EspacioServicioInterface {
         ? (trim($datos['ubicacion'] ?? '') !== '' ? trim($datos['ubicacion']) : null)
         : $espacioExistente->getUbicacion();
     } else {
-      $enlaceVirtual = trim($datos['enlace_virtual'] ?? $espacioExistente->getEnlaceVirtual() ?? '');
-      if ($enlaceVirtual === '' || !filter_var($enlaceVirtual, FILTER_VALIDATE_URL)) {
-        throw new InvalidArgumentException('Para salas virtuales se debe proporcionar un enlace URL válido.');
-      }
+      $enlaceVirtual = $this->validarEnlaceVirtual(
+        (string)($datos['enlace_virtual'] ?? $espacioExistente->getEnlaceVirtual() ?? '')
+      );
     }
 
     $espacioActualizado = new Espacio(
@@ -128,5 +124,22 @@ class EspacioServicio implements EspacioServicioInterface {
   public function eliminar(int $id): bool {
     $this->obtenerPorId($id);
     return $this->espacioRepo->eliminar($id, true);
+  }
+
+  private function validarEnlaceVirtual(string $url): string {
+    $urlLimpia = trim($url);
+    if ($urlLimpia === '' || mb_strlen($urlLimpia) > 255 || !filter_var($urlLimpia, FILTER_VALIDATE_URL)) {
+      throw new InvalidArgumentException('Para salas virtuales se debe proporcionar un enlace URL válido.');
+    }
+
+    $esquema = strtolower((string)parse_url($urlLimpia, PHP_URL_SCHEME));
+    $host = trim((string)parse_url($urlLimpia, PHP_URL_HOST));
+
+    // Solo se permiten enlaces web http/https para evitar esquemas ejecutables (p. ej. javascript://).
+    if (!in_array($esquema, ['http', 'https'], true) || $host === '') {
+      throw new InvalidArgumentException('El enlace virtual debe usar el protocolo http o https.');
+    }
+
+    return $urlLimpia;
   }
 }
