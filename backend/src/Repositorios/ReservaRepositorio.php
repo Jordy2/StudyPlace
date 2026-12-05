@@ -37,6 +37,18 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return $fila ?: null;
   }
 
+  public function bloquearEspacio(int $id): ?array {
+    $stmt = $this->pdo->prepare(
+      'SELECT * FROM espacios
+       WHERE id = :id AND estado = "activo"
+       FOR UPDATE'
+    );
+    $stmt->execute([':id' => $id]);
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $fila ?: null;
+  }
+
   /**
    * Serializa las validaciones de horario por usuario.
    * Los IDs se ordenan para reducir el riesgo de interbloqueos.
@@ -321,7 +333,8 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  public function listarGrupalesDisponibles(int $estudianteId): array {
+  public function listarGrupalesDisponibles(int $estudianteId, ?string $fechaActual = null): array {
+    $fecha = $fechaActual ?? date('Y-m-d');
     $stmt = $this->pdo->prepare(
       'SELECT r.*,
               m.codigo AS materia_codigo,
@@ -343,7 +356,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
        LEFT JOIN espacios e ON e.id = r.espacio_id
        WHERE r.tipo = "grupal"
          AND r.estado IN ("pendiente", "aceptada")
-         AND r.fecha >= CURDATE()
+         AND r.fecha >= :fecha_actual
          AND r.mentor_id != :estudiante_mentor
          AND NOT EXISTS (
            SELECT 1 FROM reserva_participantes rp
@@ -356,11 +369,46 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     );
 
     $stmt->execute([
+      ':fecha_actual' => $fecha,
       ':estudiante_mentor' => $estudianteId,
       ':estudiante_part' => $estudianteId,
     ]);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function existeReservaActivaEnDisponibilidad(
+    int $disponibilidadId,
+    string $fechaActual,
+    ?string $nuevoDia = null,
+    ?string $nuevoInicio = null,
+    ?string $nuevoFin = null
+  ): bool {
+    $sql = 'SELECT COUNT(*)
+            FROM reservas
+            WHERE disponibilidad_id = :disponibilidad
+              AND estado IN ("pendiente", "aceptada")
+              AND fecha >= :fecha_actual';
+    $params = [
+      ':disponibilidad' => $disponibilidadId,
+      ':fecha_actual' => $fechaActual,
+    ];
+
+    if ($nuevoDia !== null && $nuevoInicio !== null && $nuevoFin !== null) {
+      $dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+      $indiceDia = array_search($nuevoDia, $dias, true);
+      if ($indiceDia !== false) {
+        $sql .= ' AND (WEEKDAY(fecha) != :dia_idx OR hora_inicio < :nuevo_inicio OR hora_fin > :nuevo_fin)';
+        $params[':dia_idx'] = $indiceDia;
+        $params[':nuevo_inicio'] = $nuevoInicio;
+        $params[':nuevo_fin'] = $nuevoFin;
+      }
+    }
+
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn() > 0;
   }
 
   public function cancelarParticipacion(int $reservaId, int $estudianteId): bool {

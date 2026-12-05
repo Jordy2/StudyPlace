@@ -13,6 +13,8 @@ interface ReservaRepositorioInterface {
 
   public function bloquearDisponibilidad(int $id): ?array;
 
+  public function bloquearEspacio(int $id): ?array;
+
   /** Bloquea filas de usuarios para serializar validaciones de conflictos. */
   public function bloquearUsuarios(array $ids): void;
 
@@ -53,7 +55,15 @@ interface ReservaRepositorioInterface {
 
   public function listarPorMentor(int $mentorId): array;
 
-  public function listarGrupalesDisponibles(int $estudianteId): array;
+  public function listarGrupalesDisponibles(int $estudianteId, ?string $fechaActual = null): array;
+
+  public function existeReservaActivaEnDisponibilidad(
+    int $disponibilidadId,
+    string $fechaActual,
+    ?string $nuevoDia = null,
+    ?string $nuevoInicio = null,
+    ?string $nuevoFin = null
+  ): bool;
 
   public function cancelarParticipacion(int $reservaId, int $estudianteId): bool;
 

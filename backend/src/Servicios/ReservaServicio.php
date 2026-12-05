@@ -8,6 +8,7 @@ use App\Contratos\ReservaServicioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use App\Modelos\Reserva;
 use InvalidArgumentException;
+use PDOException;
 use Throwable;
 
 class ReservaServicio implements ReservaServicioInterface {
@@ -65,6 +66,9 @@ class ReservaServicio implements ReservaServicioInterface {
       throw new InvalidArgumentException('El espacio seleccionado no es válido.');
     }
 
+    $inicio = preg_replace('/^(\d{2}:\d{2}):00$/', '$1', $inicio) ?? $inicio;
+    $fin = preg_replace('/^(\d{2}:\d{2}):00$/', '$1', $fin) ?? $fin;
+
     $this->ejecutarValidadores('crear_datos', [
       'estudiante_id' => $estudianteId,
       'disponibilidad_id' => $disponibilidadId,
@@ -79,12 +83,25 @@ class ReservaServicio implements ReservaServicioInterface {
 
     $dia = $this->obtenerDiaSemana($fecha);
 
-    $this->reservaRepo->iniciarTransaccion();
-
-    try {
+    $resultado = $this->ejecutarConReintentos(function () use (
+      $disponibilidadId,
+      $espacioId,
+      $estudianteId,
+      $materiaId,
+      $dia,
+      $fecha,
+      $inicio,
+      $fin,
+      $tipo,
+      $cupo
+    ): array {
       $disponibilidad = $this->reservaRepo->bloquearDisponibilidad($disponibilidadId);
       if (!$disponibilidad) {
         throw new InvalidArgumentException('La disponibilidad no existe o está inactiva.');
+      }
+
+      if ($espacioId !== null && $this->reservaRepo->bloquearEspacio($espacioId) === null) {
+        throw new InvalidArgumentException('El espacio seleccionado no existe o está inactivo.');
       }
 
       $mentorId = (int) $disponibilidad['mentor_id'];
@@ -125,19 +142,12 @@ class ReservaServicio implements ReservaServicioInterface {
       $resultado = $nuevaReserva->toArray();
       $resultado['participantes'] = 1;
 
-      $this->reservaRepo->confirmarTransaccion();
-
-      $this->gamificacionServicio?->otorgarPuntos(
-        $estudianteId,
-        'solicitar_sesion',
-        (string) $nuevaReserva->getId()
-      );
-
       return $resultado;
-    } catch (Throwable $e) {
-      $this->reservaRepo->revertirTransaccion();
-      throw $e;
-    }
+    });
+
+    $this->otorgarPuntosSeguro($estudianteId, 'solicitar_sesion', (string) ($resultado['id'] ?? ''));
+
+    return $resultado;
   }
 
   public function unirseReserva(int $reservaId, int $estudianteId): array {
@@ -145,9 +155,7 @@ class ReservaServicio implements ReservaServicioInterface {
       throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
     }
 
-    $this->reservaRepo->iniciarTransaccion();
-
-    try {
+    $reserva = $this->ejecutarConReintentos(function () use ($reservaId, $estudianteId): array {
       $reserva = $this->reservaRepo->buscarPorId($reservaId, true);
       if (!$reserva) {
         throw new InvalidArgumentException('La reserva no existe.');
@@ -174,19 +182,12 @@ class ReservaServicio implements ReservaServicioInterface {
 
       $reserva['participantes'] = $this->reservaRepo->contarParticipantes($reservaId);
 
-      $this->reservaRepo->confirmarTransaccion();
-
-      $this->gamificacionServicio?->otorgarPuntos(
-        $estudianteId,
-        'solicitar_sesion',
-        (string) $reservaId
-      );
-
       return $reserva;
-    } catch (Throwable $e) {
-      $this->reservaRepo->revertirTransaccion();
-      throw $e;
-    }
+    });
+
+    $this->otorgarPuntosSeguro($estudianteId, 'solicitar_sesion', (string) $reservaId);
+
+    return $reserva;
   }
 
   public function listarPorEstudiante(int $estudianteId): array {
@@ -210,7 +211,7 @@ class ReservaServicio implements ReservaServicioInterface {
       throw new InvalidArgumentException('El identificador de estudiante no es válido.');
     }
 
-    return $this->reservaRepo->listarGrupalesDisponibles($estudianteId);
+    return $this->reservaRepo->listarGrupalesDisponibles($estudianteId, date('Y-m-d'));
   }
 
   public function cancelarParticipacion(int $reservaId, int $estudianteId): bool {
@@ -218,12 +219,9 @@ class ReservaServicio implements ReservaServicioInterface {
       throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
     }
 
-    $this->reservaRepo->iniciarTransaccion();
-
-    try {
+    return $this->ejecutarConReintentos(function () use ($reservaId, $estudianteId): bool {
       $reserva = $this->reservaRepo->buscarPorId($reservaId, true);
       if (!$reserva) {
-        $this->reservaRepo->confirmarTransaccion();
         return false;
       }
 
@@ -236,11 +234,41 @@ class ReservaServicio implements ReservaServicioInterface {
         $this->reservaRepo->actualizarEstadoSistema($reservaId, 'cancelada');
       }
 
-      $this->reservaRepo->confirmarTransaccion();
       return $cancelado;
+    });
+  }
+
+  private function ejecutarConReintentos(callable $operacion, int $maxIntentos = 3): mixed {
+    for ($intento = 1; $intento <= $maxIntentos; $intento++) {
+      $this->reservaRepo->iniciarTransaccion();
+
+      try {
+        $resultado = $operacion();
+        $this->reservaRepo->confirmarTransaccion();
+        return $resultado;
+      } catch (PDOException $e) {
+        $this->reservaRepo->revertirTransaccion();
+        $codigoDriver = (int) ($e->errorInfo[1] ?? 0);
+        $esDeadlock = $e->getCode() === '40001' || in_array($codigoDriver, [1213, 1205], true);
+        if ($esDeadlock && $intento < $maxIntentos) {
+          usleep(15000 * $intento);
+          continue;
+        }
+        throw $e;
+      } catch (Throwable $e) {
+        $this->reservaRepo->revertirTransaccion();
+        throw $e;
+      }
+    }
+
+    return null;
+  }
+
+  private function otorgarPuntosSeguro(int $usuarioId, string $accion, string $referencia = ''): void {
+    try {
+      $this->gamificacionServicio?->otorgarPuntos($usuarioId, $accion, $referencia);
     } catch (Throwable $e) {
-      $this->reservaRepo->revertirTransaccion();
-      throw $e;
+      error_log('[StudyPlace][ReservaServicio::gamificacion] ' . $e->getMessage());
     }
   }
 }

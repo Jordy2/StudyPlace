@@ -56,6 +56,10 @@ final class ReservaRepositorioFalsoM6 implements ReservaRepositorioInterface {
     ];
   }
 
+  public function bloquearEspacio(int $id): ?array {
+    return ['id' => $id, 'estado' => 'activo'];
+  }
+
   private function diaPrueba(): string {
     $dias = [
       'Monday' => 'lunes', 'Tuesday' => 'martes', 'Wednesday' => 'miercoles',
@@ -109,7 +113,8 @@ final class ReservaRepositorioFalsoM6 implements ReservaRepositorioInterface {
   public function existeChoqueEspacio(int $espacioId, string $fecha, string $inicio, string $fin, ?int $excluirReservaId = null): bool { return $this->choqueEspacio; }
   public function listarPorEstudiante(int $estudianteId): array { return []; }
   public function listarPorMentor(int $mentorId): array { return []; }
-  public function listarGrupalesDisponibles(int $estudianteId): array { return []; }
+  public function listarGrupalesDisponibles(int $estudianteId, ?string $fechaActual = null): array { return []; }
+  public function existeReservaActivaEnDisponibilidad(int $disponibilidadId, string $fechaActual, ?string $nuevoDia = null, ?string $nuevoInicio = null, ?string $nuevoFin = null): bool { return false; }
 
   public function cancelarParticipacion(int $reservaId, int $estudianteId): bool {
     if ($this->participantes > 0) {
