@@ -1,7 +1,38 @@
 /** Vista de perfil académico y selector de materias dominadas para mentores. */
 const PerfilVista = {
+  configurarEventos({ onGuardarPerfil, onGuardarMaterias, onFiltrarMaterias, onMarcarTodas } = {}) {
+    window.Utilidades.inicializarTogglePasswords();
+
+    document.getElementById('form-perfil')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onGuardarPerfil?.();
+    });
+
+    document.getElementById('form-materias')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onGuardarMaterias?.();
+    });
+
+    document.getElementById('filtro-materias')?.addEventListener('input', (e) => {
+      onFiltrarMaterias?.(e.target.value);
+    });
+
+    document.getElementById('btn-seleccionar-todas')?.addEventListener('click', () => onMarcarTodas?.(true));
+    document.getElementById('btn-deseleccionar-todas')?.addEventListener('click', () => onMarcarTodas?.(false));
+  },
+
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { scrollArriba: true });
+  },
+
+  obtenerDatosPerfil() {
+    return {
+      nombre: document.getElementById('nombre')?.value.trim() || '',
+      correo: document.getElementById('correo')?.value.trim() || '',
+      semestre: document.getElementById('semestre')?.value || '',
+      password: document.getElementById('password')?.value || '',
+      passwordConfirm: document.getElementById('password_confirm')?.value || '',
+    };
   },
 
   renderizarDatosUsuario(usuario) {
@@ -29,13 +60,7 @@ const PerfilVista = {
       elRol.className = 'badge badge-rol';
     }
     if (elAvatar) {
-      const iniciales = (usuario.nombre || 'U')
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0].toUpperCase())
-        .join('');
-      elAvatar.textContent = iniciales;
+      elAvatar.textContent = window.Utilidades.obtenerIniciales(usuario.nombre);
     }
 
     this.configurarCamposPorRol(usuario.rol);
@@ -45,16 +70,8 @@ const PerfilVista = {
     const grupoSemestre = document.getElementById('grupo-semestre');
     const seccionMaterias = document.getElementById('seccion-materias');
 
-    if (rol === 'estudiante') {
-      if (grupoSemestre) grupoSemestre.style.display = 'flex';
-      if (seccionMaterias) seccionMaterias.style.display = 'none';
-    } else if (rol === 'mentor') {
-      if (grupoSemestre) grupoSemestre.style.display = 'none';
-      if (seccionMaterias) seccionMaterias.style.display = 'block';
-    } else {
-      if (grupoSemestre) grupoSemestre.style.display = 'none';
-      if (seccionMaterias) seccionMaterias.style.display = 'none';
-    }
+    if (grupoSemestre) grupoSemestre.hidden = rol !== 'estudiante';
+    if (seccionMaterias) seccionMaterias.hidden = rol !== 'mentor';
   },
 
   renderizarMaterias(catalogo, materiasDominadasIds = []) {
@@ -67,6 +84,7 @@ const PerfilVista = {
       return;
     }
 
+    const { escaparHtml } = window.Utilidades;
     contenedor.innerHTML = '';
     const idsSet = new Set(materiasDominadasIds.map((id) => Number(id)));
 
@@ -79,13 +97,13 @@ const PerfilVista = {
         <input
           type="checkbox"
           name="materias[]"
-          value="${this.escaparHtml(materia.id)}"
+          value="${escaparHtml(materia.id)}"
           ${isChecked ? 'checked' : ''}
         >
         <div class="materia-card-info">
-          <div class="materia-card-title">${this.escaparHtml(materia.nombre)}</div>
-          <div class="materia-card-code">Código: <strong>${this.escaparHtml(materia.codigo)}</strong></div>
-          ${materia.descripcion ? `<div class="materia-card-desc">${this.escaparHtml(materia.descripcion)}</div>` : ''}
+          <div class="materia-card-title">${escaparHtml(materia.nombre)}</div>
+          <div class="materia-card-code">Código: <strong>${escaparHtml(materia.codigo)}</strong></div>
+          ${materia.descripcion ? `<div class="materia-card-desc">${escaparHtml(materia.descripcion)}</div>` : ''}
         </div>
       `;
 
@@ -106,7 +124,7 @@ const PerfilVista = {
     const limpio = termino.toLowerCase().trim();
     document.querySelectorAll('#contenedor-materias .materia-card-label').forEach((tarjeta) => {
       const texto = tarjeta.textContent.toLowerCase();
-      tarjeta.style.display = texto.includes(limpio) ? 'flex' : 'none';
+      tarjeta.hidden = !texto.includes(limpio);
     });
   },
 
@@ -143,19 +161,9 @@ const PerfilVista = {
 
   setBotonCargando(cargando, tipo = 'perfil') {
     const btnId = tipo === 'materias' ? 'btn-submit-materias' : 'btn-submit-perfil';
-    const btn = document.getElementById(btnId);
-    if (!btn) return;
-
-    btn.disabled = cargando;
-    if (tipo === 'materias') {
-      btn.textContent = cargando ? 'Guardando materias...' : 'Guardar Materias Dominadas';
-    } else {
-      btn.textContent = cargando ? 'Guardando cambios...' : 'Guardar Cambios';
-    }
-  },
-
-  escaparHtml(texto) {
-    return window.Utilidades.escaparHtml(texto);
+    const textoReposo = tipo === 'materias' ? 'Guardar Materias Dominadas' : 'Guardar Cambios';
+    const textoCargando = tipo === 'materias' ? 'Guardando materias...' : 'Guardando cambios...';
+    window.Utilidades.setBotonCargando(btnId, cargando, textoReposo, textoCargando);
   },
 };
 

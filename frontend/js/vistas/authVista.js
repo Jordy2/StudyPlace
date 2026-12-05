@@ -1,5 +1,66 @@
 /** Vista de formularios de login y registro con feedback accesible en tiempo real. */
 const AuthVista = {
+  esLogin() {
+    return Boolean(document.getElementById('form-login'));
+  },
+
+  esRegistro() {
+    return Boolean(document.getElementById('form-registro'));
+  },
+
+  configurarEventosLogin({ onSubmit } = {}) {
+    window.Utilidades.inicializarTogglePasswords();
+    document.getElementById('form-login')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onSubmit?.();
+    });
+  },
+
+  configurarEventosRegistro({
+    onSubmit,
+    onBlurNombre,
+    onInputCorreo,
+    onInputSemestre,
+    onInputPasswords,
+    onChangeRol,
+  } = {}) {
+    window.Utilidades.inicializarTogglePasswords();
+
+    document.getElementById('nombre')?.addEventListener('blur', (e) => onBlurNombre?.(e.target.value));
+    document.getElementById('correo')?.addEventListener('input', (e) => onInputCorreo?.(e.target.value));
+    document.getElementById('semestre')?.addEventListener('input', (e) => onInputSemestre?.(e.target.value));
+    document.getElementById('password')?.addEventListener('input', () => onInputPasswords?.());
+    document.getElementById('password_confirm')?.addEventListener('input', () => onInputPasswords?.());
+    document.getElementById('rol')?.addEventListener('change', (e) => onChangeRol?.(e.target.value));
+
+    document.getElementById('form-registro')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onSubmit?.();
+    });
+  },
+
+  obtenerDatosLogin() {
+    return {
+      correo: document.getElementById('correo')?.value.trim() || '',
+      password: document.getElementById('password')?.value || '',
+    };
+  },
+
+  obtenerDatosRegistro() {
+    return {
+      nombre: document.getElementById('nombre')?.value.trim() || '',
+      correo: document.getElementById('correo')?.value.trim() || '',
+      rol: document.getElementById('rol')?.value || 'estudiante',
+      semestre: document.getElementById('semestre')?.value || '',
+      password: document.getElementById('password')?.value || '',
+      passwordConfirm: document.getElementById('password_confirm')?.value || '',
+    };
+  },
+
+  enfocarCampo(campoId) {
+    document.getElementById(campoId)?.focus();
+  },
+
   mostrarAlerta(mensaje, tipo = 'error') {
     window.Utilidades.mostrarAlerta('alerta', mensaje, tipo === 'error', { duracionMs: 0 });
   },
@@ -8,10 +69,8 @@ const AuthVista = {
     window.Utilidades.limpiarAlerta('alerta');
   },
 
-  setBotonCargando(boton, cargando, textoOriginal) {
-    if (!boton) return;
-    boton.disabled = cargando;
-    boton.textContent = cargando ? 'Procesando...' : textoOriginal;
+  setBotonCargando(cargando, textoOriginal) {
+    window.Utilidades.setBotonCargando('btn-submit', cargando, textoOriginal, 'Procesando...');
   },
 
   setFeedback(campoId, mensaje, tipo = 'error') {
@@ -51,7 +110,7 @@ const AuthVista = {
   toggleSemestre(mostrar) {
     const grupoSemestre = document.getElementById('grupo-semestre');
     if (grupoSemestre) {
-      grupoSemestre.style.display = mostrar ? 'flex' : 'none';
+      grupoSemestre.hidden = !mostrar;
     }
     if (!mostrar) {
       this.limpiarFeedback('semestre');
