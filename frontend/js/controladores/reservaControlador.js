@@ -14,15 +14,7 @@ const ReservaControlador = {
   },
 
   async inicializar() {
-    if (!window.Layout?.obtenerUsuario()) {
-      setTimeout(() => this.arrancar(), 250);
-      return;
-    }
-
-    await this.arrancar();
-  },
-
-  async arrancar() {
+    await window.Layout?.esperarInicializacion();
     if (!window.Layout?.requerirRol(['estudiante', 'mentor'])) return;
 
     const usuario = window.Layout.obtenerUsuario();
@@ -49,9 +41,7 @@ const ReservaControlador = {
   },
 
   configurarEventosEstudiante() {
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this.activarTab(btn.dataset.target));
-    });
+    window.Utilidades.configurarTabs();
 
     const inputFecha = document.getElementById('reserva-fecha');
     if (inputFecha) {
@@ -80,10 +70,15 @@ const ReservaControlador = {
 
   activarTab(targetId) {
     document.querySelectorAll('.tab-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.target === targetId);
+      const activo = b.dataset.target === targetId;
+      b.classList.toggle('active', activo);
+      b.setAttribute('aria-selected', activo ? 'true' : 'false');
+      b.setAttribute('tabindex', activo ? '0' : '-1');
     });
     document.querySelectorAll('.tab-content').forEach((c) => {
-      c.classList.toggle('active', c.id === targetId);
+      const activo = c.id === targetId;
+      c.classList.toggle('active', activo);
+      c.hidden = !activo;
     });
   },
 
@@ -369,7 +364,7 @@ const ReservaControlador = {
     if (msg) {
       msg.textContent = `¿Seguro que deseas cancelar tu participación en ${reserva.materia_nombre} con ${reserva.mentor_nombre} el ${reserva.fecha}?`;
     }
-    window.ReservaVista.abrirModal('modal-confirmar-cancelar');
+    window.ReservaVista.abrirModal('modal-confirmar-cancelar', 'btn-confirmar-cancelar');
   },
 
   async confirmarCancelacion() {

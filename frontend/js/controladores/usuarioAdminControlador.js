@@ -2,17 +2,7 @@ const UsuarioAdminControlador = {
   accionPendiente: null,
 
   async inicializar() {
-    // Solo el administrador puede ver estas páginas (RF4, RF17, RF19)
-    if (!window.Layout?.obtenerUsuario()) {
-      // Layout puede seguir verificando la sesión
-      setTimeout(() => this.arrancar(), 250);
-      return;
-    }
-
-    this.arrancar();
-  },
-
-  async arrancar() {
+    await window.Layout?.esperarInicializacion();
     if (!window.Layout?.requerirRol('administrador')) return;
 
     if (document.getElementById('tabla-usuarios-body')) {
@@ -75,32 +65,7 @@ const UsuarioAdminControlador = {
 
   pedirConfirmacion(accion, usuario) {
     this.accionPendiente = { accion, usuario };
-
-    const mensaje = document.getElementById('confirmar-accion-mensaje');
-    const grupoRol = document.getElementById('grupo-nuevo-rol');
-    const selectRol = document.getElementById('nuevo-rol');
-    const boton = document.getElementById('btn-confirmar-accion');
-    const nombre = `${usuario.nombre} (${usuario.correo})`;
-
-    grupoRol.style.display = 'none';
-    boton.className = 'btn btn-danger';
-
-    if (accion === 'suspender') {
-      mensaje.textContent = `¿Seguro que deseas suspender a ${nombre}? No podrá iniciar sesión hasta que lo reactives.`;
-      boton.textContent = 'Suspender';
-    } else if (accion === 'reactivar') {
-      mensaje.textContent = `¿Seguro que deseas reactivar a ${nombre}?`;
-      boton.textContent = 'Reactivar';
-      boton.className = 'btn btn-primary';
-    } else {
-      mensaje.textContent = `Selecciona el nuevo rol para ${nombre}. Su sesión se cerrará para aplicar el cambio.`;
-      boton.textContent = 'Cambiar rol';
-      boton.className = 'btn btn-primary';
-      selectRol.value = usuario.rol === 'mentor' ? 'estudiante' : 'mentor';
-      grupoRol.style.display = 'block';
-    }
-
-    window.UsuarioAdminVista.abrirModal('modal-confirmar-accion');
+    window.UsuarioAdminVista.abrirConfirmacionAccion(accion, usuario);
   },
 
   async confirmarAccion() {
