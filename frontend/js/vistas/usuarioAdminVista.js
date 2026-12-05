@@ -6,134 +6,147 @@ const UsuarioAdminVista = {
     cambiar_rol: 'Cambiar rol',
   },
 
-  escaparHtml(texto) {
-    return window.Utilidades.escaparHtml(texto);
+  esVistaUsuarios() {
+    return Boolean(document.getElementById('tabla-usuarios-body'));
+  },
+
+  esVistaAuditoria() {
+    return Boolean(document.getElementById('tabla-auditoria-body'));
+  },
+
+  configurarEventosUsuarios({ onFiltrar, onAccionUsuario } = {}) {
+    document.getElementById('form-filtros')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onFiltrar?.();
+    });
+
+    window.TablaComponente.vincularAcciones('tabla-usuarios-body', {
+      suspender: (id) => onAccionUsuario?.('suspender', Number(id)),
+      reactivar: (id) => onAccionUsuario?.('reactivar', Number(id)),
+      cambiar_rol: (id) => onAccionUsuario?.('cambiar_rol', Number(id)),
+    });
+  },
+
+  obtenerFiltros() {
+    return {
+      q: document.getElementById('filtro-q')?.value.trim() || '',
+      rol: document.getElementById('filtro-rol')?.value || '',
+      estado: document.getElementById('filtro-estado')?.value || '',
+    };
+  },
+
+  obtenerNuevoRol() {
+    return document.getElementById('nuevo-rol')?.value || '';
   },
 
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError);
   },
 
-  abrirModal(modalId, focoInicialId = null) {
-    window.Utilidades.Modal.abrir(modalId, focoInicialId);
-  },
-
-  cerrarModal(modalId) {
-    window.Utilidades.Modal.cerrar(modalId);
-  },
-
-  abrirConfirmacionAccion(accion, usuario) {
-    const mensaje = document.getElementById('confirmar-accion-mensaje');
+  abrirConfirmacionAccion(accion, usuario, onConfirmar) {
     const grupoRol = document.getElementById('grupo-nuevo-rol');
     const selectRol = document.getElementById('nuevo-rol');
-    const boton = document.getElementById('btn-confirmar-accion');
     const nombre = `${usuario.nombre} (${usuario.correo})`;
 
-    grupoRol.style.display = 'none';
-    boton.className = 'btn btn-danger';
+    let mensaje = '';
+    let textoConfirmar = 'Confirmar';
+    let variante = 'danger';
 
     if (accion === 'suspender') {
-      mensaje.textContent = `¿Seguro que deseas suspender a ${nombre}? No podrá iniciar sesión hasta que lo reactives.`;
-      boton.textContent = 'Suspender';
+      mensaje = `¿Seguro que deseas suspender a ${nombre}? No podrá iniciar sesión hasta que lo reactives.`;
+      textoConfirmar = 'Suspender';
+      if (grupoRol) grupoRol.hidden = true;
     } else if (accion === 'reactivar') {
-      mensaje.textContent = `¿Seguro que deseas reactivar a ${nombre}?`;
-      boton.textContent = 'Reactivar';
-      boton.className = 'btn btn-primary';
+      mensaje = `¿Seguro que deseas reactivar a ${nombre}?`;
+      textoConfirmar = 'Reactivar';
+      variante = 'primary';
+      if (grupoRol) grupoRol.hidden = true;
     } else {
-      mensaje.textContent = `Selecciona el nuevo rol para ${nombre}. Su sesión se cerrará para aplicar el cambio.`;
-      boton.textContent = 'Cambiar rol';
-      boton.className = 'btn btn-primary';
-      selectRol.value = usuario.rol === 'mentor' ? 'estudiante' : 'mentor';
-      grupoRol.style.display = 'block';
+      mensaje = `Selecciona el nuevo rol para ${nombre}. Su sesión se cerrará para aplicar el cambio.`;
+      textoConfirmar = 'Cambiar rol';
+      variante = 'primary';
+      if (selectRol) selectRol.value = usuario.rol === 'mentor' ? 'estudiante' : 'mentor';
+      if (grupoRol) grupoRol.hidden = false;
     }
 
-    this.abrirModal('modal-confirmar-accion', accion === 'cambiar_rol' ? 'nuevo-rol' : 'btn-confirmar-accion');
+    window.ModalComponente.confirmar({
+      modalId: 'modal-confirmar-accion',
+      mensajeId: 'confirmar-accion-mensaje',
+      btnConfirmarId: 'btn-confirmar-accion',
+      titulo: 'Confirmar Acción Administrativa',
+      mensaje,
+      textoConfirmar,
+      variante,
+      onConfirmar,
+    });
+
+    if (accion === 'cambiar_rol') {
+      document.getElementById('nuevo-rol')?.focus();
+    }
   },
 
-  renderizarUsuarios(usuarios, adminId, onSuspender, onReactivar, onCambiarRol) {
-    const tbody = document.getElementById('tabla-usuarios-body');
-    if (!tbody) return;
+  cerrarConfirmacion() {
+    window.ModalComponente.cerrar('modal-confirmar-accion');
+  },
 
-    if (!usuarios || usuarios.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No se encontraron usuarios.</td></tr>';
-      return;
-    }
+  renderizarUsuarios(usuarios, puedeGestionarUsuario) {
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-usuarios-body',
+      usuarios,
+      6,
+      'No se encontraron usuarios.',
+      (u) => {
+        const badgeEstado = u.estado === 'activo' ? 'badge-activo' : 'badge-inactivo';
+        const gestionable = typeof puedeGestionarUsuario === 'function' ? puedeGestionarUsuario(u) : false;
 
-    tbody.innerHTML = '';
-    usuarios.forEach((u) => {
-      const id = Number(u.id);
-      const badgeEstado = u.estado === 'activo' ? 'badge-activo' : 'badge-inactivo';
-      const protegido = u.rol === 'administrador' || id === Number(adminId);
-      const eliminado = u.estado === 'eliminado';
+        const botonEstado = u.estado === 'suspendido'
+          ? `<button type="button" class="btn btn-primary btn-sm" data-accion="reactivar" data-id="${escaparHtml(u.id)}">Reactivar</button>`
+          : `<button type="button" class="btn btn-danger btn-sm" data-accion="suspender" data-id="${escaparHtml(u.id)}">Suspender</button>`;
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${this.escaparHtml(u.nombre)}</strong></td>
-        <td class="text-muted">${this.escaparHtml(u.correo)}</td>
-        <td><span class="badge badge-rol">${this.escaparHtml(u.rol)}</span></td>
-        <td>${this.escaparHtml(u.semestre ?? '-')}</td>
-        <td><span class="badge ${badgeEstado}">${this.escaparHtml(u.estado)}</span></td>
-        <td><div class="table-actions"></div></td>
-      `;
+        const accionesHtml = gestionable
+          ? `${botonEstado}
+             <button type="button" class="btn btn-secondary btn-sm" data-accion="cambiar_rol" data-id="${escaparHtml(u.id)}">Cambiar rol</button>`
+          : '<span class="text-muted">-</span>';
 
-      const acciones = tr.querySelector('.table-actions');
-
-      if (protegido || eliminado) {
-        acciones.innerHTML = '<span class="text-muted">-</span>';
-      } else {
-        const btnEstado = document.createElement('button');
-        btnEstado.type = 'button';
-
-        if (u.estado === 'suspendido') {
-          btnEstado.className = 'btn btn-primary btn-sm';
-          btnEstado.textContent = 'Reactivar';
-          btnEstado.addEventListener('click', () => onReactivar(u));
-        } else {
-          btnEstado.className = 'btn btn-danger btn-sm';
-          btnEstado.textContent = 'Suspender';
-          btnEstado.addEventListener('click', () => onSuspender(u));
-        }
-
-        const btnRol = document.createElement('button');
-        btnRol.type = 'button';
-        btnRol.className = 'btn btn-secondary btn-sm';
-        btnRol.textContent = 'Cambiar rol';
-        btnRol.addEventListener('click', () => onCambiarRol(u));
-
-        acciones.appendChild(btnEstado);
-        acciones.appendChild(btnRol);
+        return `
+          <tr>
+            <td><strong>${escaparHtml(u.nombre)}</strong></td>
+            <td class="text-muted">${escaparHtml(u.correo)}</td>
+            <td><span class="badge badge-rol">${escaparHtml(u.rol)}</span></td>
+            <td>${escaparHtml(u.semestre ?? '-')}</td>
+            <td><span class="badge ${badgeEstado}">${escaparHtml(u.estado)}</span></td>
+            <td><div class="table-actions">${accionesHtml}</div></td>
+          </tr>
+        `;
       }
-
-      tbody.appendChild(tr);
-    });
+    );
   },
 
   renderizarAuditoria(registros) {
-    const tbody = document.getElementById('tabla-auditoria-body');
-    if (!tbody) return;
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-auditoria-body',
+      registros,
+      5,
+      'Aún no hay acciones registradas.',
+      (r) => {
+        const accion = this.ETIQUETAS_ACCION[r.accion] || r.accion;
+        const afectado = r.afectado_nombre
+          ? escaparHtml(r.afectado_nombre)
+          : '<span class="text-muted">-</span>';
 
-    if (!registros || registros.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Aún no hay acciones registradas.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = '';
-    registros.forEach((r) => {
-      const accion = this.ETIQUETAS_ACCION[r.accion] || r.accion;
-      const afectado = r.afectado_nombre
-        ? this.escaparHtml(r.afectado_nombre)
-        : '<span class="text-muted">-</span>';
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="nowrap">${this.escaparHtml(r.created_at)}</td>
-        <td>${this.escaparHtml(r.admin_nombre)}</td>
-        <td><span class="badge badge-rol">${this.escaparHtml(accion)}</span></td>
-        <td>${afectado}</td>
-        <td class="text-muted">${this.escaparHtml(r.detalle || '-')}</td>
-      `;
-      tbody.appendChild(tr);
-    });
+        return `
+          <tr>
+            <td class="nowrap">${escaparHtml(r.created_at)}</td>
+            <td>${escaparHtml(r.admin_nombre)}</td>
+            <td><span class="badge badge-rol">${escaparHtml(accion)}</span></td>
+            <td>${afectado}</td>
+            <td class="text-muted">${escaparHtml(r.detalle || '-')}</td>
+          </tr>
+        `;
+      }
+    );
   },
 };
 

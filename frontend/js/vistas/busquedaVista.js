@@ -1,15 +1,29 @@
 /** Vista de resultados de búsqueda de mentores, contador y estado aria-busy. */
 const BusquedaVista = {
-  llenarMaterias(materias) {
-    const select = document.getElementById('buscar-materia');
-    if (!select) return;
+  configurarEventos({ onBuscar, onLimpiar } = {}) {
+    document.getElementById('buscar-materia')?.addEventListener('change', () => onBuscar?.());
+    document.getElementById('buscar-dia')?.addEventListener('change', () => onBuscar?.());
+    document.getElementById('btn-limpiar-filtros')?.addEventListener('click', () => onLimpiar?.());
+  },
 
-    select.innerHTML = '<option value="">-- Todas las materias --</option>';
-    (materias || []).forEach((m) => {
-      const opt = document.createElement('option');
-      opt.value = String(m.id);
-      opt.textContent = `${m.codigo} - ${m.nombre}`;
-      select.appendChild(opt);
+  obtenerFiltros() {
+    return {
+      materia: document.getElementById('buscar-materia')?.value || '',
+      dia: document.getElementById('buscar-dia')?.value || '',
+    };
+  },
+
+  limpiarFiltrosUI() {
+    const selectMateria = document.getElementById('buscar-materia');
+    const selectDia = document.getElementById('buscar-dia');
+    if (selectMateria) selectMateria.value = '';
+    if (selectDia) selectDia.value = '';
+  },
+
+  llenarMaterias(materias) {
+    window.Utilidades.llenarSelect('buscar-materia', materias, {
+      placeholder: '-- Todas las materias --',
+      mapear: (m) => ({ value: m.id, label: `${m.codigo} - ${m.nombre}` }),
     });
   },
 
@@ -28,7 +42,7 @@ const BusquedaVista = {
       : `${cantidad} mentores disponibles`;
   },
 
-  renderizarResultados(mentores, { esEstudiante = false, materiaSeleccionada = '' } = {}) {
+  renderizarResultados(mentores, { esEstudiante = false, obtenerUrlReserva = null } = {}) {
     const contenedor = document.getElementById('resultados-busqueda');
     if (!contenedor) return;
 
@@ -50,19 +64,13 @@ const BusquedaVista = {
         `<span class="mentor-tag mentor-tag-horario">${escaparHtml(capitalizar(h.dia_semana))}: ${escaparHtml(h.hora_inicio)} - ${escaparHtml(h.hora_fin)}</span>`
       ).join('');
 
-      const params = new URLSearchParams({ mentor_id: String(m.id) });
-      if (materiaSeleccionada) {
-        params.set('materia_id', materiaSeleccionada);
-      } else if (m.materias?.length === 1) {
-        params.set('materia_id', String(m.materias[0].id));
-      }
-      if (m.horarios?.length === 1) {
-        params.set('disponibilidad_id', String(m.horarios[0].id));
-      }
+      const urlReserva = esEstudiante && typeof obtenerUrlReserva === 'function'
+        ? obtenerUrlReserva(m)
+        : '';
 
-      const botonReservar = esEstudiante
+      const botonReservar = urlReserva
         ? `<div class="mentor-card-actions">
-             <a class="btn btn-primary btn-sm" href="reservas.html?${params.toString()}">Reservar tutoría</a>
+             <a class="btn btn-primary btn-sm" href="${escaparHtml(urlReserva)}">Reservar tutoría</a>
            </div>`
         : '';
 

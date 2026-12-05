@@ -2,55 +2,44 @@
  * Controlador administrativo para usuarios.html y auditoria.html (RF17, RF19).
  */
 const UsuarioAdminControlador = {
-  accionPendiente: null,
+  usuarios: [],
 
   async inicializar() {
     await window.Layout?.esperarInicializacion();
     if (!window.Layout?.requerirRol('administrador')) return;
 
-    if (document.getElementById('tabla-usuarios-body')) {
-      this.configurarEventosUsuarios();
+    if (window.UsuarioAdminVista.esVistaUsuarios()) {
+      window.UsuarioAdminVista.configurarEventosUsuarios({
+        onFiltrar: () => this.cargarUsuarios(),
+        onAccionUsuario: (accion, id) => {
+          const usuario = this.usuarios.find((u) => Number(u.id) === id);
+          if (usuario) this.pedirConfirmacion(accion, usuario);
+        },
+      });
       await this.cargarUsuarios();
     }
 
-    if (document.getElementById('tabla-auditoria-body')) {
+    if (window.UsuarioAdminVista.esVistaAuditoria()) {
       await this.cargarAuditoria();
     }
   },
 
-  configurarEventosUsuarios() {
-    document.getElementById('form-filtros')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.cargarUsuarios();
-    });
-
-    document.querySelectorAll('.modal-close, .btn-modal-cancelar').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.UsuarioAdminVista.cerrarModal('modal-confirmar-accion');
-        this.accionPendiente = null;
-      });
-    });
-
-    document.getElementById('btn-confirmar-accion')?.addEventListener('click', () => this.confirmarAccion());
+  puedeGestionarUsuario(usuario, adminId) {
+    const esProtegido = usuario.rol === 'administrador' || Number(usuario.id) === Number(adminId);
+    const estaEliminado = usuario.estado === 'eliminado';
+    return !esProtegido && !estaEliminado;
   },
 
   async cargarUsuarios() {
-    const filtros = {
-      q: document.getElementById('filtro-q')?.value.trim() || '',
-      rol: document.getElementById('filtro-rol')?.value || '',
-      estado: document.getElementById('filtro-estado')?.value || '',
-    };
+    const filtros = window.UsuarioAdminVista.obtenerFiltros();
 
     try {
-      const usuarios = await window.UsuarioAdminModelo.listarUsuarios(filtros);
+      this.usuarios = await window.UsuarioAdminModelo.listarUsuarios(filtros);
       const admin = window.Layout.obtenerUsuario();
 
       window.UsuarioAdminVista.renderizarUsuarios(
-        usuarios,
-        admin?.id,
-        (u) => this.pedirConfirmacion('suspender', u),
-        (u) => this.pedirConfirmacion('reactivar', u),
-        (u) => this.pedirConfirmacion('cambiar_rol', u)
+        this.usuarios,
+        (u) => this.puedeGestionarUsuario(u, admin?.id)
       );
     } catch (e) {
       window.UsuarioAdminVista.mostrarAlerta(`Error al cargar usuarios: ${e.message}`, true);
@@ -67,32 +56,26 @@ const UsuarioAdminControlador = {
   },
 
   pedirConfirmacion(accion, usuario) {
-    this.accionPendiente = { accion, usuario };
-    window.UsuarioAdminVista.abrirConfirmacionAccion(accion, usuario);
+    window.UsuarioAdminVista.abrirConfirmacionAccion(
+      accion,
+      usuario,
+      () => this.confirmarAccion(accion, usuario)
+    );
   },
 
-  async confirmarAccion() {
-    if (!this.accionPendiente) return;
-
-    const { accion, usuario } = this.accionPendiente;
+  async confirmarAccion(accion, usuario) {
     const extra = accion === 'cambiar_rol'
-      ? { rol: document.getElementById('nuevo-rol').value }
+      ? { rol: window.UsuarioAdminVista.obtenerNuevoRol() }
       : {};
-
-    const boton = document.getElementById('btn-confirmar-accion');
-    boton.disabled = true;
 
     try {
       const res = await window.UsuarioAdminModelo.ejecutarAccion(usuario.id, accion, extra);
-      window.UsuarioAdminVista.cerrarModal('modal-confirmar-accion');
+      window.UsuarioAdminVista.cerrarConfirmacion();
       window.UsuarioAdminVista.mostrarAlerta(res?.mensaje || 'Acción realizada correctamente.');
-      this.accionPendiente = null;
       await this.cargarUsuarios();
     } catch (e) {
-      window.UsuarioAdminVista.cerrarModal('modal-confirmar-accion');
+      window.UsuarioAdminVista.cerrarConfirmacion();
       window.UsuarioAdminVista.mostrarAlerta(e.message, true);
-    } finally {
-      boton.disabled = false;
     }
   },
 };

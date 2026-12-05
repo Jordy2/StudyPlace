@@ -10,9 +10,10 @@ const BusquedaControlador = {
 
     await this.cargarMaterias();
 
-    document.getElementById('buscar-materia')?.addEventListener('change', () => this.buscar());
-    document.getElementById('buscar-dia')?.addEventListener('change', () => this.buscar());
-    document.getElementById('btn-limpiar-filtros')?.addEventListener('click', () => this.limpiarFiltros());
+    window.BusquedaVista.configurarEventos({
+      onBuscar: () => this.buscar(),
+      onLimpiar: () => this.limpiarFiltros(),
+    });
 
     await this.buscar();
   },
@@ -27,19 +28,28 @@ const BusquedaControlador = {
   },
 
   limpiarFiltros() {
-    const selectMateria = document.getElementById('buscar-materia');
-    const selectDia = document.getElementById('buscar-dia');
-    if (selectMateria) selectMateria.value = '';
-    if (selectDia) selectDia.value = '';
+    window.BusquedaVista.limpiarFiltrosUI();
     this.buscar();
+  },
+
+  construirUrlReserva(mentor, materiaSeleccionada) {
+    const params = new URLSearchParams({ mentor_id: String(mentor.id) });
+    if (materiaSeleccionada) {
+      params.set('materia_id', materiaSeleccionada);
+    } else if (mentor.materias?.length === 1) {
+      params.set('materia_id', String(mentor.materias[0].id));
+    }
+    if (mentor.horarios?.length === 1) {
+      params.set('disponibilidad_id', String(mentor.horarios[0].id));
+    }
+    return `reservas.html?${params.toString()}`;
   },
 
   /** Ejecuta la búsqueda con debounce de 180 ms para evitar peticiones redundantes al cambiar filtros. */
   buscar() {
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(async () => {
-      const materia = document.getElementById('buscar-materia')?.value || '';
-      const dia = document.getElementById('buscar-dia')?.value || '';
+      const { materia, dia } = window.BusquedaVista.obtenerFiltros();
 
       window.BusquedaVista.limpiarError();
       window.BusquedaVista.setCargando(true);
@@ -49,7 +59,7 @@ const BusquedaControlador = {
         const usuario = window.Layout?.obtenerUsuario();
         window.BusquedaVista.renderizarResultados(mentores, {
           esEstudiante: usuario?.rol === 'estudiante',
-          materiaSeleccionada: materia,
+          obtenerUrlReserva: (mentor) => this.construirUrlReserva(mentor, materia),
         });
       } catch (e) {
         window.BusquedaVista.mostrarError(e.message || 'Error al buscar mentores.');
