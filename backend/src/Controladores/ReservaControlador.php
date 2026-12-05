@@ -74,7 +74,8 @@ class ReservaControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error al procesar la reserva: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][ReservaControlador] ' . $e->getMessage());
+      respuestaError('Error interno al procesar la reserva.', 500);
     }
   }
 }

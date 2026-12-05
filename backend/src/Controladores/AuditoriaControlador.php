@@ -25,7 +25,8 @@ class AuditoriaControlador {
       $limite = isset($_GET['limite']) ? (int) $_GET['limite'] : 100;
       respuestaJson(true, $this->servicio->listar($limite), 200);
     } catch (Throwable $e) {
-      respuestaError('Error al consultar la auditoría: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][AuditoriaControlador] ' . $e->getMessage());
+      respuestaError('Error interno al consultar la auditoría.', 500);
     }
   }
 }

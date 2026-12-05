@@ -48,10 +48,6 @@ class AutenticacionMiddleware {
       respuestaError('Sesión inválida o expirada.', 401);
     }
 
-    if (!$usuario->esActivo()) {
-      respuestaError('Acceso denegado: cuenta inactiva o suspendida.', 403);
-    }
-
     return $usuario;
   }
 
@@ -60,7 +56,7 @@ class AutenticacionMiddleware {
     $roles = is_array($rolesPermitidos) ? $rolesPermitidos : [$rolesPermitidos];
 
     if (!$usuario->tieneRol($roles)) {
-      respuestaError('Acceso denegado: permisos insuficientes para el rol ' . $usuario->getRol() . '.', 403);
+      respuestaError('Acceso denegado: permisos insuficientes.', 403);
     }
 
     return $usuario;

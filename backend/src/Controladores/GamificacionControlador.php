@@ -28,7 +28,8 @@ class GamificacionControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error al consultar logros y puntos XP: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][GamificacionControlador] ' . $e->getMessage());
+      respuestaError('Error interno al consultar logros y puntos XP.', 500);
     }
   }
 }

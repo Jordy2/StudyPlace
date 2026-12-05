@@ -45,7 +45,8 @@ class PerfilControlador {
     } catch (DomainException $e) {
       respuestaError($e->getMessage(), 403);
     } catch (Throwable $e) {
-      respuestaError('Error al consultar el perfil: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][PerfilControlador::ver] ' . $e->getMessage());
+      respuestaError('Error interno al consultar el perfil.', 500);
     }
   }
 
@@ -61,7 +62,8 @@ class PerfilControlador {
     } catch (DomainException $e) {
       respuestaError($e->getMessage(), 403);
     } catch (Throwable $e) {
-      respuestaError('Error interno al actualizar perfil: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][PerfilControlador::actualizar] ' . $e->getMessage());
+      respuestaError('Error interno al actualizar perfil.', 500);
     }
   }
 

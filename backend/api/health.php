@@ -9,14 +9,11 @@ try {
   $contenedor = new Contenedor();
   $pdo = $contenedor->obtenerConexion();
 
-  $stmt = $pdo->query('SELECT VERSION() AS version');
-  $versionDb = $stmt->fetchColumn();
+  $pdo->query('SELECT 1');
 
   respuestaJson(true, [
     'estado' => 'ok',
     'db' => 'conectada',
-    'version_db' => $versionDb,
-    'php' => PHP_VERSION,
   ], 200, 'Servicio operativo');
 } catch (Throwable $e) {
   // Devolver 503 (Service Unavailable) para que el cliente pueda reintentar o degradar de forma controlada.

@@ -54,7 +54,8 @@ class DisponibilidadControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error al procesar disponibilidad: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][DisponibilidadControlador] ' . $e->getMessage());
+      respuestaError('Error interno al procesar la disponibilidad.', 500);
     }
   }
 }

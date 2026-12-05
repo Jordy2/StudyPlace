@@ -32,7 +32,8 @@ class Conexion {
       try {
         self::$instancia = new PDO($dsn, $config['user'], $config['password'], $opciones);
       } catch (PDOException $e) {
-        throw new RuntimeException('Error de conexión a la base de datos: ' . $e->getMessage(), (int)$e->getCode(), $e);
+        error_log('[StudyPlace][Conexion] ' . $e->getMessage());
+        throw new RuntimeException('No se pudo establecer conexión con la base de datos.', (int)$e->getCode(), $e);
       }
     }
 

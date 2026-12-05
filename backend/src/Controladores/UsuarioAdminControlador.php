@@ -48,7 +48,8 @@ class UsuarioAdminControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error al listar usuarios: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][UsuarioAdminControlador::index] ' . $e->getMessage());
+      respuestaError('Error interno al listar usuarios.', 500);
     }
   }
 
@@ -89,7 +90,8 @@ class UsuarioAdminControlador {
     } catch (DomainException $e) {
       respuestaError($e->getMessage(), 403);
     } catch (Throwable $e) {
-      respuestaError('Error interno al gestionar el usuario: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][UsuarioAdminControlador::accion] ' . $e->getMessage());
+      respuestaError('Error interno al gestionar el usuario.', 500);
     }
   }
 
