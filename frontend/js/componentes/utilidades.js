@@ -15,11 +15,11 @@ const Utilidades = {
   },
 
   formatearEnlaceSeguro(url, textoEnlace = 'Abrir enlace') {
-    const urlSegura = this.esUrlWebSegura(url);
+    const urlSegura = Utilidades.esUrlWebSegura(url);
     if (!urlSegura) {
-      return `<span>${this.escaparHtml(url)}</span>`;
+      return `<span>${Utilidades.escaparHtml(url)}</span>`;
     }
-    return `<a href="${this.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">${this.escaparHtml(textoEnlace)}</a>`;
+    return `<a href="${Utilidades.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">${Utilidades.escaparHtml(textoEnlace)}</a>`;
   },
 
   capitalizar(texto) {
@@ -205,7 +205,7 @@ const Utilidades = {
       btn.dataset.tabInit = '1';
 
       btn.addEventListener('click', () => {
-        this.activarTab(btn.getAttribute('data-target'), raiz);
+        Utilidades.activarTab(btn.getAttribute('data-target'), raiz);
       });
 
       btn.addEventListener('keydown', (e) => {
@@ -214,7 +214,7 @@ const Utilidades = {
         const delta = e.key === 'ArrowRight' ? 1 : -1;
         const siguiente = botones[(indice + delta + botones.length) % botones.length];
         siguiente.focus();
-        this.activarTab(siguiente.getAttribute('data-target'), raiz);
+        Utilidades.activarTab(siguiente.getAttribute('data-target'), raiz);
       });
     });
   },

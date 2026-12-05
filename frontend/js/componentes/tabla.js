@@ -9,7 +9,7 @@ const TablaComponente = {
   },
 
   renderizarEstado(tbodyOrId, columnas, mensaje, clase = 'empty-cell') {
-    const tbody = this.resolverElemento(tbodyOrId);
+    const tbody = TablaComponente.resolverElemento(tbodyOrId);
     if (!tbody) return;
 
     const textoSeguro = window.Utilidades
@@ -19,11 +19,11 @@ const TablaComponente = {
   },
 
   renderizarFilas(tbodyOrId, filas, columnas, mensajeVacio, renderFilaHtml) {
-    const tbody = this.resolverElemento(tbodyOrId);
+    const tbody = TablaComponente.resolverElemento(tbodyOrId);
     if (!tbody) return;
 
     if (!Array.isArray(filas) || filas.length === 0) {
-      this.renderizarEstado(tbody, columnas, mensajeVacio);
+      TablaComponente.renderizarEstado(tbody, columnas, mensajeVacio);
       return;
     }
 
@@ -31,7 +31,7 @@ const TablaComponente = {
   },
 
   vincularAcciones(contenedorOrId, mapaAcciones = {}) {
-    const contenedor = this.resolverElemento(contenedorOrId);
+    const contenedor = TablaComponente.resolverElemento(contenedorOrId);
     if (!contenedor || contenedor.dataset.accionesInit === '1') return;
     contenedor.dataset.accionesInit = '1';
 
