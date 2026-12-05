@@ -55,5 +55,9 @@ class ValidadorDatosReserva implements ValidadorReservaInterface {
     if ($fecha < date('Y-m-d')) {
       throw new InvalidArgumentException('No puedes reservar en una fecha pasada.');
     }
+
+    if ($fecha === date('Y-m-d') && $inicio <= date('H:i')) {
+      throw new InvalidArgumentException('No puedes reservar en un horario que ya pasó.');
+    }
   }
 }

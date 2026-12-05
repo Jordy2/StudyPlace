@@ -1,5 +1,8 @@
 <?php
 
+$zonaHoraria = getenv('APP_TIMEZONE');
+date_default_timezone_set($zonaHoraria !== false && trim($zonaHoraria) !== '' ? trim($zonaHoraria) : 'America/Guayaquil');
+
 spl_autoload_register(function (string $clase): void {
   $prefijoConfig = 'App\\Config\\';
   $prefijoSrc = 'App\\';

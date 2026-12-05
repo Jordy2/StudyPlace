@@ -28,8 +28,14 @@ class ValidadorCupoReserva implements ValidadorReservaInterface {
       throw new InvalidArgumentException('La reserva no está disponible.');
     }
 
-    if (($reserva['fecha'] ?? '') < date('Y-m-d')) {
+    $fecha = (string) ($reserva['fecha'] ?? '');
+    $horaInicio = substr((string) ($reserva['hora_inicio'] ?? ''), 0, 5);
+    if ($fecha < date('Y-m-d')) {
       throw new InvalidArgumentException('No puedes unirte a una reserva pasada.');
+    }
+
+    if ($fecha === date('Y-m-d') && $horaInicio <= date('H:i')) {
+      throw new InvalidArgumentException('No puedes unirte a una reserva cuyo horario ya inició o pasó.');
     }
 
     if ((int) ($reserva['mentor_id'] ?? 0) === $estudianteId) {

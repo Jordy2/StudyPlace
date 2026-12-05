@@ -31,6 +31,10 @@ class Conexion {
 
       try {
         self::$instancia = new PDO($dsn, $config['user'], $config['password'], $opciones);
+        $offset = date('P');
+        if (preg_match('/^[+-]\d{2}:\d{2}$/', $offset) === 1) {
+          self::$instancia->exec("SET time_zone = '{$offset}'");
+        }
       } catch (PDOException $e) {
         error_log('[StudyPlace][Conexion] ' . $e->getMessage());
         throw new RuntimeException('No se pudo establecer conexión con la base de datos.', (int)$e->getCode(), $e);

@@ -55,7 +55,7 @@ const ReservaControlador = {
 
     const inputFecha = document.getElementById('reserva-fecha');
     if (inputFecha) {
-      inputFecha.min = new Date().toISOString().split('T')[0];
+      inputFecha.min = this.fechaHoyLocal();
     }
 
     document.getElementById('reserva-mentor')?.addEventListener('change', () => this.alCambiarMentor());
@@ -174,6 +174,14 @@ const ReservaControlador = {
     }
   },
 
+  fechaHoyLocal() {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  },
+
   proximaFechaParaDia(diaSemana) {
     const objetivo = this.DIAS_INDICE[diaSemana];
     if (objetivo === undefined) return '';
@@ -243,8 +251,21 @@ const ReservaControlador = {
       throw new Error('Selecciona la fecha de la tutoría.');
     }
 
+    const hoyStr = this.fechaHoyLocal();
+    if (fecha < hoyStr) {
+      throw new Error('No puedes reservar en una fecha pasada.');
+    }
+
     if (!horaInicio || !horaFin || horaInicio >= horaFin) {
       throw new Error('La hora de inicio debe ser anterior a la hora de fin.');
+    }
+
+    if (fecha === hoyStr) {
+      const ahora = new Date();
+      const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+      if (horaInicio <= horaActual) {
+        throw new Error('No puedes reservar en un horario que ya pasó.');
+      }
     }
 
     const mentor = this.obtenerMentorSeleccionado();
