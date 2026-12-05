@@ -1,5 +1,5 @@
 /**
- * Utilidades compartidas de UI, sanitización HTML/URL, alertas, pestañas y modales accesibles.
+ * Utilidades compartidas de UI, sanitización HTML/URL, validadores, alertas, pestañas y selectores.
  */
 const Utilidades = {
   escaparHtml(texto) {
@@ -14,10 +14,59 @@ const Utilidades = {
     return /^https?:\/\/\S+$/i.test(limpia) ? limpia : null;
   },
 
+  formatearEnlaceSeguro(url, textoEnlace = 'Abrir enlace') {
+    const urlSegura = this.esUrlWebSegura(url);
+    if (!urlSegura) {
+      return `<span>${this.escaparHtml(url)}</span>`;
+    }
+    return `<a href="${this.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">${this.escaparHtml(textoEnlace)}</a>`;
+  },
+
   capitalizar(texto) {
     if (!texto) return '';
     const str = String(texto);
     return str.charAt(0).toUpperCase() + str.slice(1);
+  },
+
+  obtenerIniciales(nombre, fallback = 'U') {
+    if (!nombre) return fallback;
+    const iniciales = String(nombre)
+      .trim()
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('');
+    return iniciales || fallback;
+  },
+
+  Validadores: {
+    esEmailValido(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email ?? '').trim());
+    },
+
+    esSemestreValido(valor) {
+      const num = Number(valor);
+      return Number.isInteger(num) && num >= 1 && num <= 12;
+    },
+
+    esPasswordValida(password, minLongitud = 8) {
+      return typeof password === 'string' && password.length >= minLongitud;
+    },
+
+    esRangoHorarioValido(inicio, fin) {
+      return Boolean(inicio && fin && inicio < fin);
+    },
+
+    esTextoEnRango(texto, min = 1, max = 255) {
+      const limpio = String(texto ?? '').trim();
+      return limpio.length >= min && limpio.length <= max;
+    },
+
+    esUrlWebSegura(url, maxLongitud = 255) {
+      const limpia = String(url ?? '').trim();
+      return limpia.length > 0 && limpia.length <= maxLongitud && /^https?:\/\/\S+$/i.test(limpia);
+    },
   },
 
   mostrarAlerta(contenedorId, mensaje, esError = false, opciones = {}) {
@@ -58,6 +107,49 @@ const Utilidades = {
     alerta.className = 'alert';
   },
 
+  setBotonCargando(botonOrId, cargando, textoReposo, textoCargando = 'Procesando...') {
+    const boton = typeof botonOrId === 'string'
+      ? document.getElementById(botonOrId)
+      : botonOrId;
+    if (!boton) return;
+
+    if (cargando) {
+      if (!boton.dataset.textoOriginal) {
+        boton.dataset.textoOriginal = textoReposo || boton.textContent.trim();
+      }
+      boton.disabled = true;
+      boton.setAttribute('aria-busy', 'true');
+      boton.textContent = textoCargando;
+    } else {
+      boton.disabled = false;
+      boton.removeAttribute('aria-busy');
+      boton.textContent = textoReposo || boton.dataset.textoOriginal || boton.textContent;
+    }
+  },
+
+  llenarSelect(selectOrId, items = [], { placeholder = '', mapear = null } = {}) {
+    const select = typeof selectOrId === 'string'
+      ? document.getElementById(selectOrId)
+      : selectOrId;
+    if (!select) return;
+
+    select.innerHTML = '';
+    if (placeholder) {
+      const optVacia = document.createElement('option');
+      optVacia.value = '';
+      optVacia.textContent = placeholder;
+      select.appendChild(optVacia);
+    }
+
+    (items || []).forEach((item) => {
+      const opt = document.createElement('option');
+      const mapeado = typeof mapear === 'function' ? mapear(item) : item;
+      opt.value = String(mapeado?.value ?? item?.id ?? '');
+      opt.textContent = String(mapeado?.label ?? item?.nombre ?? '');
+      select.appendChild(opt);
+    });
+  },
+
   inicializarTogglePasswords(raiz = document) {
     raiz.querySelectorAll('.btn-toggle-password').forEach((btn) => {
       if (btn.dataset.toggleInit === '1') return;
@@ -85,96 +177,56 @@ const Utilidades = {
     });
   },
 
+  activarTab(targetId, raiz = document) {
+    const botones = Array.from(raiz.querySelectorAll('.tab-btn'));
+    const paneles = Array.from(raiz.querySelectorAll('.tab-content'));
+    if (!botones.length || !targetId) return;
+
+    botones.forEach((b) => {
+      const activo = b.getAttribute('data-target') === targetId;
+      b.classList.toggle('active', activo);
+      b.setAttribute('aria-selected', activo ? 'true' : 'false');
+      b.setAttribute('tabindex', activo ? '0' : '-1');
+    });
+
+    paneles.forEach((panel) => {
+      const activo = panel.id === targetId;
+      panel.classList.toggle('active', activo);
+      panel.hidden = !activo;
+    });
+  },
+
   configurarTabs(raiz = document) {
     const botones = Array.from(raiz.querySelectorAll('.tab-btn'));
     if (!botones.length) return;
 
-    const activar = (btnObjetivo) => {
-      const targetId = btnObjetivo.getAttribute('data-target');
-
-      botones.forEach((b) => {
-        const activo = b === btnObjetivo;
-        b.classList.toggle('active', activo);
-        b.setAttribute('aria-selected', activo ? 'true' : 'false');
-        b.setAttribute('tabindex', activo ? '0' : '-1');
-      });
-
-      raiz.querySelectorAll('.tab-content').forEach((panel) => {
-        const activo = panel.id === targetId;
-        panel.classList.toggle('active', activo);
-        panel.hidden = !activo;
-      });
-    };
-
     botones.forEach((btn, indice) => {
-      btn.addEventListener('click', () => activar(btn));
+      if (btn.dataset.tabInit === '1') return;
+      btn.dataset.tabInit = '1';
+
+      btn.addEventListener('click', () => {
+        this.activarTab(btn.getAttribute('data-target'), raiz);
+      });
+
       btn.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         e.preventDefault();
         const delta = e.key === 'ArrowRight' ? 1 : -1;
         const siguiente = botones[(indice + delta + botones.length) % botones.length];
         siguiente.focus();
-        activar(siguiente);
+        this.activarTab(siguiente.getAttribute('data-target'), raiz);
       });
     });
   },
 
+  // Alias temporal mientras los módulos migran a ModalComponente (Plan 03).
   Modal: {
-    focoPrevio: new Map(),
-    listenerEscapeActivo: false,
-
-    registrarGlobal() {
-      if (this.listenerEscapeActivo) return;
-      this.listenerEscapeActivo = true;
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        const modalesAbiertos = document.querySelectorAll('.modal-overlay.active');
-        const ultimo = modalesAbiertos[modalesAbiertos.length - 1];
-        if (ultimo?.id) {
-          this.cerrar(ultimo.id);
-        }
-      });
-
-      document.addEventListener('click', (e) => {
-        if (e.target.classList?.contains('modal-overlay') && e.target.classList.contains('active') && e.target.id) {
-          this.cerrar(e.target.id);
-        }
-      });
-    },
-
-    abrir(modalId, focoInicialId = null) {
-      this.registrarGlobal();
-      const modal = document.getElementById(modalId);
-      if (!modal) return;
-
-      if (document.activeElement instanceof HTMLElement) {
-        this.focoPrevio.set(modalId, document.activeElement);
-      }
-
-      modal.classList.add('active');
-      modal.setAttribute('aria-hidden', 'false');
-
-      const destino = focoInicialId
-        ? document.getElementById(focoInicialId)
-        : modal.querySelector('input:not([type="hidden"]), select, textarea, button');
-      if (destino instanceof HTMLElement) {
-        destino.focus();
-      }
+    abrir(modalId, focoInicialId = null, opciones = {}) {
+      window.ModalComponente?.abrir(modalId, focoInicialId, opciones);
     },
 
     cerrar(modalId, restaurarFoco = true) {
-      const modal = document.getElementById(modalId);
-      if (!modal) return;
-
-      modal.classList.remove('active');
-      modal.setAttribute('aria-hidden', 'true');
-
-      const previo = this.focoPrevio.get(modalId);
-      this.focoPrevio.delete(modalId);
-      if (restaurarFoco && previo instanceof HTMLElement && previo.isConnected) {
-        previo.focus();
-      }
+      window.ModalComponente?.cerrar(modalId, restaurarFoco);
     },
   },
 };
