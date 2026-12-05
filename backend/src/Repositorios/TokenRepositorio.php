@@ -6,6 +6,7 @@ use App\Contratos\TokenRepositorioInterface;
 use App\Modelos\TokenSesion;
 use PDO;
 
+/** Repositorio PDO para emisión, búsqueda e invalidación de tokens de sesión. */
 class TokenRepositorio implements TokenRepositorioInterface {
   private PDO $pdo;
 

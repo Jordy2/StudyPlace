@@ -11,6 +11,9 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
+/**
+ * Servicio de consulta y edición del perfil académico y materias dominadas del mentor (RF5).
+ */
 class PerfilServicio implements PerfilServicioInterface {
   private UsuarioRepositorioInterface $usuarioRepo;
   private MentorMateriaRepositorioInterface $mentorMateriaRepo;

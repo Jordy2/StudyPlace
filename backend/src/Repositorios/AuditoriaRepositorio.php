@@ -5,6 +5,7 @@ namespace App\Repositorios;
 use App\Contratos\AuditoriaRepositorioInterface;
 use PDO;
 
+/** Repositorio PDO de registro y lectura de auditoría administrativa. */
 class AuditoriaRepositorio implements AuditoriaRepositorioInterface {
   private PDO $pdo;
 

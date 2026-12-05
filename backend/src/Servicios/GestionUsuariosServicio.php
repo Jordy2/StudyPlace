@@ -11,6 +11,9 @@ use DomainException;
 use InvalidArgumentException;
 use OutOfBoundsException;
 
+/**
+ * Servicio administrativo para listar, suspender, reactivar y cambiar rol de usuarios (RF17, RF19).
+ */
 class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
   private const ROLES = ['estudiante', 'mentor', 'administrador'];
   private const ROLES_ASIGNABLES = ['estudiante', 'mentor'];

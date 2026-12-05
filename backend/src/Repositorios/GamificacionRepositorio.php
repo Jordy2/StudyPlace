@@ -5,6 +5,7 @@ namespace App\Repositorios;
 use App\Contratos\GamificacionRepositorioInterface;
 use PDO;
 
+/** Repositorio PDO para reglas de XP e historial idempotente de gamificación. */
 class GamificacionRepositorio implements GamificacionRepositorioInterface {
   public function __construct(private PDO $pdo) {
   }

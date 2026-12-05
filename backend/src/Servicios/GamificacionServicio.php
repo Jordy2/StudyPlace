@@ -6,12 +6,18 @@ use App\Contratos\GamificacionRepositorioInterface;
 use App\Contratos\GamificacionServicioInterface;
 use InvalidArgumentException;
 
+/**
+ * Motor de puntos de experiencia (XP) idempotente y cálculo de niveles (RF20, RNF8).
+ */
 class GamificacionServicio implements GamificacionServicioInterface {
   private const XP_POR_NIVEL = 100;
 
   public function __construct(private GamificacionRepositorioInterface $repo) {
   }
 
+  /**
+   * Otorga XP una única vez por combinación (usuario, acción, referencia) según tabla reglas_puntos.
+   */
   public function otorgarPuntos(int $usuarioId, string $accion, string $referencia = ''): int {
     $accion = trim($accion);
     if ($usuarioId <= 0 || $accion === '') {

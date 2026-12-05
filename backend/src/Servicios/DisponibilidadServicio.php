@@ -11,6 +11,9 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
+/**
+ * Servicio de gestión de franjas generales de disponibilidad del mentor (RF7).
+ */
 class DisponibilidadServicio implements DisponibilidadServicioInterface {
   public function __construct(
     private DisponibilidadRepositorioInterface $disponibilidadRepo,
@@ -69,6 +72,7 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
       'hora_fin' => $datos['hora_fin'] ?? $data['hora_fin'],
     ];
     [$dia, $inicio, $fin] = $this->validarDatos($mentorId, $datosCompletos, $id);
+    // Evita modificar una franja dejando reservas activas fuera del nuevo día o rango horario.
     if ($this->reservaRepo?->existeReservaActivaEnDisponibilidad($id, date('Y-m-d'), $dia, $inicio, $fin)) {
       throw new DomainException('No puedes modificar la franja porque existen reservas activas fuera del nuevo horario.');
     }

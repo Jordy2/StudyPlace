@@ -2,6 +2,7 @@
 
 namespace App\Modelos;
 
+/** Entidad de dominio para tokens Bearer de sesión desacoplada (RNF10). */
 class TokenSesion {
   private ?int $id;
   private int $usuarioId;
@@ -43,6 +44,7 @@ class TokenSesion {
     return $this->creadoEn;
   }
 
+  /** Determina si la fecha de expiración del token ya fue alcanzada o superada. */
   public function haExpirado(): bool {
     return strtotime($this->expiraEn) <= time();
   }

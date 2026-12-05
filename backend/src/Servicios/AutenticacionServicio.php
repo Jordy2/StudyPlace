@@ -10,6 +10,9 @@ use DomainException;
 use InvalidArgumentException;
 use PDOException;
 
+/**
+ * Servicio de autenticación desacoplada por tokens Bearer y registro público (RF1, RF2, RF16, RNF10).
+ */
 class AutenticacionServicio implements AutenticacionServicioInterface {
   private UsuarioRepositorioInterface $usuarioRepo;
   private TokenRepositorioInterface $tokenRepo;
@@ -25,6 +28,12 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
     $this->horasExpiracion = $horasExpiracion;
   }
 
+  /**
+   * Registra un nuevo estudiante o mentor; el rol administrador queda excluido por RF16.
+   *
+   * @param array<string, mixed> $datos
+   * @throws InvalidArgumentException Si las entradas o unicidad de correo fallan.
+   */
   public function registrar(array $datos): Usuario {
     $nombre = trim((string)($datos['nombre'] ?? ''));
     $correo = mb_strtolower(trim((string)($datos['correo'] ?? '')));
@@ -86,6 +95,12 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
     }
   }
 
+  /**
+   * Autentica credenciales, purga tokens vencidos y emite un nuevo token Bearer de 64 caracteres.
+   *
+   * @return array{token: string, expira_en: string, usuario: array<string, mixed>}
+   * @throws InvalidArgumentException|DomainException Si las credenciales o el estado de cuenta son inválidos.
+   */
   public function autenticar(string $correo, string $password): array {
     $correo = mb_strtolower(trim($correo));
 

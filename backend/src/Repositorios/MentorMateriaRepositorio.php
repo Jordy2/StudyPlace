@@ -8,6 +8,7 @@ use App\Modelos\Usuario;
 use PDO;
 use Throwable;
 
+/** Repositorio PDO para la relación N:M entre mentores y materias dominadas. */
 class MentorMateriaRepositorio implements MentorMateriaRepositorioInterface {
   private PDO $pdo;
 
@@ -44,6 +45,7 @@ class MentorMateriaRepositorio implements MentorMateriaRepositorioInterface {
       fn($id) => $id > 0
     )));
 
+    // Abre transacción propia solo si el llamador no inició una previamente.
     $iniciaTransaccion = !$this->pdo->inTransaction();
 
     if ($iniciaTransaccion) {

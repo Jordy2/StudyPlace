@@ -7,6 +7,9 @@ use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Contratos\MateriaRepositorioInterface;
 use InvalidArgumentException;
 
+/**
+ * Servicio de búsqueda y agrupación de mentores activos por materia dominada y disponibilidad (RF9).
+ */
 class BusquedaMentoresServicio implements BusquedaMentoresServicioInterface {
   private const DIAS_VALIDOS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 

@@ -7,6 +7,9 @@ use App\Contratos\EspacioServicioInterface;
 use App\Modelos\Espacio;
 use InvalidArgumentException;
 
+/**
+ * Servicio de administración de aulas físicas y salas virtuales (RF8).
+ */
 class EspacioServicio implements EspacioServicioInterface {
   private EspacioRepositorioInterface $espacioRepo;
 

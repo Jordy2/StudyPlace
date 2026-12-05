@@ -11,6 +11,9 @@ use InvalidArgumentException;
 use PDOException;
 use Throwable;
 
+/**
+ * Servicio de reservas individuales y grupales con concurrencia controlada por bloqueos y validadores (RF10, RF11, RNF3).
+ */
 class ReservaServicio implements ReservaServicioInterface {
   /** @param ValidadorReservaInterface[] $validadores */
   public function __construct(
@@ -47,6 +50,13 @@ class ReservaServicio implements ReservaServicioInterface {
     }
   }
 
+  /**
+   * Registra una reserva validando formato previo y reglas transaccionales bajo bloqueo de disponibilidad, espacio y usuarios.
+   *
+   * @param array<string, mixed> $datos
+   * @return array<string, mixed>
+   * @throws InvalidArgumentException Si fallan las reglas de negocio o existe choque/sobrecupo.
+   */
   public function crearReserva(int $estudianteId, array $datos): array {
     if ($estudianteId <= 0) {
       throw new InvalidArgumentException('El identificador de estudiante no es válido.');
@@ -150,6 +160,12 @@ class ReservaServicio implements ReservaServicioInterface {
     return $resultado;
   }
 
+  /**
+   * Inscribe a un estudiante en una reserva grupal con cupos disponibles.
+   *
+   * @return array<string, mixed>
+   * @throws InvalidArgumentException Si la reserva no admite inscripción o hay choque horario.
+   */
   public function unirseReserva(int $reservaId, int $estudianteId): array {
     if ($reservaId <= 0 || $estudianteId <= 0) {
       throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
@@ -238,6 +254,9 @@ class ReservaServicio implements ReservaServicioInterface {
     });
   }
 
+  /**
+   * Ejecuta una unidad transaccional con reintentos acotados ante deadlocks o esperas de bloqueo MySQL.
+   */
   private function ejecutarConReintentos(callable $operacion, int $maxIntentos = 3): mixed {
     for ($intento = 1; $intento <= $maxIntentos; $intento++) {
       $this->reservaRepo->iniciarTransaccion();

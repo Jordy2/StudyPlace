@@ -6,6 +6,7 @@ use App\Contratos\ReservaRepositorioInterface;
 use App\Modelos\Reserva;
 use PDO;
 
+/** Repositorio PDO de reservas, bloqueos pesimistas, participantes y detección de choques. */
 class ReservaRepositorio implements ReservaRepositorioInterface {
   public function __construct(private PDO $pdo) {}
 
@@ -142,6 +143,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return $fila ?: null;
   }
 
+  /** Reactiva la participación si existía una fila previa en estado cancelado. */
   public function agregarParticipante(int $reservaId, int $estudianteId): bool {
     $stmt = $this->pdo->prepare(
       'INSERT INTO reserva_participantes
@@ -185,6 +187,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return (int) $stmt->fetchColumn();
   }
 
+  /** Comprueba solapamiento de reservas activas del mentor mediante intervalos semiabiertos. */
   public function existeChoqueMentor(
     int $mentorId,
     string $fecha,

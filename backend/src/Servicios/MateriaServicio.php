@@ -7,6 +7,9 @@ use App\Contratos\MateriaServicioInterface;
 use App\Modelos\Materia;
 use InvalidArgumentException;
 
+/**
+ * Servicio de administración del catálogo de materias con código único (RF6).
+ */
 class MateriaServicio implements MateriaServicioInterface {
   private MateriaRepositorioInterface $materiaRepo;
 
