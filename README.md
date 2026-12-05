@@ -170,22 +170,8 @@ Otras reglas del equipo:
 
   
 ## Orden de desarrollo
- 
-| Orden | Módulo | Requisitos asociados | Qué se hace | Necesita haber terminado |
-|:--:|---|---|---|---|
-| 1 | **M1. Autenticación, roles y base común** | RF1, RF2, RF3, RF4, RF16, RNF1, RNF9, RNF10 | Registro, login, logout, sesión. El "esqueleto" que todos usan: conexión, respuestas JSON, CORS, middleware de roles, autoload, contenedor y `api.js` | Nada |
-| 2 | **M3. Catálogos y diseño base** | RF6, RF8, RNF4 | Materias y espacios (solo el administrador escribe). `base.css`, plantilla y menú por rol | M1 |
-| 3 | **M10 (parte base). Función de puntos** | RF20 (base), RNF8 | `GamificacionServicio::otorgarPuntos()` y las tablas de puntos. Se hace pronto para que nadie se bloquee | M1 |
-| 4 | **M4. Disponibilidad del mentor** | RF7 | El mentor define sus horarios (día, hora inicio y fin) | M1 |
-| 5 | **M2. Perfil y materias dominadas** | RF5 | Ver y editar perfil, elegir materias que domina | M1, M3 |
-| 6 | **M5. Búsqueda de mentores** | RF9 | Filtrar por materia y día, sin recargar la página | M2, M3, M4 |
-| 7 | **M11 (parte base). Gestión de usuarios y auditoría** | RF16, RF17, RF19 (base), RNF7 | Listar, editar, suspender y eliminar usuarios. Registro de acciones del administrador | M1, M3 |
-| 8 | **M6. Reservas y validaciones** | RF10, RF11, RNF3 | Reservar sesiones individuales o grupales, validar cupo y choques de horario. **El más difícil: asígnenlo a quien tenga más experiencia** | M3, M4, M5 |
-| 9 | **M7. Gestión de solicitudes** | RF12 | El mentor acepta o rechaza solicitudes (trabaja junto con M6) | M6 |
-| 10 | **M10 (parte completa). Insignias y ranking** | RF21, RF22 | Insignias automáticas, ranking, "Mis logros" | M6 y los módulos que envían eventos |
-| 11 | **M8. Asistencia con PIN y horas** | RF13, RF15 | Generar PIN, confirmar asistencia, acumular horas del mentor | M6, M7 |
-| 12 | **M9. Reseñas** | RF14 | Estrellas y comentario, solo después de confirmar asistencia | M8 |
-| 13 | **M11 (moderación)** | RF18, RF19 (completo) | El administrador cancela reservas y elimina reseñas | M6, M9 |
+
+El orden de implementación, las dependencias técnicas, el estado de avance y los responsables de cada módulo se encuentran detallados en [MODULOS.md](MODULOS.md).
  
 ### Alcance primer parcial
   
@@ -201,4 +187,27 @@ Otras reglas del equipo:
  
 - Pagos.
 - Servidor de video propio. Las aulas virtuales usan enlaces externos (Meet, Zoom, etc.).
- 
+
+## Checklist de entrega
+
+### Primer parcial
+- [x] Repositorio grupal en GitHub (`https://github.com/Jordy2/StudyPlace.git`).
+- [x] Base de datos e infraestructura inicial (`database/script.sql` y migraciones).
+- [x] Módulos del Primer Parcial (`M1`–`M6`, `M10 base`, `M11 base`) implementados y scripts en `backend/tests/`.
+- [x] Documento de alcance (`documentacion/Alcande del proyecto.pdf`) y control en `MODULOS.md`.
+- [ ] Adjuntar el **Plan de Pruebas**.
+- [ ] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
+- [ ] Implementar y documentar una **técnica de tolerancia a fallos**.
+- [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
+- [ ] Documentar cómo abrir y ejecutar el proyecto en el IDE.
+- [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
+- [ ] Incluir el **Artículo de investigación**.
+
+### Segundo parcial
+- [ ] Completar módulos del Segundo Parcial (`M7`–`M9`, `M10 completo`, `M11 moderación`).
+- [ ] Redactar **Manual de Usuario** y **Manual Técnico de Desarrollo**.
+- [ ] Redactar **Política de Mantenimiento** del sistema.
+- [ ] Mantener código comentado e instrucciones para abrir el proyecto en el IDE.
+- [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance).
+- [ ] Subir video a **YouTube** (≤ 10 min) cubriendo cada punto de la métrica.
+
