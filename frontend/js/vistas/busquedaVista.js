@@ -78,9 +78,9 @@ const BusquedaVista = {
         <article class="mentor-card">
           <h3>${escaparHtml(m.nombre)}</h3>
           <p class="mentor-description">${m.semestre ? `Semestre ${escaparHtml(m.semestre)}` : 'Mentor académico'}</p>
-          <h4>Materias que domina (M2):</h4>
+          <h4>Materias que domina:</h4>
           <div class="mentor-tags">${materias}</div>
-          <h4>Disponibilidad (M4):</h4>
+          <h4>Disponibilidad:</h4>
           <div class="mentor-tags">${horarios}</div>
           ${botonReservar}
         </article>`;
