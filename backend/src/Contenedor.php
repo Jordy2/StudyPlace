@@ -260,7 +260,8 @@ class Contenedor {
       $this->disponibilidadServicio = new DisponibilidadServicio(
         $this->obtenerDisponibilidadRepositorio(),
         $this->obtenerMateriaRepositorio(),
-        $this->obtenerGamificacionServicio()
+        $this->obtenerGamificacionServicio(),
+        $this->obtenerReservaRepositorio()
       );
     }
 

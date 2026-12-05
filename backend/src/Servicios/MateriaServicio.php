@@ -28,14 +28,33 @@ class MateriaServicio implements MateriaServicioInterface {
   }
 
   public function crear(array $datos): Materia {
-    $codigo = strtoupper(trim($datos['codigo'] ?? ''));
-    $nombre = trim($datos['nombre'] ?? '');
-    $descripcion = isset($datos['descripcion']) && trim($datos['descripcion']) !== ''
-      ? trim($datos['descripcion'])
-      : null;
+    $materia = $this->normalizarYValidar($datos);
+    return $this->materiaRepo->crear($materia);
+  }
+
+  public function actualizar(int $id, array $datos): Materia {
+    $materiaExistente = $this->obtenerPorId($id);
+    $materiaActualizada = $this->normalizarYValidar($datos, $materiaExistente, $id);
+
+    $this->materiaRepo->actualizar($materiaActualizada);
+    return $this->obtenerPorId($id);
+  }
+
+  public function eliminar(int $id): bool {
+    $this->obtenerPorId($id);
+    return $this->materiaRepo->eliminar($id, true);
+  }
+
+  private function normalizarYValidar(array $datos, ?Materia $existente = null, ?int $excluirId = null): Materia {
+    $codigo = strtoupper(trim((string)($datos['codigo'] ?? ($existente?->getCodigo() ?? ''))));
+    $nombre = trim((string)($datos['nombre'] ?? ($existente?->getNombre() ?? '')));
+    $descripcion = array_key_exists('descripcion', $datos)
+      ? (trim((string)($datos['descripcion'] ?? '')) !== '' ? trim((string)$datos['descripcion']) : null)
+      : $existente?->getDescripcion();
+    $estadoDefecto = $existente?->getEstado() ?? 'activo';
     $estado = isset($datos['estado']) && in_array($datos['estado'], ['activo', 'inactivo'], true)
       ? $datos['estado']
-      : 'activo';
+      : $estadoDefecto;
 
     if ($codigo === '') {
       throw new InvalidArgumentException('El código de materia es obligatorio.');
@@ -45,67 +64,20 @@ class MateriaServicio implements MateriaServicioInterface {
       throw new InvalidArgumentException('El código debe ser alfanumérico (2-30 caracteres, guiones o guiones bajos).');
     }
 
-    if ($this->materiaRepo->existeCodigo($codigo)) {
+    if ($this->materiaRepo->existeCodigo($codigo, $excluirId)) {
       throw new InvalidArgumentException('El código de materia ya se encuentra registrado.');
     }
 
-    if ($nombre === '' || mb_strlen($nombre) < 3) {
-      throw new InvalidArgumentException('El nombre de la materia debe tener al menos 3 caracteres.');
+    if ($nombre === '' || mb_strlen($nombre) < 3 || mb_strlen($nombre) > 150) {
+      throw new InvalidArgumentException('El nombre de la materia debe tener entre 3 y 150 caracteres.');
     }
 
-    $materia = new Materia(
-      null,
+    return new Materia(
+      $existente?->getId(),
       $codigo,
       $nombre,
       $descripcion,
       $estado
     );
-
-    return $this->materiaRepo->crear($materia);
-  }
-
-  public function actualizar(int $id, array $datos): Materia {
-    $materiaExistente = $this->obtenerPorId($id);
-
-    $codigo = strtoupper(trim($datos['codigo'] ?? $materiaExistente->getCodigo()));
-    $nombre = trim($datos['nombre'] ?? $materiaExistente->getNombre());
-    $descripcion = array_key_exists('descripcion', $datos)
-      ? (trim($datos['descripcion'] ?? '') !== '' ? trim($datos['descripcion']) : null)
-      : $materiaExistente->getDescripcion();
-    $estado = isset($datos['estado']) && in_array($datos['estado'], ['activo', 'inactivo'], true)
-      ? $datos['estado']
-      : $materiaExistente->getEstado();
-
-    if ($codigo === '') {
-      throw new InvalidArgumentException('El código de materia es obligatorio.');
-    }
-
-    if (!preg_match('/^[A-Z0-9_\-]{2,30}$/i', $codigo)) {
-      throw new InvalidArgumentException('El código debe ser alfanumérico (2-30 caracteres).');
-    }
-
-    if ($this->materiaRepo->existeCodigo($codigo, $id)) {
-      throw new InvalidArgumentException('El código de materia ya está en uso por otra materia.');
-    }
-
-    if ($nombre === '' || mb_strlen($nombre) < 3) {
-      throw new InvalidArgumentException('El nombre de la materia debe tener al menos 3 caracteres.');
-    }
-
-    $materiaActualizada = new Materia(
-      $id,
-      $codigo,
-      $nombre,
-      $descripcion,
-      $estado
-    );
-
-    $this->materiaRepo->actualizar($materiaActualizada);
-    return $this->obtenerPorId($id);
-  }
-
-  public function eliminar(int $id): bool {
-    $this->obtenerPorId($id);
-    return $this->materiaRepo->eliminar($id, true);
   }
 }

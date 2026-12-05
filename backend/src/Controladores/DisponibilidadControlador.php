@@ -4,6 +4,7 @@ namespace App\Controladores;
 
 use App\Contratos\DisponibilidadServicioInterface;
 use App\Middleware\AutenticacionMiddleware;
+use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
@@ -53,6 +54,8 @@ class DisponibilidadControlador {
       respuestaError('Método HTTP no soportado.', 405);
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
+    } catch (DomainException $e) {
+      respuestaError($e->getMessage(), 409);
     } catch (Throwable $e) {
       error_log('[StudyPlace][DisponibilidadControlador] ' . $e->getMessage());
       respuestaError('Error interno al procesar la disponibilidad.', 500);

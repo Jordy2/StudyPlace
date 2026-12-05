@@ -8,6 +8,7 @@ use App\Contratos\UsuarioRepositorioInterface;
 use App\Modelos\Usuario;
 use DomainException;
 use InvalidArgumentException;
+use PDOException;
 
 class AutenticacionServicio implements AutenticacionServicioInterface {
   private UsuarioRepositorioInterface $usuarioRepo;
@@ -25,17 +26,16 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
   }
 
   public function registrar(array $datos): Usuario {
-    $nombre = trim($datos['nombre'] ?? '');
-    $correo = trim($datos['correo'] ?? '');
-    $password = $datos['password'] ?? '';
-    $rol = trim($datos['rol'] ?? '');
-    $semestre = isset($datos['semestre']) && $datos['semestre'] !== '' ? (int)$datos['semestre'] : null;
+    $nombre = trim((string)($datos['nombre'] ?? ''));
+    $correo = mb_strtolower(trim((string)($datos['correo'] ?? '')));
+    $password = (string)($datos['password'] ?? '');
+    $rol = trim((string)($datos['rol'] ?? ''));
 
-    if ($nombre === '') {
-      throw new InvalidArgumentException('El nombre es obligatorio.');
+    if ($nombre === '' || mb_strlen($nombre) > 100) {
+      throw new InvalidArgumentException('El nombre es obligatorio y no puede exceder los 100 caracteres.');
     }
 
-    if ($correo === '' || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    if ($correo === '' || mb_strlen($correo) > 150 || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
       throw new InvalidArgumentException('El correo electrónico no es válido.');
     }
 
@@ -48,8 +48,16 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
       throw new InvalidArgumentException('El rol seleccionado no es válido para registro público.');
     }
 
-    if ($rol === 'estudiante' && ($semestre === null || $semestre < 1 || $semestre > 12)) {
-      throw new InvalidArgumentException('El semestre debe ser un número entero entre 1 y 12.');
+    $semestre = null;
+    if ($rol === 'estudiante') {
+      $semestreRaw = $datos['semestre'] ?? null;
+      $semestreVal = ($semestreRaw !== null && $semestreRaw !== '')
+        ? filter_var($semestreRaw, FILTER_VALIDATE_INT)
+        : false;
+      if ($semestreVal === false || $semestreVal < 1 || $semestreVal > 12) {
+        throw new InvalidArgumentException('El semestre debe ser un número entero entre 1 y 12.');
+      }
+      $semestre = $semestreVal;
     }
 
     if (strlen($password) < 8) {
@@ -68,11 +76,18 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
       'activo'
     );
 
-    return $this->usuarioRepo->crear($nuevoUsuario);
+    try {
+      return $this->usuarioRepo->crear($nuevoUsuario);
+    } catch (PDOException $e) {
+      if ((string)$e->getCode() === '23000') {
+        throw new InvalidArgumentException('El correo electrónico ya se encuentra registrado.');
+      }
+      throw $e;
+    }
   }
 
   public function autenticar(string $correo, string $password): array {
-    $correo = trim($correo);
+    $correo = mb_strtolower(trim($correo));
 
     if ($correo === '' || $password === '') {
       throw new InvalidArgumentException('El correo y la contraseña son obligatorios.');

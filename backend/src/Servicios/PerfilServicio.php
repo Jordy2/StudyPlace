@@ -9,6 +9,7 @@ use App\Contratos\PerfilServicioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
 use DomainException;
 use InvalidArgumentException;
+use Throwable;
 
 class PerfilServicio implements PerfilServicioInterface {
   private UsuarioRepositorioInterface $usuarioRepo;
@@ -127,22 +128,28 @@ class PerfilServicio implements PerfilServicioInterface {
     // 6. Selección de materias dominadas (RF5: exclusivo para mentores)
     if ($usuario->tieneRol('mentor') && array_key_exists('materias', $datos)) {
       $materiasRecibidas = is_array($datos['materias']) ? $datos['materias'] : [];
-      $materiaIdsLimpios = [];
+      $catalogoActivas = $this->materiaRepo->obtenerTodas('activo');
+      $idsActivas = [];
+      foreach ($catalogoActivas as $materia) {
+        $idsActivas[(int)$materia->getId()] = true;
+      }
 
+      $materiaIdsLimpios = [];
       foreach ($materiasRecibidas as $idRaw) {
         $idInt = filter_var($idRaw, FILTER_VALIDATE_INT);
-        if ($idInt !== false && $idInt > 0) {
-          $materia = $this->materiaRepo->buscarPorId($idInt);
-          if ($materia !== null && $materia->esActivo()) {
-            $materiaIdsLimpios[] = $idInt;
-          }
+        if ($idInt !== false && $idInt > 0 && isset($idsActivas[$idInt])) {
+          $materiaIdsLimpios[] = $idInt;
         }
       }
 
       $this->mentorMateriaRepo->sincronizarMateriasMentor($usuarioId, $materiaIdsLimpios);
     }
 
-    $this->gamificacionServicio?->otorgarPuntos($usuarioId, 'completar_perfil');
+    try {
+      $this->gamificacionServicio?->otorgarPuntos($usuarioId, 'completar_perfil');
+    } catch (Throwable $e) {
+      error_log('[StudyPlace][PerfilServicio::gamificacion] ' . $e->getMessage());
+    }
 
     return $this->obtenerPerfil($usuarioId);
   }
