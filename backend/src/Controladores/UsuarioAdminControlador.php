@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use OutOfBoundsException;
 use Throwable;
 
+/** Controlador REST administrativo para listar y moderar cuentas de usuarios (GET/POST/PUT; rol administrador). */
 class UsuarioAdminControlador extends ControladorBase {
   private GestionUsuariosServicioInterface $servicio;
   private AutenticacionMiddleware $authMiddleware;

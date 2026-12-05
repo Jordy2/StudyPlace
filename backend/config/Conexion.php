@@ -6,6 +6,9 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
+/**
+ * Gestor de conexión PDO única por proceso con modo estricto de excepciones y zona horaria sincronizada.
+ */
 class Conexion {
   private static ?PDO $instancia = null;
 

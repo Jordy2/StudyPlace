@@ -6,6 +6,7 @@ use App\Contratos\AuditoriaServicioInterface;
 use App\Middleware\AutenticacionMiddleware;
 use Throwable;
 
+/** Controlador REST de consulta de auditoría administrativa (GET; rol administrador). */
 class AuditoriaControlador extends ControladorBase {
   public function __construct(
     private AuditoriaServicioInterface $servicio,

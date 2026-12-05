@@ -66,10 +66,14 @@ use App\Validadores\ValidadorEstadoParticipacionReserva;
 use App\Validadores\ValidadorMateriaMentor;
 use PDO;
 
+/**
+ * Contenedor de inyección de dependencias (Composition Root) con instancias únicas por petición.
+ */
 class Contenedor {
   private ?PDO $pdo = null;
   private array $instancias = [];
 
+  /** Permite inyectar una instancia PDO externa (por ejemplo en pruebas automatizadas). */
   public function __construct(?PDO $pdo = null) {
     $this->pdo = $pdo;
   }
@@ -270,6 +274,7 @@ class Contenedor {
     return $this->resolver('reservaRepo', fn() => new ReservaRepositorio($this->obtenerConexion()));
   }
 
+  /** Resuelve la cadena de validadores de reserva en orden: formato, disponibilidad, materia, espacio, choques y cupo. */
   public function obtenerReservaServicio(): ReservaServicioInterface {
     return $this->resolver('reservaServicio', function () {
       $reservaRepo = $this->obtenerReservaRepositorio();

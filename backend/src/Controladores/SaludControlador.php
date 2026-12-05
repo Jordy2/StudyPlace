@@ -5,6 +5,7 @@ namespace App\Controladores;
 use App\Contratos\SaludServicioInterface;
 use Throwable;
 
+/** Controlador REST del endpoint de diagnóstico de salud de la API y base de datos (GET). */
 class SaludControlador extends ControladorBase {
   public function __construct(private SaludServicioInterface $saludServicio) {}
 

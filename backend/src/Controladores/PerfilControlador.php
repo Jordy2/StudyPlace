@@ -8,6 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST de consulta y edición del perfil personal y materias del mentor (GET/POST/PUT). */
 class PerfilControlador extends ControladorBase {
   private PerfilServicioInterface $perfilServicio;
   private AutenticacionMiddleware $authMiddleware;

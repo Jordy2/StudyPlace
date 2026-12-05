@@ -7,6 +7,7 @@ use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST del catálogo de espacios: lectura autenticada, escritura solo administrador. */
 class EspacioControlador extends ControladorBase {
   private EspacioServicioInterface $espacioServicio;
   private AutenticacionMiddleware $authMiddleware;

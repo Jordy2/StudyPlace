@@ -2,6 +2,7 @@
 
 namespace App\Vistas;
 
+/** Vista JSON encargada de formatear y emitir la envolvente estándar de respuestas de la API. */
 class JsonVista {
   public static function formatearExito(mixed $datos = null, ?string $mensaje = null): array {
     $cuerpo = ['exito' => true];

@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Política CORS por lista blanca de orígenes (CORS_ORIGINS / localhost / GitHub Pages) para arquitectura desacoplada (RNF6).
+ */
 $origen = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
 $envOrigenes = getenv('CORS_ORIGINS');
 $origenesPermitidos = $envOrigenes !== false && trim($envOrigenes) !== ''

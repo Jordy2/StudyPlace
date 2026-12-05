@@ -6,6 +6,7 @@ use App\Contratos\BusquedaMentoresServicioInterface;
 use App\Middleware\AutenticacionMiddleware;
 use Throwable;
 
+/** Controlador REST de búsqueda filtrada de mentores (GET; usuario autenticado). */
 class BusquedaControlador extends ControladorBase {
   public function __construct(
     private BusquedaMentoresServicioInterface $servicio,

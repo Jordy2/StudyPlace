@@ -8,6 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST para franjas de disponibilidad horaria del mentor (GET/POST/PUT/DELETE; rol mentor). */
 class DisponibilidadControlador extends ControladorBase {
   public function __construct(
     private DisponibilidadServicioInterface $servicio,

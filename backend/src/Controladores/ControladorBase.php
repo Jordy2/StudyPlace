@@ -8,6 +8,9 @@ use InvalidArgumentException;
 use OutOfBoundsException;
 use Throwable;
 
+/**
+ * Clase base con utilidades HTTP comunes y mapeo uniforme de excepciones para controladores REST.
+ */
 abstract class ControladorBase {
   protected function obtenerCuerpoJson(): array {
     $raw = file_get_contents('php://input');
@@ -23,6 +26,7 @@ abstract class ControladorBase {
     return $datos;
   }
 
+  /** Resuelve el verbo HTTP soportando emulación vía _method o X-HTTP-Method-Override en POST. */
   protected function resolverMetodoHttp(bool $permitirOverride = false): string {
     $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
@@ -47,6 +51,7 @@ abstract class ControladorBase {
     respuestaError($mensaje, $codigo, $detalles);
   }
 
+  /** Mapea excepciones de dominio/validación a códigos HTTP (400/403/404/409/500) sin exponer trazas internas. */
   protected function manejarExcepcion(
     Throwable $e,
     string $contexto,

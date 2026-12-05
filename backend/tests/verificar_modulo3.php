@@ -1,4 +1,5 @@
 <?php
+/** Pruebas de integración contra MySQL del Módulo 3 (catálogos de materias y espacios). */
 
 require_once __DIR__ . '/../lib/autoload.php';
 

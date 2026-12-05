@@ -4,6 +4,7 @@ namespace App\Vistas;
 
 use RuntimeException;
 
+/** Excepción de salida controlada usada en modo CLI (STUDYPLACE_NO_EXIT) para probar controladores sin exit(). */
 class RespuestaHttpException extends RuntimeException {
   public function __construct(
     private int $codigoHttp,

@@ -1,4 +1,5 @@
 <?php
+/** Pruebas de integración contra MySQL de los Módulos 4 y 5 (disponibilidad y búsqueda de mentores). */
 
 require_once __DIR__ . '/../lib/autoload.php';
 

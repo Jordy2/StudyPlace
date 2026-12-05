@@ -7,6 +7,7 @@ use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST de reservas individuales/grupales, unión y cancelación (GET/POST/DELETE). */
 class ReservaControlador extends ControladorBase {
   public function __construct(
     private ReservaServicioInterface $servicio,

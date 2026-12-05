@@ -7,6 +7,7 @@ use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST de resumen de logros, nivel y puntos XP del usuario autenticado (GET). */
 class GamificacionControlador extends ControladorBase {
   public function __construct(
     private GamificacionServicioInterface $servicio,

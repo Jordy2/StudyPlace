@@ -1,5 +1,6 @@
 <?php
 
+/** Funciones globales de compatibilidad para emitir respuestas JSON mediante App\Vistas\JsonVista. */
 use App\Vistas\JsonVista;
 
 if (!function_exists('respuestaJson')) {

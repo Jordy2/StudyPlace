@@ -8,6 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
+/** Controlador REST de registro, login, logout (POST Bearer) y perfil de sesión actual (GET). */
 class AutenticacionControlador extends ControladorBase {
   private AutenticacionServicioInterface $authServicio;
   private AutenticacionMiddleware $authMiddleware;
