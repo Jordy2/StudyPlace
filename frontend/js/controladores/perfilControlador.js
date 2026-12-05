@@ -130,12 +130,12 @@ const PerfilControlador = {
     const rol = this.perfilActual?.usuario?.rol;
 
     // Validaciones del lado del cliente
-    if (!nombre) {
-      window.PerfilVista.mostrarAlerta('El nombre completo es obligatorio.', true);
+    if (!nombre || nombre.length > 100) {
+      window.PerfilVista.mostrarAlerta('El nombre completo es obligatorio y no puede exceder los 100 caracteres.', true);
       return;
     }
 
-    if (!correo || !correo.includes('@')) {
+    if (!correo || correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
       window.PerfilVista.mostrarAlerta('Por favor ingresa un correo electrónico válido.', true);
       return;
     }
@@ -154,7 +154,7 @@ const PerfilControlador = {
         return;
       }
 
-      if (password !== passwordConfirm) {
+      if (!passwordConfirm || password !== passwordConfirm) {
         window.PerfilVista.mostrarAlerta('Las contraseñas ingresadas no coinciden.', true);
         return;
       }

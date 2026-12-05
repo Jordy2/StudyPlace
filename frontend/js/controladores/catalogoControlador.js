@@ -185,11 +185,21 @@ const CatalogoControlador = {
     e.preventDefault();
     const id = document.getElementById('modal-materia-id').value;
     const datos = {
-      codigo: document.getElementById('materia-codigo').value,
-      nombre: document.getElementById('materia-nombre').value,
-      descripcion: document.getElementById('materia-descripcion').value,
+      codigo: document.getElementById('materia-codigo').value.trim().toUpperCase(),
+      nombre: document.getElementById('materia-nombre').value.trim(),
+      descripcion: document.getElementById('materia-descripcion').value.trim(),
       estado: document.getElementById('materia-estado').value,
     };
+
+    if (!/^[A-Z0-9_-]{2,30}$/.test(datos.codigo)) {
+      window.CatalogoVista.mostrarAlerta('El código debe ser alfanumérico (2-30 caracteres, guiones o guiones bajos).', true);
+      return;
+    }
+
+    if (datos.nombre.length < 3 || datos.nombre.length > 150) {
+      window.CatalogoVista.mostrarAlerta('El nombre de la materia debe tener entre 3 y 150 caracteres.', true);
+      return;
+    }
 
     try {
       if (id) {
@@ -211,13 +221,35 @@ const CatalogoControlador = {
     const id = document.getElementById('modal-espacio-id').value;
     const tipo = document.getElementById('espacio-tipo').value;
     const datos = {
-      nombre: document.getElementById('espacio-nombre').value,
+      nombre: document.getElementById('espacio-nombre').value.trim(),
       tipo: tipo,
       capacidad: tipo === 'fisico' ? document.getElementById('espacio-capacidad').value : null,
-      ubicacion: tipo === 'fisico' ? document.getElementById('espacio-ubicacion').value : null,
-      enlace_virtual: tipo === 'virtual' ? document.getElementById('espacio-enlace').value : null,
+      ubicacion: tipo === 'fisico' ? document.getElementById('espacio-ubicacion').value.trim() : null,
+      enlace_virtual: tipo === 'virtual' ? document.getElementById('espacio-enlace').value.trim() : null,
       estado: document.getElementById('espacio-estado').value,
     };
+
+    if (datos.nombre.length < 3 || datos.nombre.length > 100) {
+      window.CatalogoVista.mostrarAlerta('El nombre del espacio debe tener entre 3 y 100 caracteres.', true);
+      return;
+    }
+
+    if (tipo === 'fisico') {
+      const cap = Number(datos.capacidad);
+      if (!Number.isInteger(cap) || cap < 1 || cap > 500) {
+        window.CatalogoVista.mostrarAlerta('La capacidad debe ser un número entero entre 1 y 500.', true);
+        return;
+      }
+      if (datos.ubicacion && datos.ubicacion.length > 255) {
+        window.CatalogoVista.mostrarAlerta('La ubicación física no puede exceder los 255 caracteres.', true);
+        return;
+      }
+    } else {
+      if (!datos.enlace_virtual || datos.enlace_virtual.length > 255 || !/^https?:\/\/\S+$/i.test(datos.enlace_virtual)) {
+        window.CatalogoVista.mostrarAlerta('El enlace virtual debe ser una URL válida con protocolo http o https.', true);
+        return;
+      }
+    }
 
     try {
       if (id) {

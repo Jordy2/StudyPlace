@@ -85,6 +85,10 @@ const DisponibilidadControlador = {
       hora_inicio: document.getElementById('disponibilidad-inicio').value,
       hora_fin: document.getElementById('disponibilidad-fin').value,
     };
+    if (!datos.hora_inicio || !datos.hora_fin || datos.hora_inicio >= datos.hora_fin) {
+      this.mostrarAlerta('La hora de inicio debe ser anterior a la hora de fin.', true);
+      return;
+    }
     try {
       await window.API.fetch('disponibilidad/disponibilidad.php', { method: 'POST', body: datos });
       document.getElementById('form-disponibilidad').reset();
@@ -103,6 +107,12 @@ const DisponibilidadControlador = {
       hora_inicio: document.getElementById('editar-disponibilidad-inicio').value,
       hora_fin: document.getElementById('editar-disponibilidad-fin').value,
     };
+    if (!datos.hora_inicio || !datos.hora_fin || datos.hora_inicio >= datos.hora_fin) {
+      const alerta = document.getElementById('alerta-editar-disponibilidad');
+      alerta.textContent = 'La hora de inicio debe ser anterior a la hora de fin.';
+      alerta.className = 'alert visible alert-error';
+      return;
+    }
     try {
       await window.API.fetch(`disponibilidad/disponibilidad.php?id=${id}`, { method: 'PUT', body: datos });
       this.cerrarModalEdicion(false);
