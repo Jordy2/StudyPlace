@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Gestión de Usuarios</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -70,12 +73,12 @@
             <th>Rol</th>
             <th>Semestre</th>
             <th>Estado</th>
-            <th style="width: 210px;">Acciones</th>
+            <th class="col-actions-lg">Acciones</th>
           </tr>
         </thead>
         <tbody id="tabla-usuarios-body">
           <tr>
-            <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando usuarios...</td>
+            <td colspan="6" class="empty-cell">Cargando usuarios...</td>
           </tr>
         </tbody>
       </table>
@@ -88,9 +91,9 @@
         <h3 class="modal-title" id="modal-confirmar-accion-titulo">Confirmar Acción Administrativa</h3>
         <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
-      <div class="modal-body">
-        <p id="confirmar-accion-mensaje" style="color: var(--color-text); margin-bottom: 1rem;"></p>
-        <div class="form-group" id="grupo-nuevo-rol" style="display: none; margin-bottom: 0;">
+      <div class="modal-body modal-body--compact">
+        <p id="confirmar-accion-mensaje" class="modal-message modal-message--spaced"></p>
+        <div class="form-group" id="grupo-nuevo-rol" hidden>
           <label class="form-label" for="nuevo-rol">Nuevo rol</label>
           <select id="nuevo-rol" class="form-select">
             <option value="estudiante">Estudiante</option>

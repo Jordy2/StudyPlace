@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Mis Logros y XP</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/logros.css">
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -39,7 +43,7 @@
         <div>
           <span class="xp-level-badge" id="logros-nivel">Nivel 1</span>
         </div>
-        <strong id="logros-xp-total" style="font-size: 1.25rem; color: var(--color-text);">0 XP totales</strong>
+        <strong id="logros-xp-total" class="xp-total">0 XP totales</strong>
       </div>
 
       <div class="xp-progress-track" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -70,7 +74,7 @@
           </thead>
           <tbody id="tabla-historial-body">
             <tr>
-              <td colspan="4" style="text-align: center; color: var(--color-text-muted);">Cargando historial de puntos...</td>
+              <td colspan="4" class="empty-cell">Cargando historial de puntos...</td>
             </tr>
           </tbody>
         </table>
@@ -89,7 +93,7 @@
           </thead>
           <tbody id="tabla-reglas-body">
             <tr>
-              <td colspan="3" style="text-align: center; color: var(--color-text-muted);">Cargando reglas de puntos...</td>
+              <td colspan="3" class="empty-cell">Cargando reglas de puntos...</td>
             </tr>
           </tbody>
         </table>

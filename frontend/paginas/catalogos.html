@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Gestión de Catálogos</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -39,8 +42,8 @@
 
     <!-- Pestaña Materias -->
     <section id="tab-materias" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-materias">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Materias</h2>
+      <div class="section-toolbar">
+        <h2 class="section-toolbar-title">Listado de Materias</h2>
         <button type="button" class="btn btn-primary" id="btn-nueva-materia">+ Nueva Materia</button>
       </div>
 
@@ -52,12 +55,12 @@
               <th>Nombre</th>
               <th>Descripción</th>
               <th>Estado</th>
-              <th style="width: 140px;">Acciones</th>
+              <th class="col-actions-md">Acciones</th>
             </tr>
           </thead>
           <tbody id="tabla-materias-body">
             <tr>
-              <td colspan="5" style="text-align: center; color: var(--color-text-muted);">Cargando materias...</td>
+              <td colspan="5" class="empty-cell">Cargando materias...</td>
             </tr>
           </tbody>
         </table>
@@ -66,8 +69,8 @@
 
     <!-- Pestaña Espacios -->
     <section id="tab-espacios" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-espacios" hidden>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Espacios</h2>
+      <div class="section-toolbar">
+        <h2 class="section-toolbar-title">Listado de Espacios</h2>
         <button type="button" class="btn btn-primary" id="btn-nuevo-espacio">+ Nuevo Espacio</button>
       </div>
 
@@ -80,12 +83,12 @@
               <th>Capacidad / Enlace</th>
               <th>Ubicación</th>
               <th>Estado</th>
-              <th style="width: 140px;">Acciones</th>
+              <th class="col-actions-md">Acciones</th>
             </tr>
           </thead>
           <tbody id="tabla-espacios-body">
             <tr>
-              <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando espacios...</td>
+              <td colspan="6" class="empty-cell">Cargando espacios...</td>
             </tr>
           </tbody>
         </table>
@@ -106,7 +109,7 @@
           
           <div class="form-group">
             <label class="form-label" for="materia-codigo">Código de Materia *</label>
-            <input type="text" id="materia-codigo" class="form-input" placeholder="Ej. MAT-101" required style="text-transform: uppercase;">
+            <input type="text" id="materia-codigo" class="form-input uppercase" placeholder="Ej. MAT-101" required>
           </div>
 
           <div class="form-group">
@@ -172,7 +175,7 @@
           </div>
 
           <!-- Campos para Sala Virtual -->
-          <div id="grupo-espacio-virtual" style="display: none;">
+          <div id="grupo-espacio-virtual" hidden>
             <div class="form-group">
               <label class="form-label" for="espacio-enlace">Enlace URL Externo *</label>
               <input type="url" id="espacio-enlace" class="form-input" placeholder="https://meet.google.com/xxx-yyyy-zzz">
@@ -203,8 +206,8 @@
         <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
-        <p id="confirmar-eliminar-mensaje" style="color: var(--color-text);">¿Estás seguro de que deseas eliminar este registro?</p>
-        <p style="font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 0.5rem;">
+        <p id="confirmar-eliminar-mensaje" class="modal-message">¿Estás seguro de que deseas eliminar este registro?</p>
+        <p class="modal-note">
           Se aplicará una baja lógica para preservar la integridad de registros académicos asociados.
         </p>
       </div>

@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Mi Perfil</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/perfil.css">
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -35,32 +39,32 @@
     <!-- Fila Superior: Resumen de Usuario y Edición de Cuenta/Contraseña -->
     <div class="profile-grid">
       <!-- Card 1: Resumen de Usuario (se extiende a la misma altura que la Card de Edición) -->
-      <aside class="profile-card profile-sidebar" style="text-align: center;">
+      <aside class="profile-card profile-sidebar">
         <div>
           <div class="profile-avatar" id="resumen-avatar">U</div>
-          <h2 id="resumen-nombre" style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem;">Cargando...</h2>
-          <p id="resumen-correo" style="font-size: 0.8125rem; color: var(--color-text-muted); margin-bottom: 0.85rem; word-break: break-all;">-</p>
-          <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+          <h2 id="resumen-nombre" class="profile-summary-name">Cargando...</h2>
+          <p id="resumen-correo" class="profile-summary-email">-</p>
+          <div class="profile-badges">
             <span id="resumen-rol" class="badge badge-rol">Cargando</span>
             <span class="badge badge-activo">Activo</span>
           </div>
         </div>
 
-        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); text-align: left; font-size: 0.8125rem; color: var(--color-text-muted);">
-          <p style="margin-bottom: 0.5rem;"><strong>Nota:</strong> Los cambios en tu perfil se reflejan inmediatamente en toda la plataforma.</p>
+        <div class="profile-note-box">
+          <p><strong>Nota:</strong> Los cambios en tu perfil se reflejan inmediatamente en toda la plataforma.</p>
           <p>Para cambios de rol institucional, contacta al administrador de la plataforma.</p>
         </div>
       </aside>
 
       <!-- Card 2: Edición de Datos de la Cuenta y Seguridad (Contraseña) -->
       <section class="profile-card">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.35rem;">Editar Datos de la Cuenta</h2>
-        <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">
+        <h2 class="profile-section-title">Editar Datos de la Cuenta</h2>
+        <p class="profile-section-desc">
           Actualiza tus datos personales o cambia tu contraseña de acceso.
         </p>
 
         <form id="form-perfil" novalidate>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <div class="profile-form-grid">
             <!-- Nombre -->
             <div class="form-group">
               <label class="form-label" for="nombre">Nombre completo *</label>
@@ -90,7 +94,7 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <div class="profile-form-grid">
             <!-- Rol (Solo lectura) -->
             <div class="form-group">
               <label class="form-label" for="rol">Rol en el sistema</label>
@@ -98,12 +102,11 @@
                 type="text"
                 id="rol"
                 name="rol"
-                class="form-input"
+                class="form-input form-input--readonly-strong"
                 readonly
                 disabled
-                style="background-color: var(--color-bg); cursor: not-allowed; font-weight: 600;"
               >
-              <small style="font-size: 0.75rem; color: var(--color-text-muted);">
+              <small class="form-help">
                 Gestionado por el administrador.
               </small>
             </div>
@@ -119,20 +122,20 @@
                 min="1"
                 max="12"
               >
-              <small style="font-size: 0.75rem; color: var(--color-text-muted);">
+              <small class="form-help">
                 Semestre académico cursado actualmente.
               </small>
             </div>
           </div>
 
           <!-- Cambio de Contraseña (integrado en la card de edición) -->
-          <div style="margin: 1.5rem 0 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);">
-            <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem;">Cambiar Contraseña</h3>
-            <p style="font-size: 0.8125rem; color: var(--color-text-muted); margin-bottom: 1rem;">
+          <div class="profile-password-section">
+            <h3 class="profile-password-title">Cambiar Contraseña</h3>
+            <p class="profile-password-desc">
               Deja estos campos en blanco si deseas conservar tu contraseña actual.
             </p>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="profile-form-grid">
               <div class="form-group">
                 <label class="form-label" for="password">Nueva contraseña (mínimo 8 caracteres)</label>
                 <div class="password-wrapper">
@@ -146,7 +149,7 @@
                   >
                   <button type="button" class="btn-toggle-password" data-target="password" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña">
                     <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    <svg class="eye-closed" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
                   </button>
                 </div>
               </div>
@@ -164,16 +167,16 @@
                   >
                   <button type="button" class="btn-toggle-password" data-target="password_confirm" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña">
                     <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    <svg class="eye-closed" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
                   </button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+          <div class="form-actions">
             <a href="../index.html" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" id="btn-submit-perfil" class="btn btn-primary" style="min-width: 170px;">
+            <button type="submit" id="btn-submit-perfil" class="btn btn-primary btn-submit-perfil">
               Guardar Cambios
             </button>
           </div>
@@ -182,47 +185,43 @@
     </div>
 
     <!-- Fila Inferior: Card Larga de Materias Dominadas (Exclusivo para mentores) -->
-    <section class="profile-card profile-card-materias" id="seccion-materias" style="display: none; margin-bottom: 2.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <section class="profile-card profile-card-materias" id="seccion-materias" hidden>
+      <div class="profile-materias-header">
         <div>
-          <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;">Materias que Dominas</h2>
-          <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+          <h2 class="profile-section-title">Materias que Dominas</h2>
+          <p class="profile-section-desc">
             Selecciona las materias académicas que puedes impartir como mentor. Los estudiantes te encontrarán en las búsquedas filtrando por estas asignaturas.
           </p>
         </div>
-        <span id="contador-materias" class="badge badge-rol" style="font-size: 0.8125rem; padding: 0.35rem 0.75rem;">
+        <span id="contador-materias" class="badge badge-rol profile-materias-count">
           0 materias seleccionadas
         </span>
       </div>
 
       <form id="form-materias" novalidate>
         <!-- Barra de herramientas: Búsqueda y selección rápida -->
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+        <div class="materias-toolbar">
           <input
             type="text"
             id="filtro-materias"
-            class="form-input"
+            class="form-input materias-filter-input"
             placeholder="🔍 Filtrar materias por nombre o código..."
-            style="max-width: 360px; font-size: 0.875rem; padding: 0.55rem 0.85rem;"
           >
-          <div style="display: flex; gap: 0.5rem;">
+          <div class="materias-bulk-actions">
             <button type="button" id="btn-seleccionar-todas" class="btn btn-secondary btn-sm">Marcar todas</button>
             <button type="button" id="btn-deseleccionar-todas" class="btn btn-secondary btn-sm">Desmarcar todas</button>
           </div>
         </div>
 
         <!-- Contenedor amplio y largo de materias -->
-        <div
-          id="contenedor-materias"
-          style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 1rem; max-height: 380px; overflow-y: auto; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius); background-color: var(--color-bg);"
-        >
-          <div style="grid-column: 1 / -1; text-align: center; color: var(--color-text-muted); font-size: 0.875rem; padding: 2rem 0;">
+        <div id="contenedor-materias" class="materias-list-box">
+          <div class="materias-loading">
             Cargando materias del catálogo general...
           </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);">
-          <button type="submit" id="btn-submit-materias" class="btn btn-primary" style="min-width: 200px;">
+        <div class="form-actions form-actions--bordered">
+          <button type="submit" id="btn-submit-materias" class="btn btn-primary btn-submit-materias">
             Guardar Materias Dominadas
           </button>
         </div>
