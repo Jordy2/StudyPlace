@@ -1,16 +1,21 @@
 <?php
 
+require_once __DIR__ . '/entorno.php';
+
 /**
- * Política CORS por lista blanca de orígenes (CORS_ORIGINS / localhost / GitHub Pages) para arquitectura desacoplada (RNF6).
+ * Política CORS por lista blanca de orígenes (CORS_ORIGINS / localhost / mismo host / GitHub Pages) para arquitectura desacoplada (RNF6).
  */
 $origen = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
 $envOrigenes = getenv('CORS_ORIGINS');
 $origenesPermitidos = $envOrigenes !== false && trim($envOrigenes) !== ''
-  ? array_map('trim', explode(',', $envOrigenes))
+  ? array_map(static fn (string $item): string => rtrim(trim($item), '/'), explode(',', $envOrigenes))
   : ['https://jordy2.github.io', 'http://localhost', 'http://127.0.0.1'];
 
+$hostActual = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+$esMismoHost = $origen !== '' && $hostActual !== '' &&
+  preg_match('#^https?://' . preg_quote($hostActual, '#') . '$#i', $origen) === 1;
 $esLocalhost = $origen !== '' && preg_match('/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i', $origen) === 1;
-$origenAutorizado = $origen !== '' && ($esLocalhost || in_array($origen, $origenesPermitidos, true));
+$origenAutorizado = $origen !== '' && ($esLocalhost || $esMismoHost || in_array(rtrim($origen, '/'), $origenesPermitidos, true));
 
 header('Vary: Origin');
 if ($origenAutorizado) {

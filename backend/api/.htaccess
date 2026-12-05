@@ -1,0 +1,6 @@
+# Garantiza que Apache reenvíe la cabecera Authorization (Bearer token) a PHP en entornos CGI/PHP-FPM
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>

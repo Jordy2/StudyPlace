@@ -1,6 +1,8 @@
 <?php
 
-/** Configuración de conexión MySQL/MariaDB; admite sobreescritura por variables de entorno DB_*. */
+require_once __DIR__ . '/../lib/entorno.php';
+
+/** Configuración de conexión MySQL/MariaDB; admite sobreescritura por variables de entorno o backend/.env. */
 return [
   'host' => getenv('DB_HOST') ?: 'localhost',
   'dbname' => getenv('DB_NAME') ?: 'studyplace_db',

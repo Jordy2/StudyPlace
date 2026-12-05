@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/entorno.php';
+
 /**
  * Arranque común del backend: zona horaria explícita, autocarga PSR-4 para App\ y helpers de respuesta.
  */
