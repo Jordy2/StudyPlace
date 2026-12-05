@@ -34,8 +34,13 @@ class MateriaControlador {
   }
 
   public function index(): void {
+    $usuario = $this->authMiddleware->autenticar();
+
     $soloActivas = true;
     if (isset($_GET['todas']) && $_GET['todas'] === '1') {
+      if (!$usuario->tieneRol('administrador')) {
+        respuestaError('Acceso denegado: permisos insuficientes.', 403);
+      }
       $soloActivas = false;
     }
 
@@ -44,18 +49,25 @@ class MateriaControlador {
       $datos = array_map(fn($m) => $m->toArray(), $materias);
       respuestaJson(true, $datos, 200);
     } catch (Throwable $e) {
-      respuestaError('Error al obtener el catálogo de materias: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][MateriaControlador::index] ' . $e->getMessage());
+      respuestaError('Error interno al obtener el catálogo de materias.', 500);
     }
   }
 
   public function ver(int $id): void {
+    $usuario = $this->authMiddleware->autenticar();
+
     try {
       $materia = $this->materiaServicio->obtenerPorId($id);
+      if (!$usuario->tieneRol('administrador') && !$materia->esActivo()) {
+        respuestaError('La materia solicitada no existe.', 404);
+      }
       respuestaJson(true, $materia->toArray(), 200);
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 404);
     } catch (Throwable $e) {
-      respuestaError('Error al obtener la materia: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][MateriaControlador::ver] ' . $e->getMessage());
+      respuestaError('Error interno al obtener la materia.', 500);
     }
   }
 
@@ -69,7 +81,8 @@ class MateriaControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error interno al crear materia: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][MateriaControlador::crear] ' . $e->getMessage());
+      respuestaError('Error interno al crear materia.', 500);
     }
   }
 
@@ -84,7 +97,8 @@ class MateriaControlador {
       $codigo = str_contains($e->getMessage(), 'no existe') ? 404 : 400;
       respuestaError($e->getMessage(), $codigo);
     } catch (Throwable $e) {
-      respuestaError('Error interno al actualizar materia: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][MateriaControlador::actualizar] ' . $e->getMessage());
+      respuestaError('Error interno al actualizar materia.', 500);
     }
   }
 
@@ -97,7 +111,8 @@ class MateriaControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 404);
     } catch (Throwable $e) {
-      respuestaError('Error interno al eliminar materia: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][MateriaControlador::eliminar] ' . $e->getMessage());
+      respuestaError('Error interno al eliminar materia.', 500);
     }
   }
 

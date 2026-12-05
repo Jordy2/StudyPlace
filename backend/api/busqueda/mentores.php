@@ -6,6 +6,4 @@ require_once __DIR__ . '/../../lib/autoload.php';
 use App\Contenedor;
 
 $contenedor = new Contenedor();
-(new \App\Controladores\BusquedaControlador(
-  $contenedor->obtenerDisponibilidadServicio()
-))->manejar();
+$contenedor->obtenerBusquedaControlador()->manejar();

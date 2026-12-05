@@ -3,13 +3,23 @@
 namespace App\Controladores;
 
 use App\Contratos\DisponibilidadServicioInterface;
+use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
 
 class BusquedaControlador {
-  public function __construct(private DisponibilidadServicioInterface $servicio) {}
+  public function __construct(
+    private DisponibilidadServicioInterface $servicio,
+    private AutenticacionMiddleware $authMiddleware
+  ) {}
 
   public function manejar(): void {
+    if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+      respuestaError('Método no permitido. Se espera GET.', 405);
+    }
+
+    $this->authMiddleware->autenticar();
+
     try {
       $materiaId = isset($_GET['materia_id']) && $_GET['materia_id'] !== '' ? (int)$_GET['materia_id'] : null;
       $dia = isset($_GET['dia']) && $_GET['dia'] !== '' ? (string)$_GET['dia'] : null;
@@ -22,7 +32,6 @@ class BusquedaControlador {
           $agrupados[$id] = [
             'id' => $id,
             'nombre' => $fila['nombre'],
-            'correo' => $fila['correo'],
             'semestre' => $fila['semestre'],
             'materias' => [],
             'horarios' => [],
@@ -55,7 +64,8 @@ class BusquedaControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error al buscar mentores: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][BusquedaControlador] ' . $e->getMessage());
+      respuestaError('Error interno al buscar mentores.', 500);
     }
   }
 }

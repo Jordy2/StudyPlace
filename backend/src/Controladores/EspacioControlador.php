@@ -34,12 +34,17 @@ class EspacioControlador {
   }
 
   public function index(): void {
+    $usuario = $this->authMiddleware->autenticar();
+
     $tipo = isset($_GET['tipo']) && in_array($_GET['tipo'], ['fisico', 'virtual'], true)
       ? $_GET['tipo']
       : null;
 
     $soloActivos = true;
     if (isset($_GET['todos']) && $_GET['todos'] === '1') {
+      if (!$usuario->tieneRol('administrador')) {
+        respuestaError('Acceso denegado: permisos insuficientes.', 403);
+      }
       $soloActivos = false;
     }
 
@@ -48,18 +53,25 @@ class EspacioControlador {
       $datos = array_map(fn($e) => $e->toArray(), $espacios);
       respuestaJson(true, $datos, 200);
     } catch (Throwable $e) {
-      respuestaError('Error al obtener el catálogo de espacios: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][EspacioControlador::index] ' . $e->getMessage());
+      respuestaError('Error interno al obtener el catálogo de espacios.', 500);
     }
   }
 
   public function ver(int $id): void {
+    $usuario = $this->authMiddleware->autenticar();
+
     try {
       $espacio = $this->espacioServicio->obtenerPorId($id);
+      if (!$usuario->tieneRol('administrador') && !$espacio->esActivo()) {
+        respuestaError('El espacio solicitado no existe.', 404);
+      }
       respuestaJson(true, $espacio->toArray(), 200);
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 404);
     } catch (Throwable $e) {
-      respuestaError('Error al obtener el espacio: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][EspacioControlador::ver] ' . $e->getMessage());
+      respuestaError('Error interno al obtener el espacio.', 500);
     }
   }
 
@@ -73,7 +85,8 @@ class EspacioControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error interno al crear espacio: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][EspacioControlador::crear] ' . $e->getMessage());
+      respuestaError('Error interno al crear espacio.', 500);
     }
   }
 
@@ -88,7 +101,8 @@ class EspacioControlador {
       $codigo = str_contains($e->getMessage(), 'no existe') ? 404 : 400;
       respuestaError($e->getMessage(), $codigo);
     } catch (Throwable $e) {
-      respuestaError('Error interno al actualizar espacio: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][EspacioControlador::actualizar] ' . $e->getMessage());
+      respuestaError('Error interno al actualizar espacio.', 500);
     }
   }
 
@@ -101,7 +115,8 @@ class EspacioControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 404);
     } catch (Throwable $e) {
-      respuestaError('Error interno al eliminar espacio: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][EspacioControlador::eliminar] ' . $e->getMessage());
+      respuestaError('Error interno al eliminar espacio.', 500);
     }
   }
 

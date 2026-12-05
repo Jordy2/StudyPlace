@@ -23,6 +23,7 @@ use App\Contratos\TokenRepositorioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
 use App\Controladores\AuditoriaControlador;
 use App\Controladores\AutenticacionControlador;
+use App\Controladores\BusquedaControlador;
 use App\Controladores\DisponibilidadControlador;
 use App\Controladores\EspacioControlador;
 use App\Controladores\GamificacionControlador;
@@ -80,6 +81,7 @@ class Contenedor {
   private ?DisponibilidadRepositorioInterface $disponibilidadRepo = null;
   private ?DisponibilidadServicioInterface $disponibilidadServicio = null;
   private ?DisponibilidadControlador $disponibilidadControlador = null;
+  private ?BusquedaControlador $busquedaControlador = null;
 
   private ?GamificacionRepositorioInterface $gamificacionRepo = null;
   private ?GamificacionServicioInterface $gamificacionServicio = null;
@@ -274,6 +276,17 @@ class Contenedor {
     }
 
     return $this->disponibilidadControlador;
+  }
+
+  public function obtenerBusquedaControlador(): BusquedaControlador {
+    if ($this->busquedaControlador === null) {
+      $this->busquedaControlador = new BusquedaControlador(
+        $this->obtenerDisponibilidadServicio(),
+        $this->obtenerAutenticacionMiddleware()
+      );
+    }
+
+    return $this->busquedaControlador;
   }
 
   public function obtenerGamificacionRepositorio(): GamificacionRepositorioInterface {
