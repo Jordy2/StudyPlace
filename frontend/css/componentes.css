@@ -177,11 +177,23 @@
 }
 
 .form-feedback {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-size: 0.775rem;
   margin-top: 0.25rem;
   min-height: 1.1rem;
   transition: color 0.15s ease;
+}
+
+.form-feedback svg {
+  flex-shrink: 0;
+}
+
+.link-external {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .form-feedback.error {
@@ -476,11 +488,21 @@
 }
 
 .modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   border: none;
-  font-size: 1.25rem;
   cursor: pointer;
   color: var(--color-text-muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.modal-close:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-subtle);
 }
 
 .modal-body {

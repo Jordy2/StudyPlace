@@ -22,7 +22,7 @@
           <!-- Renderizado dinámicamente por MenuComponente -->
         </ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
 
@@ -201,12 +201,16 @@
       <form id="form-materias" novalidate>
         <!-- Barra de herramientas: Búsqueda y selección rápida -->
         <div class="materias-toolbar">
-          <input
-            type="text"
-            id="filtro-materias"
-            class="form-input materias-filter-input"
-            placeholder="🔍 Filtrar materias por nombre o código..."
-          >
+          <div class="search-input-wrapper">
+            <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              id="filtro-materias"
+              class="form-input materias-filter-input"
+              placeholder="Filtrar materias por nombre o código..."
+              aria-label="Filtrar materias por nombre o código"
+            >
+          </div>
           <div class="materias-bulk-actions">
             <button type="button" id="btn-seleccionar-todas" class="btn btn-secondary btn-sm">Marcar todas</button>
             <button type="button" id="btn-deseleccionar-todas" class="btn btn-secondary btn-sm">Desmarcar todas</button>

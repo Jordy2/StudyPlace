@@ -145,10 +145,25 @@
   flex-wrap: wrap;
 }
 
-.materias-filter-input {
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
   max-width: 360px;
+}
+
+.search-input-icon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.materias-filter-input {
+  width: 100%;
   font-size: 0.875rem;
-  padding: 0.55rem 0.85rem;
+  padding: 0.55rem 0.85rem 0.55rem 2.25rem;
 }
 
 .materias-bulk-actions {

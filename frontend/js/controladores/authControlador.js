@@ -66,7 +66,7 @@ const AuthControlador = {
     } else if (!window.Utilidades.Validadores.esEmailValido(limpio)) {
       window.AuthVista.setFeedback('correo', 'Ingresa un formato de correo válido (ej. usuario@universidad.edu.ec)', 'error');
     } else {
-      window.AuthVista.setFeedback('correo', '✓ Formato de correo válido', 'success');
+      window.AuthVista.setFeedback('correo', 'Formato de correo válido', 'success');
     }
   },
 
@@ -90,7 +90,7 @@ const AuthControlador = {
     } else if (!esPasswordValida(password)) {
       window.AuthVista.setFeedback('password', `La contraseña debe tener al menos 8 caracteres (llevas ${password.length})`, 'error');
     } else {
-      window.AuthVista.setFeedback('password', '✓ Longitud de contraseña correcta', 'success');
+      window.AuthVista.setFeedback('password', 'Longitud de contraseña correcta', 'success');
     }
 
     if (passwordConfirm.length === 0) {
@@ -100,7 +100,7 @@ const AuthControlador = {
     } else if (!esPasswordValida(password)) {
       window.AuthVista.setFeedback('password_confirm', 'Las contraseñas coinciden pero deben tener al menos 8 caracteres', 'error');
     } else {
-      window.AuthVista.setFeedback('password_confirm', '✓ Las contraseñas coinciden', 'success');
+      window.AuthVista.setFeedback('password_confirm', 'Las contraseñas coinciden', 'success');
     }
   },
 

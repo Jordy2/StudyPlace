@@ -119,7 +119,7 @@ const CatalogoVista = {
         if (e.tipo === 'fisico') {
           detalleHtml = `Capacidad: <strong>${escaparHtml(e.capacidad ?? '-')} personas</strong>`;
         } else if (e.enlace_virtual) {
-          detalleHtml = formatearEnlaceSeguro(e.enlace_virtual, 'Abrir Enlace Virtual ↗');
+          detalleHtml = formatearEnlaceSeguro(e.enlace_virtual, 'Abrir Enlace Virtual');
         }
 
         return `
