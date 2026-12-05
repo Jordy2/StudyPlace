@@ -186,6 +186,10 @@
   transition: color 0.15s ease;
 }
 
+.form-feedback:empty {
+  display: none;
+}
+
 .form-feedback svg {
   flex-shrink: 0;
 }
