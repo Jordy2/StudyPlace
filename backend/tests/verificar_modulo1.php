@@ -20,9 +20,9 @@ function assertPrueba(string $descripcion, bool $condicion): void {
   $totalPruebas++;
   if ($condicion) {
     $pruebasPasadas++;
-    echo "[PASS] " . $descripcion . "\n";
+    echo "\033[32m✔ [PASS]\033[0m " . $descripcion . "\n";
   } else {
-    echo "[FAIL] " . $descripcion . "\n";
+    echo "\033[31m✘ [FAIL]\033[0m " . $descripcion . "\n";
   }
 }
 

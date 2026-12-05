@@ -42,6 +42,11 @@ const BusquedaControlador = {
       contenedor.innerHTML = '<p class="search-message">No se encontraron mentores con esos filtros.</p>';
       return;
     }
+
+    const usuario = window.Layout?.obtenerUsuario();
+    const esEstudiante = usuario?.rol === 'estudiante';
+    const materiaSeleccionada = document.getElementById('buscar-materia')?.value || '';
+
     contenedor.innerHTML = mentores.map((m) => {
       const materias = (m.materias || []).map((materia) =>
         `<span class="mentor-tag mentor-tag-materia">${this.escape(materia.codigo)} - ${this.escape(materia.nombre)}</span>`
@@ -49,6 +54,23 @@ const BusquedaControlador = {
       const horarios = (m.horarios || []).map((h) =>
         `<span class="mentor-tag mentor-tag-horario">${this.capitalize(this.escape(h.dia_semana))}: ${this.escape(h.hora_inicio)} - ${this.escape(h.hora_fin)}</span>`
       ).join('');
+
+      const params = new URLSearchParams({ mentor_id: String(m.id) });
+      if (materiaSeleccionada) {
+        params.set('materia_id', materiaSeleccionada);
+      } else if (m.materias?.length === 1) {
+        params.set('materia_id', String(m.materias[0].id));
+      }
+      if (m.horarios?.length === 1) {
+        params.set('disponibilidad_id', String(m.horarios[0].id));
+      }
+
+      const botonReservar = esEstudiante
+        ? `<div class="mentor-card-actions">
+             <a class="btn btn-primary btn-sm" href="reservas.html?${params.toString()}">Reservar tutoría</a>
+           </div>`
+        : '';
+
       return `
         <article class="mentor-card">
           <h3>${this.escape(m.nombre)}</h3>
@@ -57,6 +79,7 @@ const BusquedaControlador = {
           <div class="mentor-tags">${materias}</div>
           <h4>Disponibilidad (M4):</h4>
           <div class="mentor-tags">${horarios}</div>
+          ${botonReservar}
         </article>`;
     }).join('');
   },

@@ -2,7 +2,7 @@
 
 namespace App\Servicios;
 
-use App\Contratos\AuditoriaRepositorioInterface;
+use App\Contratos\AuditoriaServicioInterface;
 use App\Contratos\GestionUsuariosServicioInterface;
 use App\Contratos\TokenRepositorioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
@@ -18,16 +18,16 @@ class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
 
   private UsuarioRepositorioInterface $usuarioRepo;
   private TokenRepositorioInterface $tokenRepo;
-  private AuditoriaRepositorioInterface $auditoriaRepo;
+  private AuditoriaServicioInterface $auditoriaServicio;
 
   public function __construct(
     UsuarioRepositorioInterface $usuarioRepo,
     TokenRepositorioInterface $tokenRepo,
-    AuditoriaRepositorioInterface $auditoriaRepo
+    AuditoriaServicioInterface $auditoriaServicio
   ) {
     $this->usuarioRepo = $usuarioRepo;
     $this->tokenRepo = $tokenRepo;
-    $this->auditoriaRepo = $auditoriaRepo;
+    $this->auditoriaServicio = $auditoriaServicio;
   }
 
   public function listar(array $filtros = []): array {
@@ -72,7 +72,7 @@ class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
     // La sesión del usuario suspendido deja de ser válida de inmediato.
     $this->tokenRepo->eliminarTokensDeUsuario($idUsuario);
 
-    $this->auditoriaRepo->registrar(
+    $this->auditoriaServicio->registrar(
       (int)$admin->getId(),
       'suspender_usuario',
       $idUsuario,
@@ -95,7 +95,7 @@ class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
 
     $this->usuarioRepo->actualizarEstado($idUsuario, 'activo');
 
-    $this->auditoriaRepo->registrar(
+    $this->auditoriaServicio->registrar(
       (int)$admin->getId(),
       'reactivar_usuario',
       $idUsuario,
@@ -128,7 +128,7 @@ class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
     // Se cierran las sesiones para que el usuario ingrese de nuevo con su nuevo rol.
     $this->tokenRepo->eliminarTokensDeUsuario($idUsuario);
 
-    $this->auditoriaRepo->registrar(
+    $this->auditoriaServicio->registrar(
       (int)$admin->getId(),
       'cambiar_rol',
       $idUsuario,
@@ -136,10 +136,6 @@ class GestionUsuariosServicio implements GestionUsuariosServicioInterface {
     );
 
     return $this->usuarioActualizado($idUsuario);
-  }
-
-  public function listarAuditoria(int $limite = 100): array {
-    return $this->auditoriaRepo->listar($limite);
   }
 
   /**

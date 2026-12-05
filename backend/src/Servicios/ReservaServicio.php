@@ -2,19 +2,22 @@
 
 namespace App\Servicios;
 
+use App\Contratos\GamificacionServicioInterface;
 use App\Contratos\ReservaRepositorioInterface;
 use App\Contratos\ReservaServicioInterface;
+use App\Contratos\ValidadorReservaInterface;
 use App\Modelos\Reserva;
 use InvalidArgumentException;
 use Throwable;
 
 class ReservaServicio implements ReservaServicioInterface {
-
+  /** @param ValidadorReservaInterface[] $validadores */
   public function __construct(
-    private ReservaRepositorioInterface $reservaRepo
+    private ReservaRepositorioInterface $reservaRepo,
+    private array $validadores = [],
+    private ?GamificacionServicioInterface $gamificacionServicio = null
   ) {}
 
-  // Convierte el día de una fecha al formato usado en la BD.
   private function obtenerDiaSemana(string $fecha): string {
     $dias = [
       'Monday' => 'lunes',
@@ -23,11 +26,10 @@ class ReservaServicio implements ReservaServicioInterface {
       'Thursday' => 'jueves',
       'Friday' => 'viernes',
       'Saturday' => 'sabado',
-      'Sunday' => 'domingo'
+      'Sunday' => 'domingo',
     ];
 
     $fechaObj = \DateTime::createFromFormat('!Y-m-d', $fecha);
-
     if (!$fechaObj || $fechaObj->format('Y-m-d') !== $fecha) {
       throw new InvalidArgumentException('La fecha no es válida.');
     }
@@ -35,96 +37,72 @@ class ReservaServicio implements ReservaServicioInterface {
     return $dias[$fechaObj->format('l')];
   }
 
-  // Valida los datos de una nueva reserva.
-  public function crearReserva(
-    int $estudianteId,
-    array $datos
-  ): array {
+  private function ejecutarValidadores(string $fase, array $contexto): void {
+    $contexto['fase'] = $fase;
+    foreach ($this->validadores as $validador) {
+      if ($validador->soporta($fase)) {
+        $validador->validar($contexto);
+      }
+    }
+  }
 
-    $disponibilidadId = (int)($datos['disponibilidad_id'] ?? 0);
-    $fecha = trim($datos['fecha'] ?? '');
-    $inicio = trim($datos['hora_inicio'] ?? '');
-    $fin = trim($datos['hora_fin'] ?? '');
-    $tipo = trim($datos['tipo'] ?? 'individual');
-    $cupo = (int)($datos['cupo_maximo'] ?? 1);
-    $espacioId = isset($datos['espacio_id'])
-      ? (int)$datos['espacio_id']
-      : null;
-
-    if ($disponibilidadId <= 0) {
-      throw new InvalidArgumentException('Selecciona una disponibilidad válida.');
+  public function crearReserva(int $estudianteId, array $datos): array {
+    if ($estudianteId <= 0) {
+      throw new InvalidArgumentException('El identificador de estudiante no es válido.');
     }
 
-    if (!in_array($tipo, ['individual', 'grupal'], true)) {
-      throw new InvalidArgumentException('El tipo de reserva no es válido.');
+    $disponibilidadId = (int) ($datos['disponibilidad_id'] ?? 0);
+    $materiaId = (int) ($datos['materia_id'] ?? 0);
+    $fecha = trim((string) ($datos['fecha'] ?? ''));
+    $inicio = trim((string) ($datos['hora_inicio'] ?? ''));
+    $fin = trim((string) ($datos['hora_fin'] ?? ''));
+    $tipo = trim((string) ($datos['tipo'] ?? 'individual'));
+    $cupo = (int) ($datos['cupo_maximo'] ?? ($tipo === 'individual' ? 1 : 0));
+    $espacioRaw = $datos['espacio_id'] ?? null;
+    $espacioId = ($espacioRaw !== null && $espacioRaw !== '') ? (int) $espacioRaw : null;
+
+    if ($espacioId !== null && $espacioId <= 0) {
+      throw new InvalidArgumentException('El espacio seleccionado no es válido.');
     }
 
-    if ($tipo === 'individual' && $cupo !== 1) {
-      throw new InvalidArgumentException('Una reserva individual debe tener un cupo.');
-    }
-
-    if ($tipo === 'grupal' && ($cupo < 2 || $cupo > 100)) {
-      throw new InvalidArgumentException('El cupo grupal debe estar entre 2 y 100.');
-    }
-
-    if (
-      !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $inicio) ||
-      !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $fin) ||
-      $inicio >= $fin
-    ) {
-      throw new InvalidArgumentException('El horario seleccionado no es válido.');
-    }
+    $this->ejecutarValidadores('crear_datos', [
+      'estudiante_id' => $estudianteId,
+      'disponibilidad_id' => $disponibilidadId,
+      'materia_id' => $materiaId,
+      'espacio_id' => $espacioId,
+      'fecha' => $fecha,
+      'hora_inicio' => $inicio,
+      'hora_fin' => $fin,
+      'tipo' => $tipo,
+      'cupo_maximo' => $cupo,
+    ]);
 
     $dia = $this->obtenerDiaSemana($fecha);
-
-    if ($fecha < date('Y-m-d')) {
-      throw new InvalidArgumentException('No puedes reservar en una fecha pasada.');
-    }
 
     $this->reservaRepo->iniciarTransaccion();
 
     try {
-      // Bloquea la disponibilidad para evitar operaciones simultáneas.
-      $disponibilidad = $this->reservaRepo
-        ->bloquearDisponibilidad($disponibilidadId);
-
+      $disponibilidad = $this->reservaRepo->bloquearDisponibilidad($disponibilidadId);
       if (!$disponibilidad) {
         throw new InvalidArgumentException('La disponibilidad no existe o está inactiva.');
       }
 
-      $mentorId = (int)$disponibilidad['mentor_id'];
-      $materiaId = (int)$disponibilidad['materia_id'];
-
-      // Serializa las reservas simultáneas del mentor y del estudiante.
-      // Así las comprobaciones de cruces ven también transacciones recién confirmadas.
+      $mentorId = (int) $disponibilidad['mentor_id'];
       $this->reservaRepo->bloquearUsuarios([$mentorId, $estudianteId]);
 
-      if ($mentorId === $estudianteId) {
-        throw new InvalidArgumentException('No puedes reservar una tutoría contigo mismo.');
-      }
-
-      if ($dia !== $disponibilidad['dia_semana']) {
-        throw new InvalidArgumentException('El mentor no tiene disponibilidad ese día.');
-      }
-
-      if (
-        $inicio < substr($disponibilidad['hora_inicio'], 0, 5) ||
-        $fin > substr($disponibilidad['hora_fin'], 0, 5)
-      ) {
-        throw new InvalidArgumentException('El horario está fuera de la disponibilidad del mentor.');
-      }
-
-      if ($this->reservaRepo->existeChoqueMentor(
-        $mentorId, $fecha, $inicio, $fin
-      )) {
-        throw new InvalidArgumentException('El mentor ya tiene una reserva en ese horario.');
-      }
-
-      if ($this->reservaRepo->existeChoqueEstudiante(
-        $estudianteId, $fecha, $inicio, $fin
-      )) {
-        throw new InvalidArgumentException('Ya tienes otra tutoría en ese horario.');
-      }
+      $this->ejecutarValidadores('crear_transaccion', [
+        'disponibilidad' => $disponibilidad,
+        'mentor_id' => $mentorId,
+        'estudiante_id' => $estudianteId,
+        'materia_id' => $materiaId,
+        'espacio_id' => $espacioId,
+        'dia_semana' => $dia,
+        'fecha' => $fecha,
+        'hora_inicio' => $inicio,
+        'hora_fin' => $fin,
+        'tipo' => $tipo,
+        'cupo_maximo' => $cupo,
+      ]);
 
       $reserva = new Reserva(
         null,
@@ -142,32 +120,27 @@ class ReservaServicio implements ReservaServicioInterface {
       );
 
       $nuevaReserva = $this->reservaRepo->crear($reserva);
-
-      // El solicitante queda inscrito automáticamente.
-      $this->reservaRepo->agregarParticipante(
-        $nuevaReserva->getId(),
-        $estudianteId
-      );
+      $this->reservaRepo->agregarParticipante((int) $nuevaReserva->getId(), $estudianteId);
 
       $resultado = $nuevaReserva->toArray();
       $resultado['participantes'] = 1;
 
       $this->reservaRepo->confirmarTransaccion();
 
-      return $resultado;
+      $this->gamificacionServicio?->otorgarPuntos(
+        $estudianteId,
+        'solicitar_sesion',
+        (string) $nuevaReserva->getId()
+      );
 
+      return $resultado;
     } catch (Throwable $e) {
       $this->reservaRepo->revertirTransaccion();
       throw $e;
     }
   }
 
-  // Permite que otro estudiante se una a una tutoría grupal.
-  public function unirseReserva(
-    int $reservaId,
-    int $estudianteId
-  ): array {
-
+  public function unirseReserva(int $reservaId, int $estudianteId): array {
     if ($reservaId <= 0 || $estudianteId <= 0) {
       throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
     }
@@ -176,50 +149,26 @@ class ReservaServicio implements ReservaServicioInterface {
 
     try {
       $reserva = $this->reservaRepo->buscarPorId($reservaId, true);
-
       if (!$reserva) {
         throw new InvalidArgumentException('La reserva no existe.');
       }
 
-      // Evita que el mismo estudiante confirme en paralelo otra reserva
-      // que se cruce con esta, aunque sean reservas distintas.
       $this->reservaRepo->bloquearUsuarios([$estudianteId]);
 
-      if ($reserva['tipo'] !== 'grupal') {
-        throw new InvalidArgumentException('Esta reserva no admite más participantes.');
-      }
-
-      if (!in_array($reserva['estado'], ['pendiente', 'aceptada'], true)) {
-        throw new InvalidArgumentException('La reserva no está disponible.');
-      }
-
-      if ((int)$reserva['solicitante_id'] === $estudianteId) {
-        throw new InvalidArgumentException('Ya eres el solicitante de esta reserva.');
-      }
-
-      if ($this->reservaRepo->esParticipanteActivo($reservaId, $estudianteId)) {
-        throw new InvalidArgumentException('Ya estás inscrito en esta reserva.');
-      }
-
+      $participanteActivo = $this->reservaRepo->esParticipanteActivo($reservaId, $estudianteId);
       $participantes = $this->reservaRepo->contarParticipantes($reservaId);
 
-      if ($participantes >= (int)$reserva['cupo_maximo']) {
-        throw new InvalidArgumentException('La reserva ya alcanzó su cupo máximo.');
-      }
+      $this->ejecutarValidadores('unirse', [
+        'reserva' => $reserva,
+        'estudiante_id' => $estudianteId,
+        'participante_activo' => $participanteActivo,
+        'participantes' => $participantes,
+        'fecha' => $reserva['fecha'],
+        'hora_inicio' => substr((string) $reserva['hora_inicio'], 0, 5),
+        'hora_fin' => substr((string) $reserva['hora_fin'], 0, 5),
+      ]);
 
-      if ($this->reservaRepo->existeChoqueEstudiante(
-        $estudianteId,
-        $reserva['fecha'],
-        $reserva['hora_inicio'],
-        $reserva['hora_fin']
-      )) {
-        throw new InvalidArgumentException('Ya tienes otra tutoría en ese horario.');
-      }
-
-      if (!$this->reservaRepo->agregarParticipante(
-        $reservaId,
-        $estudianteId
-      )) {
+      if (!$this->reservaRepo->agregarParticipante($reservaId, $estudianteId)) {
         throw new InvalidArgumentException('No fue posible registrar tu participación.');
       }
 
@@ -227,8 +176,13 @@ class ReservaServicio implements ReservaServicioInterface {
 
       $this->reservaRepo->confirmarTransaccion();
 
-      return $reserva;
+      $this->gamificacionServicio?->otorgarPuntos(
+        $estudianteId,
+        'solicitar_sesion',
+        (string) $reservaId
+      );
 
+      return $reserva;
     } catch (Throwable $e) {
       $this->reservaRepo->revertirTransaccion();
       throw $e;
@@ -236,17 +190,30 @@ class ReservaServicio implements ReservaServicioInterface {
   }
 
   public function listarPorEstudiante(int $estudianteId): array {
+    if ($estudianteId <= 0) {
+      throw new InvalidArgumentException('El identificador de estudiante no es válido.');
+    }
+
     return $this->reservaRepo->listarPorEstudiante($estudianteId);
   }
 
   public function listarPorMentor(int $mentorId): array {
+    if ($mentorId <= 0) {
+      throw new InvalidArgumentException('El identificador de mentor no es válido.');
+    }
+
     return $this->reservaRepo->listarPorMentor($mentorId);
   }
 
-  public function cancelarParticipacion(
-    int $reservaId,
-    int $estudianteId
-  ): bool {
+  public function listarGrupalesDisponibles(int $estudianteId): array {
+    if ($estudianteId <= 0) {
+      throw new InvalidArgumentException('El identificador de estudiante no es válido.');
+    }
+
+    return $this->reservaRepo->listarGrupalesDisponibles($estudianteId);
+  }
+
+  public function cancelarParticipacion(int $reservaId, int $estudianteId): bool {
     if ($reservaId <= 0 || $estudianteId <= 0) {
       throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
     }
@@ -254,75 +221,26 @@ class ReservaServicio implements ReservaServicioInterface {
     $this->reservaRepo->iniciarTransaccion();
 
     try {
-      // Usa el mismo bloqueo que la inscripción para evitar carreras
-      // entre cancelar una participación y ocupar ese cupo.
       $reserva = $this->reservaRepo->buscarPorId($reservaId, true);
-
       if (!$reserva) {
         $this->reservaRepo->confirmarTransaccion();
         return false;
       }
 
-      $resultado = $this->reservaRepo->cancelarParticipacion(
-        $reservaId,
-        $estudianteId
-      );
+      if (!in_array($reserva['estado'], ['pendiente', 'aceptada'], true)) {
+        throw new InvalidArgumentException('Esta reserva ya no admite cancelaciones.');
+      }
+
+      $cancelado = $this->reservaRepo->cancelarParticipacion($reservaId, $estudianteId);
+      if ($cancelado && $this->reservaRepo->contarParticipantes($reservaId) === 0) {
+        $this->reservaRepo->actualizarEstadoSistema($reservaId, 'cancelada');
+      }
 
       $this->reservaRepo->confirmarTransaccion();
-      return $resultado;
-
+      return $cancelado;
     } catch (Throwable $e) {
       $this->reservaRepo->revertirTransaccion();
       throw $e;
     }
-  }
-    public function aceptarReserva(
-    int $reservaId,
-    int $mentorId
-  ): bool {
-    if ($reservaId <= 0 || $mentorId <= 0) {
-      throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
-    }
-
-    $reserva = $this->reservaRepo->buscarPorId($reservaId);
-
-    if (!$reserva || (int)$reserva['mentor_id'] !== $mentorId) {
-      throw new InvalidArgumentException('No tienes permiso para gestionar esta reserva.');
-    }
-
-    if ($reserva['estado'] !== 'pendiente') {
-      throw new InvalidArgumentException('Esta reserva ya fue gestionada.');
-    }
-
-    return $this->reservaRepo->cambiarEstado(
-      $reservaId,
-      $mentorId,
-      'aceptada'
-    );
-  }
-
-  public function rechazarReserva(
-    int $reservaId,
-    int $mentorId
-  ): bool {
-    if ($reservaId <= 0 || $mentorId <= 0) {
-      throw new InvalidArgumentException('Los datos de la reserva no son válidos.');
-    }
-
-    $reserva = $this->reservaRepo->buscarPorId($reservaId);
-
-    if (!$reserva || (int)$reserva['mentor_id'] !== $mentorId) {
-      throw new InvalidArgumentException('No tienes permiso para gestionar esta reserva.');
-    }
-
-    if ($reserva['estado'] !== 'pendiente') {
-      throw new InvalidArgumentException('Esta reserva ya fue gestionada.');
-    }
-
-    return $this->reservaRepo->cambiarEstado(
-      $reservaId,
-      $mentorId,
-      'rechazada'
-    );
   }
 }

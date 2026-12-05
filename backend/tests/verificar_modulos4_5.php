@@ -15,7 +15,7 @@ $total = 0;
 function prueba(string $descripcion, bool $condicion): void {
   global $pasadas, $total;
   $total++;
-  echo ($condicion ? '[PASS] ' : '[FAIL] ') . $descripcion . "\n";
+  echo ($condicion ? "\033[32m✔[PASS] \033[0m" : "\033[31m✘[FAIL] \033[0m") . $descripcion . "\n";
   if ($condicion) $pasadas++;
 }
 

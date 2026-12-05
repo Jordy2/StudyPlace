@@ -4,6 +4,7 @@ namespace App\Servicios;
 
 use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Contratos\DisponibilidadServicioInterface;
+use App\Contratos\GamificacionServicioInterface;
 use App\Contratos\MateriaRepositorioInterface;
 use App\Modelos\Disponibilidad;
 use InvalidArgumentException;
@@ -11,7 +12,8 @@ use InvalidArgumentException;
 class DisponibilidadServicio implements DisponibilidadServicioInterface {
   public function __construct(
     private DisponibilidadRepositorioInterface $disponibilidadRepo,
-    private MateriaRepositorioInterface $materiaRepo
+    private MateriaRepositorioInterface $materiaRepo,
+    private ?GamificacionServicioInterface $gamificacionServicio = null
   ) {}
 
   public function listarPorMentor(int $mentorId): array {
@@ -44,7 +46,9 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
   public function crear(int $mentorId, array $datos): Disponibilidad {
     [$dia, $inicio, $fin] = $this->validarDatos($mentorId, $datos);
     $d = new Disponibilidad(null, $mentorId, $dia, $inicio, $fin);
-    return $this->disponibilidadRepo->crear($d);
+    $creada = $this->disponibilidadRepo->crear($d);
+    $this->gamificacionServicio?->otorgarPuntos($mentorId, 'configurar_disponibilidad');
+    return $creada;
   }
 
   public function actualizar(int $mentorId, int $id, array $datos): Disponibilidad {

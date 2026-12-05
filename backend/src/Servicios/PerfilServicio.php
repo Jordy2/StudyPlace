@@ -2,6 +2,7 @@
 
 namespace App\Servicios;
 
+use App\Contratos\GamificacionServicioInterface;
 use App\Contratos\MateriaRepositorioInterface;
 use App\Contratos\MentorMateriaRepositorioInterface;
 use App\Contratos\PerfilServicioInterface;
@@ -13,15 +14,18 @@ class PerfilServicio implements PerfilServicioInterface {
   private UsuarioRepositorioInterface $usuarioRepo;
   private MentorMateriaRepositorioInterface $mentorMateriaRepo;
   private MateriaRepositorioInterface $materiaRepo;
+  private ?GamificacionServicioInterface $gamificacionServicio;
 
   public function __construct(
     UsuarioRepositorioInterface $usuarioRepo,
     MentorMateriaRepositorioInterface $mentorMateriaRepo,
-    MateriaRepositorioInterface $materiaRepo
+    MateriaRepositorioInterface $materiaRepo,
+    ?GamificacionServicioInterface $gamificacionServicio = null
   ) {
     $this->usuarioRepo = $usuarioRepo;
     $this->mentorMateriaRepo = $mentorMateriaRepo;
     $this->materiaRepo = $materiaRepo;
+    $this->gamificacionServicio = $gamificacionServicio;
   }
 
   public function obtenerPerfil(int $usuarioId): array {
@@ -137,6 +141,8 @@ class PerfilServicio implements PerfilServicioInterface {
 
       $this->mentorMateriaRepo->sincronizarMateriasMentor($usuarioId, $materiaIdsLimpios);
     }
+
+    $this->gamificacionServicio?->otorgarPuntos($usuarioId, 'completar_perfil');
 
     return $this->obtenerPerfil($usuarioId);
   }
