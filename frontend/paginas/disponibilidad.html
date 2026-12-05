@@ -8,15 +8,16 @@
   <link rel="stylesheet" href="../css/modulos4-5.css">
 </head>
 <body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
   <header class="header">
     <div class="container navbar">
       <a href="../index.html" class="logo"><span>StudyPlace</span></a>
-      <nav><ul class="nav-links" id="menu-navegacion"></ul></nav>
-      <button class="menu-toggle" id="btn-menu-toggle" aria-label="Abrir menú">&#9776;</button>
+      <nav aria-label="Navegación principal"><ul class="nav-links" id="menu-navegacion"></ul></nav>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
     </div>
   </header>
 
-  <main class="container module-main">
+  <main id="contenido-principal" class="container module-main">
     <section class="module-panel">
       <div class="module-heading">
         <h1>Mi disponibilidad</h1>
@@ -95,12 +96,31 @@
     </section>
   </div>
 
+  <div class="modal-overlay" id="modal-confirmar-eliminar-disponibilidad" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-eliminar-disp-titulo">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-eliminar-disp-titulo">Eliminar franja horaria</h2>
+        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmar-eliminar-disp-mensaje"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-modal-cancelar" type="button">Cancelar</button>
+        <button class="btn btn-danger" id="btn-confirmar-eliminar-disp" type="button">Eliminar</button>
+      </div>
+    </section>
+  </div>
+
   <footer class="footer"><div class="container"><p>&copy; 2026 StudyPlace</p></div></footer>
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/componentes/utilidades.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
+  <script src="../js/modelos/disponibilidadModelo.js"></script>
+  <script src="../js/vistas/disponibilidadVista.js"></script>
   <script src="../js/controladores/disponibilidadControlador.js"></script>
 </body>
 </html>

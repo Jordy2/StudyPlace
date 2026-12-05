@@ -35,7 +35,7 @@
 .availability-editor {
   margin-bottom: 1rem;
   padding: 1rem;
-  background: #f1f5f9;
+  background: var(--color-surface-subtle);
   border-radius: var(--radius);
 }
 
@@ -74,7 +74,7 @@
   gap: 1rem;
   min-height: 3.1rem;
   padding: 0.6rem 0.9rem;
-  background: #f8fafc;
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
@@ -144,13 +144,13 @@
 }
 
 .mentor-tag-materia {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .mentor-tag-horario {
-  background: #dcfce7;
-  color: #047857;
+  background: var(--color-schedule-bg);
+  color: var(--color-schedule);
 }
 
 @media (max-width: 720px) {
@@ -192,6 +192,6 @@
   left: 1rem;
   top: 1rem;
   z-index: 1000;
-  background: #fff;
+  background: var(--color-surface);
   padding: 0.5rem 1rem;
 }

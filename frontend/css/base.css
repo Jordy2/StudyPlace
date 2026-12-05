@@ -1,8 +1,9 @@
 :root {
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-subtle: #f1f5f9;
   --color-text: #0f172a;
-  --color-text-muted: #64748b;
+  --color-text-muted: #475569;
   --color-primary: #6366f1;
   --color-on-primary: #ffffff;
   --color-border: #e2e8f0;
@@ -10,8 +11,33 @@
   --color-error-bg: #fef2f2;
   --color-success: #16a34a;
   --color-success-bg: #f0fdf4;
+  --color-info: #1d4ed8;
+  --color-info-bg: #eff6ff;
+  --color-virtual: #7c3aed;
+  --color-virtual-bg: #f5f3ff;
+  --color-schedule: #047857;
+  --color-schedule-bg: #dcfce7;
+  --color-overlay: rgba(15, 23, 42, 0.45);
   --radius: 8px;
   --font-sans: system-ui, sans-serif;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 1000;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
 }
 
 * {
@@ -397,10 +423,18 @@ a:hover {
 }
 
 .form-input:focus-visible,
-.form-select:focus-visible {
+.form-select:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.tab-btn:focus-visible,
+.modal-close:focus-visible,
+.dropdown-item:focus-visible,
+.nav-avatar-btn:focus-visible,
+.btn-toggle-password:focus-visible,
+.menu-toggle:focus-visible {
   border-color: var(--color-primary);
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .btn-block {
@@ -627,13 +661,13 @@ a:hover {
 }
 
 .badge-fisico {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .badge-virtual {
-  background-color: #f5f3ff;
-  color: #7c3aed;
+  background-color: var(--color-virtual-bg);
+  color: var(--color-virtual);
 }
 
 .badge-rol {
@@ -657,18 +691,18 @@ a:hover {
 
 .btn-danger {
   background-color: var(--color-error);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .btn-danger:hover {
-  background-color: color-mix(in srgb, var(--color-error) 85%, #000000);
+  background-color: color-mix(in srgb, var(--color-error) 85%, var(--color-text));
 }
 
 /* Modal */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: var(--color-overlay);
   display: none;
   align-items: center;
   justify-content: center;
@@ -973,5 +1007,75 @@ a:hover {
   .section-actions {
     display: grid;
   }
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.block-meta {
+  display: block;
+}
+
+.materia-card-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.materia-card-label.selected {
+  border-color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.materia-card-label input[type="checkbox"] {
+  margin-top: 0.25rem;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.materia-card-info {
+  flex: 1;
+}
+
+.materia-card-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.materia-card-code {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.materia-card-desc {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.materias-empty {
+  grid-column: 1 / -1;
+  padding: 1rem;
 }
 

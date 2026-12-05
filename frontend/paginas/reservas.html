@@ -7,19 +7,20 @@
   <link rel="stylesheet" href="../css/base.css">
 </head>
 <body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
   <header class="header">
     <div class="container navbar">
       <a href="../index.html" class="logo">
         <span>StudyPlace</span>
       </a>
-      <nav>
+      <nav aria-label="Navegación principal">
         <ul class="nav-links" id="menu-navegacion"></ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
     </div>
   </header>
 
-  <main class="container">
+  <main id="contenido-principal" class="container">
     <div class="page-header">
       <div>
         <h1 class="page-title">Reservas de Tutorías</h1>
@@ -35,13 +36,13 @@
         <strong>Alcance Primer Parcial (M6):</strong> Puedes solicitar tutorías individuales o grupales, unirte a sesiones grupales con cupo y cancelar tu participación. La aceptación/rechazo por el mentor (M7), asistencia con PIN (M8) y reseñas (M9) se habilitarán en el Segundo Parcial.
       </div>
 
-      <div class="tabs-nav">
-        <button class="tab-btn active" type="button" data-target="tab-nueva-reserva">Nueva Reserva</button>
-        <button class="tab-btn" type="button" data-target="tab-grupales">Grupales Disponibles</button>
-        <button class="tab-btn" type="button" data-target="tab-mis-reservas">Mis Reservas</button>
+      <div class="tabs-nav" role="tablist" aria-label="Opciones de reservas">
+        <button class="tab-btn active" type="button" role="tab" id="tab-btn-nueva-reserva" aria-selected="true" aria-controls="tab-nueva-reserva" data-target="tab-nueva-reserva">Nueva Reserva</button>
+        <button class="tab-btn" type="button" role="tab" id="tab-btn-grupales" aria-selected="false" aria-controls="tab-grupales" tabindex="-1" data-target="tab-grupales">Grupales Disponibles</button>
+        <button class="tab-btn" type="button" role="tab" id="tab-btn-mis-reservas" aria-selected="false" aria-controls="tab-mis-reservas" tabindex="-1" data-target="tab-mis-reservas">Mis Reservas</button>
       </div>
 
-      <section id="tab-nueva-reserva" class="tab-content active">
+      <section id="tab-nueva-reserva" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-nueva-reserva">
         <div class="card-section">
           <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;">Solicitar Nueva Tutoría</h2>
           <form id="form-reserva">
@@ -121,7 +122,7 @@
         </div>
       </section>
 
-      <section id="tab-grupales" class="tab-content">
+      <section id="tab-grupales" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-grupales" hidden>
         <div class="table-responsive">
           <table class="table-custom">
             <thead>
@@ -144,7 +145,7 @@
         </div>
       </section>
 
-      <section id="tab-mis-reservas" class="tab-content">
+      <section id="tab-mis-reservas" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-mis-reservas" hidden>
         <div class="table-responsive">
           <table class="table-custom">
             <thead>
@@ -197,10 +198,10 @@
   </main>
 
   <!-- Modal Confirmar Cancelación (RNF7) -->
-  <div class="modal-overlay" id="modal-confirmar-cancelar">
-    <div class="modal-card">
+  <div class="modal-overlay" id="modal-confirmar-cancelar" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-titulo">
       <div class="modal-header">
-        <h3 class="modal-title">Cancelar Participación</h3>
+        <h3 class="modal-title" id="modal-cancelar-titulo">Cancelar Participación</h3>
         <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
@@ -221,6 +222,7 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/componentes/utilidades.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
   <script src="../js/modelos/reservaModelo.js"></script>
