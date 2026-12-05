@@ -87,6 +87,7 @@ const API = {
 
           if (response.status === 401) {
             this.eliminarToken();
+            localStorage.removeItem(window.API_CONFIG?.USER_KEY || 'studyplace_user');
           }
 
           const error = new Error(
@@ -95,6 +96,12 @@ const API = {
           error.status = response.status;
           error.detalles = data;
           throw error;
+        }
+
+        if (data === null) {
+          const errorFormato = new Error('Respuesta inválida del servidor.');
+          errorFormato.status = response.status;
+          throw errorFormato;
         }
 
         return data;

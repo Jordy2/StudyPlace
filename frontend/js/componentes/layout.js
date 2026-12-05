@@ -1,7 +1,19 @@
 const Layout = {
   usuarioActual: null,
+  _promesaListo: null,
+  _resolverListo: null,
+
+  esperarInicializacion() {
+    if (!this._promesaListo) {
+      this._promesaListo = new Promise((resolve) => {
+        this._resolverListo = resolve;
+      });
+    }
+    return this._promesaListo;
+  },
 
   async inicializar() {
+    this.esperarInicializacion();
     const token = window.API?.obtenerToken();
     const storageKey = window.API_CONFIG?.USER_KEY || 'studyplace_user';
 
@@ -12,22 +24,26 @@ const Layout = {
           this.usuarioActual = JSON.parse(stored);
         } catch (_) {
           this.usuarioActual = null;
+          localStorage.removeItem(storageKey);
         }
       }
 
-      if (!this.usuarioActual) {
-        try {
-          const res = await window.API?.fetch('auth/me.php');
-          if (res?.datos?.usuario) {
-            this.usuarioActual = res.datos.usuario;
-            localStorage.setItem(storageKey, JSON.stringify(this.usuarioActual));
-          }
-        } catch (_) {
+      try {
+        const res = await window.API?.fetch('auth/me.php');
+        if (res?.datos?.usuario) {
+          this.usuarioActual = res.datos.usuario;
+          localStorage.setItem(storageKey, JSON.stringify(this.usuarioActual));
+        }
+      } catch (err) {
+        if (err?.status === 401 || err?.status === 403) {
           this.usuarioActual = null;
           window.API?.eliminarToken();
           localStorage.removeItem(storageKey);
         }
       }
+    } else {
+      this.usuarioActual = null;
+      localStorage.removeItem(storageKey);
     }
 
     if (window.MenuComponente) {
@@ -35,6 +51,11 @@ const Layout = {
     }
 
     this.configurarMenuMovil();
+
+    if (this._resolverListo) {
+      this._resolverListo(this.usuarioActual);
+      this._resolverListo = null;
+    }
   },
 
   configurarMenuMovil() {
@@ -43,7 +64,8 @@ const Layout = {
 
     if (btnToggle && navLinks) {
       btnToggle.addEventListener('click', () => {
-        navLinks.classList.toggle('open');
+        const abierto = navLinks.classList.toggle('open');
+        btnToggle.setAttribute('aria-expanded', abierto ? 'true' : 'false');
       });
     }
   },
