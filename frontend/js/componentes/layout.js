@@ -212,6 +212,13 @@ const Layout = {
     }
     return true;
   },
+
+  redirigirSiAutenticado(destino = null) {
+    if (!this.usuarioActual) return false;
+    const url = destino || this.obtenerRutas().inicio;
+    window.location.replace(url);
+    return true;
+  },
 };
 
 window.Layout = Layout;

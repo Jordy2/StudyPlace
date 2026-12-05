@@ -2,7 +2,10 @@
  * Controlador de eventos y validación en tiempo real para login.html y registro.html.
  */
 const AuthControlador = {
-  inicializar() {
+  async inicializar() {
+    await window.Layout?.esperarInicializacion();
+    if (window.Layout?.redirigirSiAutenticado()) return;
+
     if (window.AuthVista.esLogin()) {
       window.AuthVista.configurarEventosLogin({
         onSubmit: () => this.enviarLogin(),
