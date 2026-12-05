@@ -1,50 +1,38 @@
 const ReservaVista = {
   escaparHtml(texto) {
-    if (texto === null || texto === undefined) return '';
-    const div = document.createElement('div');
-    div.textContent = String(texto);
-    return div.innerHTML;
+    return window.Utilidades.escaparHtml(texto);
   },
 
   capitalizar(texto) {
-    if (!texto) return '';
-    return texto.charAt(0).toUpperCase() + texto.slice(1);
+    return window.Utilidades.capitalizar(texto);
   },
 
   mostrarAlerta(mensaje, esError = false) {
-    const alerta = document.getElementById('alerta-global');
-    if (!alerta) return;
-
-    alerta.textContent = mensaje;
-    alerta.className = `alert visible ${esError ? 'alert-error' : 'alert-success'}`;
-    setTimeout(() => {
-      alerta.className = 'alert';
-      alerta.textContent = '';
-    }, 5000);
+    window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { duracionMs: 5000 });
   },
 
-  abrirModal(modalId) {
-    document.getElementById(modalId)?.classList.add('active');
+  abrirModal(modalId, focoInicialId = null) {
+    window.Utilidades.Modal.abrir(modalId, focoInicialId);
   },
 
   cerrarModal(modalId) {
-    document.getElementById(modalId)?.classList.remove('active');
+    window.Utilidades.Modal.cerrar(modalId);
   },
 
   formatearEspacio(r) {
     if (!r.espacio_nombre) {
-      return '<span style="color: var(--color-text-muted);">Sin especificar</span>';
+      return '<span class="text-muted">Sin especificar</span>';
     }
     let detalle = '';
     if (r.espacio_tipo === 'virtual') {
       if (r.espacio_enlace) {
-        const limpia = String(r.espacio_enlace).trim();
-        detalle = /^https?:\/\//i.test(limpia)
-          ? `<small style="display:block;"><a href="${this.escaparHtml(limpia)}" target="_blank" rel="noopener noreferrer">Enlace virtual</a></small>`
-          : `<small style="display:block; color: var(--color-text-muted);">${this.escaparHtml(limpia)}</small>`;
+        const urlSegura = window.Utilidades.esUrlWebSegura(r.espacio_enlace);
+        detalle = urlSegura
+          ? `<small class="block-meta"><a href="${this.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">Enlace virtual</a></small>`
+          : `<small class="block-meta text-muted">${this.escaparHtml(r.espacio_enlace)}</small>`;
       }
     } else if (r.espacio_ubicacion) {
-      detalle = `<small style="display:block; color: var(--color-text-muted);">${this.escaparHtml(r.espacio_ubicacion)}</small>`;
+      detalle = `<small class="block-meta text-muted">${this.escaparHtml(r.espacio_ubicacion)}</small>`;
     }
 
     return `<strong>${this.escaparHtml(r.espacio_nombre)}</strong>${detalle}`;
@@ -115,7 +103,7 @@ const ReservaVista = {
     if (!tbody) return;
 
     if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-muted);">Aún no tienes reservas activas.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Aún no tienes reservas activas.</td></tr>';
       return;
     }
 
@@ -129,7 +117,7 @@ const ReservaVista = {
       tr.innerHTML = `
         <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
         <td>${this.escaparHtml(r.mentor_nombre)}</td>
-        <td style="white-space: nowrap;">${this.escaparHtml(r.fecha)}<br><small style="color: var(--color-text-muted);">${horaIni} - ${horaFin}</small></td>
+        <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
         <td>${this.formatearEspacio(r)}</td>
         <td><span class="badge badge-rol">${this.escaparHtml(r.tipo)}</span><br><small>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</small></td>
         <td>${this.badgeEstado(r.estado)}</td>
@@ -145,7 +133,7 @@ const ReservaVista = {
         btn.addEventListener('click', () => onCancelar(r));
         acciones.appendChild(btn);
       } else {
-        acciones.innerHTML = '<span style="color: var(--color-text-muted);">-</span>';
+        acciones.innerHTML = '<span class="text-muted">-</span>';
       }
 
       tbody.appendChild(tr);
@@ -157,7 +145,7 @@ const ReservaVista = {
     if (!tbody) return;
 
     if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-muted);">No hay tutorías grupales con cupos disponibles en este momento.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No hay tutorías grupales con cupos disponibles en este momento.</td></tr>';
       return;
     }
 
@@ -172,9 +160,9 @@ const ReservaVista = {
         <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
         <td>${this.escaparHtml(r.mentor_nombre)}</td>
         <td>${this.escaparHtml(r.solicitante_nombre)}</td>
-        <td style="white-space: nowrap;">${this.escaparHtml(r.fecha)}<br><small style="color: var(--color-text-muted);">${horaIni} - ${horaFin}</small></td>
+        <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
         <td>${this.formatearEspacio(r)}</td>
-        <td><strong>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</strong><br><small style="color: var(--color-success);">${libres} cupo(s) libre(s)</small></td>
+        <td><strong>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</strong><br><small class="text-success">${libres} cupo(s) libre(s)</small></td>
         <td><div class="table-actions"></div></td>
       `;
 
@@ -195,7 +183,7 @@ const ReservaVista = {
     if (!tbody) return;
 
     if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted);">Aún no tienes tutorías reservadas.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Aún no tienes tutorías reservadas.</td></tr>';
       return;
     }
 
@@ -206,7 +194,7 @@ const ReservaVista = {
         <tr>
           <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
           <td>${this.escaparHtml(r.solicitante_nombre)}</td>
-          <td style="white-space: nowrap;">${this.escaparHtml(r.fecha)}<br><small style="color: var(--color-text-muted);">${horaIni} - ${horaFin}</small></td>
+          <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
           <td>${this.formatearEspacio(r)}</td>
           <td><span class="badge badge-rol">${this.escaparHtml(r.tipo)}</span> (${Number(r.participantes)} / ${Number(r.cupo_maximo)})</td>
           <td>${this.badgeEstado(r.estado)}</td>
