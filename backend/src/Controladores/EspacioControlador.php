@@ -7,7 +7,7 @@ use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
 
-class EspacioControlador {
+class EspacioControlador extends ControladorBase {
   private EspacioServicioInterface $espacioServicio;
   private AutenticacionMiddleware $authMiddleware;
 
@@ -17,20 +17,6 @@ class EspacioControlador {
   ) {
     $this->espacioServicio = $espacioServicio;
     $this->authMiddleware = $authMiddleware;
-  }
-
-  private function obtenerCuerpoJson(): array {
-    $raw = file_get_contents('php://input');
-    if ($raw === false || trim($raw) === '') {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    $datos = json_decode($raw, true);
-    if (!is_array($datos)) {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    return $datos;
   }
 
   public function index(): void {
@@ -121,17 +107,8 @@ class EspacioControlador {
   }
 
   public function manejar(): void {
-    $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $metodo = $this->resolverMetodoHttp(true);
     $id = isset($_GET['id']) && is_numeric($_GET['id']) ? (int)$_GET['id'] : null;
-
-    if ($metodo === 'POST') {
-      $body = $this->obtenerCuerpoJson();
-      if (isset($body['_method'])) {
-        $metodo = strtoupper($body['_method']);
-      } elseif (isset($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'])) {
-        $metodo = strtoupper($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']);
-      }
-    }
 
     switch ($metodo) {
       case 'GET':

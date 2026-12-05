@@ -8,7 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use Throwable;
 
-class PerfilControlador {
+class PerfilControlador extends ControladorBase {
   private PerfilServicioInterface $perfilServicio;
   private AutenticacionMiddleware $authMiddleware;
 
@@ -20,33 +20,16 @@ class PerfilControlador {
     $this->authMiddleware = $authMiddleware;
   }
 
-  private function obtenerCuerpoJson(): array {
-    $raw = file_get_contents('php://input');
-    if ($raw === false || trim($raw) === '') {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    $datos = json_decode($raw, true);
-    if (!is_array($datos)) {
-      return !empty($_POST) ? $_POST : [];
-    }
-
-    return $datos;
-  }
-
   public function ver(): void {
     $usuario = $this->authMiddleware->autenticar();
 
     try {
       $perfil = $this->perfilServicio->obtenerPerfil((int)$usuario->getId());
-      respuestaJson(true, $perfil, 200);
+      $this->responderExito($perfil, 200);
     } catch (InvalidArgumentException $e) {
-      respuestaError($e->getMessage(), 404);
-    } catch (DomainException $e) {
-      respuestaError($e->getMessage(), 403);
+      $this->responderError($e->getMessage(), 404);
     } catch (Throwable $e) {
-      error_log('[StudyPlace][PerfilControlador::ver] ' . $e->getMessage());
-      respuestaError('Error interno al consultar el perfil.', 500);
+      $this->manejarExcepcion($e, 'PerfilControlador::ver', 'Error interno al consultar el perfil.');
     }
   }
 
@@ -56,19 +39,17 @@ class PerfilControlador {
 
     try {
       $perfilActualizado = $this->perfilServicio->actualizarPerfil((int)$usuario->getId(), $datos);
-      respuestaJson(true, $perfilActualizado, 200, 'Perfil actualizado exitosamente.');
+      $this->responderExito($perfilActualizado, 200, 'Perfil actualizado exitosamente.');
     } catch (InvalidArgumentException $e) {
-      respuestaError($e->getMessage(), 400);
-    } catch (DomainException $e) {
-      respuestaError($e->getMessage(), 403);
+      $codigo = str_contains($e->getMessage(), 'no existe') ? 404 : 400;
+      $this->responderError($e->getMessage(), $codigo);
     } catch (Throwable $e) {
-      error_log('[StudyPlace][PerfilControlador::actualizar] ' . $e->getMessage());
-      respuestaError('Error interno al actualizar perfil.', 500);
+      $this->manejarExcepcion($e, 'PerfilControlador::actualizar', 'Error interno al actualizar perfil.');
     }
   }
 
   public function manejar(): void {
-    $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $metodo = $this->resolverMetodoHttp();
 
     switch ($metodo) {
       case 'GET':
@@ -81,7 +62,7 @@ class PerfilControlador {
         break;
 
       default:
-        respuestaError('Método HTTP no soportado: ' . $metodo, 405);
+        $this->responderError('Método HTTP no soportado: ' . $metodo, 405);
         break;
     }
   }

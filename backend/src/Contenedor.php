@@ -6,6 +6,7 @@ use App\Config\Conexion;
 use App\Contratos\AuditoriaRepositorioInterface;
 use App\Contratos\AuditoriaServicioInterface;
 use App\Contratos\AutenticacionServicioInterface;
+use App\Contratos\BusquedaMentoresServicioInterface;
 use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Contratos\DisponibilidadServicioInterface;
 use App\Contratos\EspacioRepositorioInterface;
@@ -19,6 +20,8 @@ use App\Contratos\MentorMateriaRepositorioInterface;
 use App\Contratos\PerfilServicioInterface;
 use App\Contratos\ReservaRepositorioInterface;
 use App\Contratos\ReservaServicioInterface;
+use App\Contratos\SaludRepositorioInterface;
+use App\Contratos\SaludServicioInterface;
 use App\Contratos\TokenRepositorioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
 use App\Controladores\AuditoriaControlador;
@@ -30,6 +33,7 @@ use App\Controladores\GamificacionControlador;
 use App\Controladores\MateriaControlador;
 use App\Controladores\PerfilControlador;
 use App\Controladores\ReservaControlador;
+use App\Controladores\SaludControlador;
 use App\Controladores\UsuarioAdminControlador;
 use App\Middleware\AutenticacionMiddleware;
 use App\Repositorios\AuditoriaRepositorio;
@@ -39,10 +43,12 @@ use App\Repositorios\GamificacionRepositorio;
 use App\Repositorios\MateriaRepositorio;
 use App\Repositorios\MentorMateriaRepositorio;
 use App\Repositorios\ReservaRepositorio;
+use App\Repositorios\SaludRepositorio;
 use App\Repositorios\TokenRepositorio;
 use App\Repositorios\UsuarioRepositorio;
 use App\Servicios\AuditoriaServicio;
 use App\Servicios\AutenticacionServicio;
+use App\Servicios\BusquedaMentoresServicio;
 use App\Servicios\DisponibilidadServicio;
 use App\Servicios\EspacioServicio;
 use App\Servicios\GamificacionServicio;
@@ -50,55 +56,30 @@ use App\Servicios\GestionUsuariosServicio;
 use App\Servicios\MateriaServicio;
 use App\Servicios\PerfilServicio;
 use App\Servicios\ReservaServicio;
+use App\Servicios\SaludServicio;
 use App\Validadores\ValidadorChoquesHorario;
 use App\Validadores\ValidadorCupoReserva;
 use App\Validadores\ValidadorDatosReserva;
 use App\Validadores\ValidadorDisponibilidadReserva;
 use App\Validadores\ValidadorEspacioReserva;
+use App\Validadores\ValidadorEstadoParticipacionReserva;
 use App\Validadores\ValidadorMateriaMentor;
 use PDO;
 
 class Contenedor {
   private ?PDO $pdo = null;
-  private ?UsuarioRepositorioInterface $usuarioRepo = null;
-  private ?TokenRepositorioInterface $tokenRepo = null;
-  private ?AutenticacionServicioInterface $authServicio = null;
-  private ?AutenticacionMiddleware $authMiddleware = null;
-  private ?AutenticacionControlador $authControlador = null;
-
-  private ?MateriaRepositorioInterface $materiaRepo = null;
-  private ?MateriaServicioInterface $materiaServicio = null;
-  private ?MateriaControlador $materiaControlador = null;
-
-  private ?EspacioRepositorioInterface $espacioRepo = null;
-  private ?EspacioServicioInterface $espacioServicio = null;
-  private ?EspacioControlador $espacioControlador = null;
-
-  private ?MentorMateriaRepositorioInterface $mentorMateriaRepo = null;
-  private ?PerfilServicioInterface $perfilServicio = null;
-  private ?PerfilControlador $perfilControlador = null;
-
-  private ?DisponibilidadRepositorioInterface $disponibilidadRepo = null;
-  private ?DisponibilidadServicioInterface $disponibilidadServicio = null;
-  private ?DisponibilidadControlador $disponibilidadControlador = null;
-  private ?BusquedaControlador $busquedaControlador = null;
-
-  private ?GamificacionRepositorioInterface $gamificacionRepo = null;
-  private ?GamificacionServicioInterface $gamificacionServicio = null;
-  private ?GamificacionControlador $gamificacionControlador = null;
-
-  private ?AuditoriaRepositorioInterface $auditoriaRepo = null;
-  private ?AuditoriaServicioInterface $auditoriaServicio = null;
-  private ?GestionUsuariosServicioInterface $gestionUsuariosServicio = null;
-  private ?UsuarioAdminControlador $usuarioAdminControlador = null;
-  private ?AuditoriaControlador $auditoriaControlador = null;
-
-  private ?ReservaRepositorioInterface $reservaRepo = null;
-  private ?ReservaServicioInterface $reservaServicio = null;
-  private ?ReservaControlador $reservaControlador = null;
+  private array $instancias = [];
 
   public function __construct(?PDO $pdo = null) {
     $this->pdo = $pdo;
+  }
+
+  private function resolver(string $clave, callable $fabrica): mixed {
+    if (!array_key_exists($clave, $this->instancias)) {
+      $this->instancias[$clave] = $fabrica();
+    }
+
+    return $this->instancias[$clave];
   }
 
   public function obtenerConexion(): PDO {
@@ -109,278 +90,188 @@ class Contenedor {
     return $this->pdo;
   }
 
-  public function obtenerUsuarioRepositorio(): UsuarioRepositorioInterface {
-    if ($this->usuarioRepo === null) {
-      $this->usuarioRepo = new UsuarioRepositorio($this->obtenerConexion());
-    }
+  public function obtenerSaludRepositorio(): SaludRepositorioInterface {
+    return $this->resolver('saludRepo', fn() => new SaludRepositorio($this->obtenerConexion()));
+  }
 
-    return $this->usuarioRepo;
+  public function obtenerSaludServicio(): SaludServicioInterface {
+    return $this->resolver('saludServicio', fn() => new SaludServicio($this->obtenerSaludRepositorio()));
+  }
+
+  public function obtenerSaludControlador(): SaludControlador {
+    return $this->resolver('saludControlador', fn() => new SaludControlador($this->obtenerSaludServicio()));
+  }
+
+  public function obtenerUsuarioRepositorio(): UsuarioRepositorioInterface {
+    return $this->resolver('usuarioRepo', fn() => new UsuarioRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerTokenRepositorio(): TokenRepositorioInterface {
-    if ($this->tokenRepo === null) {
-      $this->tokenRepo = new TokenRepositorio($this->obtenerConexion());
-    }
-
-    return $this->tokenRepo;
+    return $this->resolver('tokenRepo', fn() => new TokenRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerAutenticacionServicio(): AutenticacionServicioInterface {
-    if ($this->authServicio === null) {
-      $this->authServicio = new AutenticacionServicio(
-        $this->obtenerUsuarioRepositorio(),
-        $this->obtenerTokenRepositorio()
-      );
-    }
-
-    return $this->authServicio;
+    return $this->resolver('authServicio', fn() => new AutenticacionServicio(
+      $this->obtenerUsuarioRepositorio(),
+      $this->obtenerTokenRepositorio()
+    ));
   }
 
   public function obtenerAutenticacionMiddleware(): AutenticacionMiddleware {
-    if ($this->authMiddleware === null) {
-      $this->authMiddleware = new AutenticacionMiddleware(
-        $this->obtenerAutenticacionServicio()
-      );
-    }
-
-    return $this->authMiddleware;
+    return $this->resolver('authMiddleware', fn() => new AutenticacionMiddleware(
+      $this->obtenerAutenticacionServicio()
+    ));
   }
 
   public function obtenerAutenticacionControlador(): AutenticacionControlador {
-    if ($this->authControlador === null) {
-      $this->authControlador = new AutenticacionControlador(
-        $this->obtenerAutenticacionServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->authControlador;
+    return $this->resolver('authControlador', fn() => new AutenticacionControlador(
+      $this->obtenerAutenticacionServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerMateriaRepositorio(): MateriaRepositorioInterface {
-    if ($this->materiaRepo === null) {
-      $this->materiaRepo = new MateriaRepositorio($this->obtenerConexion());
-    }
-
-    return $this->materiaRepo;
+    return $this->resolver('materiaRepo', fn() => new MateriaRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerMateriaServicio(): MateriaServicioInterface {
-    if ($this->materiaServicio === null) {
-      $this->materiaServicio = new MateriaServicio(
-        $this->obtenerMateriaRepositorio()
-      );
-    }
-
-    return $this->materiaServicio;
+    return $this->resolver('materiaServicio', fn() => new MateriaServicio(
+      $this->obtenerMateriaRepositorio()
+    ));
   }
 
   public function obtenerMateriaControlador(): MateriaControlador {
-    if ($this->materiaControlador === null) {
-      $this->materiaControlador = new MateriaControlador(
-        $this->obtenerMateriaServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->materiaControlador;
+    return $this->resolver('materiaControlador', fn() => new MateriaControlador(
+      $this->obtenerMateriaServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerEspacioRepositorio(): EspacioRepositorioInterface {
-    if ($this->espacioRepo === null) {
-      $this->espacioRepo = new EspacioRepositorio($this->obtenerConexion());
-    }
-
-    return $this->espacioRepo;
+    return $this->resolver('espacioRepo', fn() => new EspacioRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerEspacioServicio(): EspacioServicioInterface {
-    if ($this->espacioServicio === null) {
-      $this->espacioServicio = new EspacioServicio(
-        $this->obtenerEspacioRepositorio()
-      );
-    }
-
-    return $this->espacioServicio;
+    return $this->resolver('espacioServicio', fn() => new EspacioServicio(
+      $this->obtenerEspacioRepositorio()
+    ));
   }
 
   public function obtenerEspacioControlador(): EspacioControlador {
-    if ($this->espacioControlador === null) {
-      $this->espacioControlador = new EspacioControlador(
-        $this->obtenerEspacioServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->espacioControlador;
+    return $this->resolver('espacioControlador', fn() => new EspacioControlador(
+      $this->obtenerEspacioServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerMentorMateriaRepositorio(): MentorMateriaRepositorioInterface {
-    if ($this->mentorMateriaRepo === null) {
-      $this->mentorMateriaRepo = new MentorMateriaRepositorio($this->obtenerConexion());
-    }
-
-    return $this->mentorMateriaRepo;
+    return $this->resolver('mentorMateriaRepo', fn() => new MentorMateriaRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerPerfilServicio(): PerfilServicioInterface {
-    if ($this->perfilServicio === null) {
-      $this->perfilServicio = new PerfilServicio(
-        $this->obtenerUsuarioRepositorio(),
-        $this->obtenerMentorMateriaRepositorio(),
-        $this->obtenerMateriaRepositorio(),
-        $this->obtenerGamificacionServicio()
-      );
-    }
-
-    return $this->perfilServicio;
+    return $this->resolver('perfilServicio', fn() => new PerfilServicio(
+      $this->obtenerUsuarioRepositorio(),
+      $this->obtenerMentorMateriaRepositorio(),
+      $this->obtenerMateriaRepositorio(),
+      $this->obtenerGamificacionServicio()
+    ));
   }
 
   public function obtenerPerfilControlador(): PerfilControlador {
-    if ($this->perfilControlador === null) {
-      $this->perfilControlador = new PerfilControlador(
-        $this->obtenerPerfilServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->perfilControlador;
+    return $this->resolver('perfilControlador', fn() => new PerfilControlador(
+      $this->obtenerPerfilServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerDisponibilidadRepositorio(): DisponibilidadRepositorioInterface {
-    if ($this->disponibilidadRepo === null) {
-      $this->disponibilidadRepo = new DisponibilidadRepositorio($this->obtenerConexion());
-    }
-
-    return $this->disponibilidadRepo;
+    return $this->resolver('disponibilidadRepo', fn() => new DisponibilidadRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerDisponibilidadServicio(): DisponibilidadServicioInterface {
-    if ($this->disponibilidadServicio === null) {
-      $this->disponibilidadServicio = new DisponibilidadServicio(
-        $this->obtenerDisponibilidadRepositorio(),
-        $this->obtenerMateriaRepositorio(),
-        $this->obtenerGamificacionServicio(),
-        $this->obtenerReservaRepositorio()
-      );
-    }
-
-    return $this->disponibilidadServicio;
+    return $this->resolver('disponibilidadServicio', fn() => new DisponibilidadServicio(
+      $this->obtenerDisponibilidadRepositorio(),
+      $this->obtenerGamificacionServicio(),
+      $this->obtenerReservaRepositorio()
+    ));
   }
 
   public function obtenerDisponibilidadControlador(): DisponibilidadControlador {
-    if ($this->disponibilidadControlador === null) {
-      $this->disponibilidadControlador = new DisponibilidadControlador(
-        $this->obtenerDisponibilidadServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
+    return $this->resolver('disponibilidadControlador', fn() => new DisponibilidadControlador(
+      $this->obtenerDisponibilidadServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
+  }
 
-    return $this->disponibilidadControlador;
+  public function obtenerBusquedaMentoresServicio(): BusquedaMentoresServicioInterface {
+    return $this->resolver('busquedaMentoresServicio', fn() => new BusquedaMentoresServicio(
+      $this->obtenerDisponibilidadRepositorio(),
+      $this->obtenerMateriaRepositorio()
+    ));
   }
 
   public function obtenerBusquedaControlador(): BusquedaControlador {
-    if ($this->busquedaControlador === null) {
-      $this->busquedaControlador = new BusquedaControlador(
-        $this->obtenerDisponibilidadServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->busquedaControlador;
+    return $this->resolver('busquedaControlador', fn() => new BusquedaControlador(
+      $this->obtenerBusquedaMentoresServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerGamificacionRepositorio(): GamificacionRepositorioInterface {
-    if ($this->gamificacionRepo === null) {
-      $this->gamificacionRepo = new GamificacionRepositorio($this->obtenerConexion());
-    }
-
-    return $this->gamificacionRepo;
+    return $this->resolver('gamificacionRepo', fn() => new GamificacionRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerGamificacionServicio(): GamificacionServicioInterface {
-    if ($this->gamificacionServicio === null) {
-      $this->gamificacionServicio = new GamificacionServicio(
-        $this->obtenerGamificacionRepositorio()
-      );
-    }
-
-    return $this->gamificacionServicio;
+    return $this->resolver('gamificacionServicio', fn() => new GamificacionServicio(
+      $this->obtenerGamificacionRepositorio()
+    ));
   }
 
   public function obtenerGamificacionControlador(): GamificacionControlador {
-    if ($this->gamificacionControlador === null) {
-      $this->gamificacionControlador = new GamificacionControlador(
-        $this->obtenerGamificacionServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->gamificacionControlador;
+    return $this->resolver('gamificacionControlador', fn() => new GamificacionControlador(
+      $this->obtenerGamificacionServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerAuditoriaRepositorio(): AuditoriaRepositorioInterface {
-    if ($this->auditoriaRepo === null) {
-      $this->auditoriaRepo = new AuditoriaRepositorio($this->obtenerConexion());
-    }
-
-    return $this->auditoriaRepo;
+    return $this->resolver('auditoriaRepo', fn() => new AuditoriaRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerAuditoriaServicio(): AuditoriaServicioInterface {
-    if ($this->auditoriaServicio === null) {
-      $this->auditoriaServicio = new AuditoriaServicio(
-        $this->obtenerAuditoriaRepositorio()
-      );
-    }
-
-    return $this->auditoriaServicio;
+    return $this->resolver('auditoriaServicio', fn() => new AuditoriaServicio(
+      $this->obtenerAuditoriaRepositorio()
+    ));
   }
 
   public function obtenerGestionUsuariosServicio(): GestionUsuariosServicioInterface {
-    if ($this->gestionUsuariosServicio === null) {
-      $this->gestionUsuariosServicio = new GestionUsuariosServicio(
-        $this->obtenerUsuarioRepositorio(),
-        $this->obtenerTokenRepositorio(),
-        $this->obtenerAuditoriaServicio()
-      );
-    }
-
-    return $this->gestionUsuariosServicio;
+    return $this->resolver('gestionUsuariosServicio', fn() => new GestionUsuariosServicio(
+      $this->obtenerUsuarioRepositorio(),
+      $this->obtenerTokenRepositorio(),
+      $this->obtenerAuditoriaServicio()
+    ));
   }
 
   public function obtenerUsuarioAdminControlador(): UsuarioAdminControlador {
-    if ($this->usuarioAdminControlador === null) {
-      $this->usuarioAdminControlador = new UsuarioAdminControlador(
-        $this->obtenerGestionUsuariosServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->usuarioAdminControlador;
+    return $this->resolver('usuarioAdminControlador', fn() => new UsuarioAdminControlador(
+      $this->obtenerGestionUsuariosServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerAuditoriaControlador(): AuditoriaControlador {
-    if ($this->auditoriaControlador === null) {
-      $this->auditoriaControlador = new AuditoriaControlador(
-        $this->obtenerAuditoriaServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->auditoriaControlador;
+    return $this->resolver('auditoriaControlador', fn() => new AuditoriaControlador(
+      $this->obtenerAuditoriaServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 
   public function obtenerReservaRepositorio(): ReservaRepositorioInterface {
-    if ($this->reservaRepo === null) {
-      $this->reservaRepo = new ReservaRepositorio($this->obtenerConexion());
-    }
-
-    return $this->reservaRepo;
+    return $this->resolver('reservaRepo', fn() => new ReservaRepositorio($this->obtenerConexion()));
   }
 
   public function obtenerReservaServicio(): ReservaServicioInterface {
-    if ($this->reservaServicio === null) {
+    return $this->resolver('reservaServicio', function () {
       $reservaRepo = $this->obtenerReservaRepositorio();
       $validadores = [
         new ValidadorDatosReserva(),
@@ -394,27 +285,22 @@ class Contenedor {
           $reservaRepo
         ),
         new ValidadorChoquesHorario($reservaRepo),
+        new ValidadorEstadoParticipacionReserva(),
         new ValidadorCupoReserva(),
       ];
 
-      $this->reservaServicio = new ReservaServicio(
+      return new ReservaServicio(
         $reservaRepo,
         $validadores,
         $this->obtenerGamificacionServicio()
       );
-    }
-
-    return $this->reservaServicio;
+    });
   }
 
   public function obtenerReservaControlador(): ReservaControlador {
-    if ($this->reservaControlador === null) {
-      $this->reservaControlador = new ReservaControlador(
-        $this->obtenerReservaServicio(),
-        $this->obtenerAutenticacionMiddleware()
-      );
-    }
-
-    return $this->reservaControlador;
+    return $this->resolver('reservaControlador', fn() => new ReservaControlador(
+      $this->obtenerReservaServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
   }
 }
