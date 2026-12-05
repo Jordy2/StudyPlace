@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato del motor de puntos XP y niveles académicos (RF20, RNF8). */
 interface GamificacionServicioInterface {
   /** Retorna los puntos otorgados (0 si ya se habían dado o la regla no existe). */
   public function otorgarPuntos(int $usuarioId, string $accion, string $referencia = ''): int;

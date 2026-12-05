@@ -4,6 +4,7 @@ namespace App\Contratos;
 
 use App\Modelos\Disponibilidad;
 
+/** Contrato de persistencia para franjas de disponibilidad horaria de mentores (RF7, RF9). */
 interface DisponibilidadRepositorioInterface {
   public function obtenerPorMentor(int $mentorId): array;
   public function buscarPorId(int $id): ?Disponibilidad;

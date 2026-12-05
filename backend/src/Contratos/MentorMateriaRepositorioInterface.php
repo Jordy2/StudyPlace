@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de persistencia para la relación N:M entre mentores y materias dominadas (RF5). */
 interface MentorMateriaRepositorioInterface {
   /**
    * Obtiene la lista de entidades Materia que un mentor domina.

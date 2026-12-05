@@ -4,6 +4,7 @@ namespace App\Contratos;
 
 use App\Modelos\Disponibilidad;
 
+/** Contrato de reglas de negocio para la gestión de franjas horarias del mentor (RF7). */
 interface DisponibilidadServicioInterface {
   public function listarPorMentor(int $mentorId): array;
   public function crear(int $mentorId, array $datos): Disponibilidad;

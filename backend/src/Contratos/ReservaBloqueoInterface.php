@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de bloqueos pesimistas (FOR UPDATE) para prevenir condiciones de carrera en reservas (RNF3). */
 interface ReservaBloqueoInterface {
   public function bloquearDisponibilidad(int $id): ?array;
 

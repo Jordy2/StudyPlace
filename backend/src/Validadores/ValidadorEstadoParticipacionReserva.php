@@ -5,11 +5,18 @@ namespace App\Validadores;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
+/**
+ * Verifica que una reserva esté vigente y el estudiante sea elegible para unirse (fase: unirse).
+ */
 class ValidadorEstadoParticipacionReserva implements ValidadorReservaInterface {
   public function soporta(string $fase): bool {
     return $fase === 'unirse';
   }
 
+  /**
+   * @param array<string, mixed> $contexto Claves esperadas: reserva, estudiante_id, participante_activo.
+   * @throws InvalidArgumentException Si la reserva expiró, cambió de estado o el usuario ya participa.
+   */
   public function validar(array $contexto): void {
     $reserva = $contexto['reserva'] ?? null;
     $estudianteId = (int) ($contexto['estudiante_id'] ?? 0);

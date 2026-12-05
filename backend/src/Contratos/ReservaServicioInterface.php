@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de reglas de negocio para creación, unión y cancelación de reservas (RF10, RF11, RNF3). */
 interface ReservaServicioInterface {
   public function crearReserva(int $estudianteId, array $datos): array;
 

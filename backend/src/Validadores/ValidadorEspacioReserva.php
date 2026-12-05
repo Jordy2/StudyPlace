@@ -7,6 +7,9 @@ use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
+/**
+ * Valida disponibilidad, capacidad física y ausencia de choques del espacio asignado (fase: crear_transaccion).
+ */
 class ValidadorEspacioReserva implements ValidadorReservaInterface {
   public function __construct(
     private EspacioRepositorioInterface $espacioRepo,
@@ -17,6 +20,10 @@ class ValidadorEspacioReserva implements ValidadorReservaInterface {
     return $fase === 'crear_transaccion';
   }
 
+  /**
+   * @param array<string, mixed> $contexto Claves esperadas: espacio_id (nullable), cupo_maximo, fecha, hora_inicio, hora_fin.
+   * @throws InvalidArgumentException Si el espacio no existe, supera capacidad o ya está reservado.
+   */
   public function validar(array $contexto): void {
     $espacioId = $contexto['espacio_id'] ?? null;
     if ($espacioId === null) {

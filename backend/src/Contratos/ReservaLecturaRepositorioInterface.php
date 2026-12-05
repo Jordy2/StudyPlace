@@ -2,6 +2,7 @@
 
 namespace App\Contratos;
 
+/** Contrato de consultas de lectura y detección de choques sobre reservas (RF10, RF11). */
 interface ReservaLecturaRepositorioInterface {
   public function buscarPorId(int $id, bool $bloquear = false): ?array;
 

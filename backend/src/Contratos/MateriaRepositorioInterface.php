@@ -4,6 +4,7 @@ namespace App\Contratos;
 
 use App\Modelos\Materia;
 
+/** Contrato de persistencia para el catálogo de materias académicas (RF6). */
 interface MateriaRepositorioInterface {
   public function obtenerTodas(?string $estado = null): array;
   public function buscarPorId(int $id): ?Materia;

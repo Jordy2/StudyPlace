@@ -4,6 +4,7 @@ namespace App\Contratos;
 
 use App\Modelos\Reserva;
 
+/** Contrato de operaciones de escritura sobre reservas y participantes (RF10). */
 interface ReservaEscrituraRepositorioInterface {
   public function crear(Reserva $reserva): Reserva;
 
