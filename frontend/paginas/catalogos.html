@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Gestión de Catálogos</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <script>document.documentElement.classList.add('auth-pending');</script>
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -18,11 +22,18 @@
           <!-- Renderizado dinámicamente por MenuComponente -->
         </ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
 
-  <main id="contenido-principal" class="container">
+  <noscript>
+    <style>#contenido-principal { display: none; }</style>
+    <div class="container noscript-banner" role="alert">
+      <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para verificar tu sesión y cargar esta pantalla.
+    </div>
+  </noscript>
+
+  <main id="contenido-principal" class="container" tabindex="-1">
     <div class="page-header">
       <div>
         <h1 class="page-title">Gestión de Catálogos</h1>
@@ -33,14 +44,14 @@
     <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
 
     <div class="tabs-nav" role="tablist" aria-label="Catálogos académicos">
-      <button class="tab-btn active" type="button" role="tab" id="tab-btn-materias" aria-selected="true" aria-controls="tab-materias" data-target="tab-materias">Materias (RF6)</button>
-      <button class="tab-btn" type="button" role="tab" id="tab-btn-espacios" aria-selected="false" aria-controls="tab-espacios" tabindex="-1" data-target="tab-espacios">Espacios de Tutoría (RF8)</button>
+      <button class="tab-btn active" type="button" role="tab" id="tab-btn-materias" aria-selected="true" aria-controls="tab-materias" data-target="tab-materias">Materias</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-btn-espacios" aria-selected="false" aria-controls="tab-espacios" tabindex="-1" data-target="tab-espacios">Espacios de Tutoría</button>
     </div>
 
     <!-- Pestaña Materias -->
     <section id="tab-materias" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-materias">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Materias</h2>
+      <div class="section-toolbar">
+        <h2 class="section-toolbar-title">Listado de Materias</h2>
         <button type="button" class="btn btn-primary" id="btn-nueva-materia">+ Nueva Materia</button>
       </div>
 
@@ -52,12 +63,12 @@
               <th>Nombre</th>
               <th>Descripción</th>
               <th>Estado</th>
-              <th style="width: 140px;">Acciones</th>
+              <th class="col-actions-md">Acciones</th>
             </tr>
           </thead>
           <tbody id="tabla-materias-body">
             <tr>
-              <td colspan="5" style="text-align: center; color: var(--color-text-muted);">Cargando materias...</td>
+              <td colspan="5" class="empty-cell">Cargando materias...</td>
             </tr>
           </tbody>
         </table>
@@ -66,8 +77,8 @@
 
     <!-- Pestaña Espacios -->
     <section id="tab-espacios" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-espacios" hidden>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-size: 1.25rem; font-weight: 600;">Listado de Espacios</h2>
+      <div class="section-toolbar">
+        <h2 class="section-toolbar-title">Listado de Espacios</h2>
         <button type="button" class="btn btn-primary" id="btn-nuevo-espacio">+ Nuevo Espacio</button>
       </div>
 
@@ -80,12 +91,12 @@
               <th>Capacidad / Enlace</th>
               <th>Ubicación</th>
               <th>Estado</th>
-              <th style="width: 140px;">Acciones</th>
+              <th class="col-actions-md">Acciones</th>
             </tr>
           </thead>
           <tbody id="tabla-espacios-body">
             <tr>
-              <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando espacios...</td>
+              <td colspan="6" class="empty-cell">Cargando espacios...</td>
             </tr>
           </tbody>
         </table>
@@ -98,7 +109,7 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-materia-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-materia-titulo">Nueva Materia</h3>
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <form id="form-materia">
         <div class="modal-body">
@@ -106,7 +117,7 @@
           
           <div class="form-group">
             <label class="form-label" for="materia-codigo">Código de Materia *</label>
-            <input type="text" id="materia-codigo" class="form-input" placeholder="Ej. MAT-101" required style="text-transform: uppercase;">
+            <input type="text" id="materia-codigo" class="form-input uppercase" placeholder="Ej. MAT-101" required>
           </div>
 
           <div class="form-group">
@@ -140,7 +151,7 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-espacio-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-espacio-titulo">Nuevo Espacio</h3>
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <form id="form-espacio">
         <div class="modal-body">
@@ -172,7 +183,7 @@
           </div>
 
           <!-- Campos para Sala Virtual -->
-          <div id="grupo-espacio-virtual" style="display: none;">
+          <div id="grupo-espacio-virtual" hidden>
             <div class="form-group">
               <label class="form-label" for="espacio-enlace">Enlace URL Externo *</label>
               <input type="url" id="espacio-enlace" class="form-input" placeholder="https://meet.google.com/xxx-yyyy-zzz">
@@ -200,11 +211,11 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-eliminar-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-confirmar-eliminar-titulo">Confirmar Acción Destructiva</h3>
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <div class="modal-body">
-        <p id="confirmar-eliminar-mensaje" style="color: var(--color-text);">¿Estás seguro de que deseas eliminar este registro?</p>
-        <p style="font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 0.5rem;">
+        <p id="confirmar-eliminar-mensaje" class="modal-message">¿Estás seguro de que deseas eliminar este registro?</p>
+        <p class="modal-note">
           Se aplicará una baja lógica para preservar la integridad de registros académicos asociados.
         </p>
       </div>
@@ -224,6 +235,8 @@
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/componentes/utilidades.js"></script>
+  <script src="../js/componentes/modal.js"></script>
+  <script src="../js/componentes/tabla.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
   <script src="../js/modelos/catalogoModelo.js"></script>

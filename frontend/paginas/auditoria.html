@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Auditoría Administrativa</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <script>document.documentElement.classList.add('auth-pending');</script>
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -16,21 +20,28 @@
       <nav aria-label="Navegación principal">
         <ul class="nav-links" id="menu-navegacion"></ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
 
-  <main id="contenido-principal" class="container">
+  <noscript>
+    <style>#contenido-principal { display: none; }</style>
+    <div class="container noscript-banner" role="alert">
+      <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para verificar tu sesión y cargar esta pantalla.
+    </div>
+  </noscript>
+
+  <main id="contenido-principal" class="container" tabindex="-1">
     <div class="page-header">
       <div>
         <h1 class="page-title">Auditoría Administrativa</h1>
-        <p class="page-subtitle">Historial cronológico de acciones ejecutadas por los administradores (RF19, RNF7).</p>
+        <p class="page-subtitle">Historial cronológico de acciones ejecutadas por los administradores.</p>
       </div>
       <a href="usuarios.html" class="btn btn-secondary">Volver a Usuarios</a>
     </div>
 
     <div class="notice-scope">
-      <strong>Alcance Primer Parcial (M11 base):</strong> Registro de acciones sobre cuentas de usuarios. Los eventos de moderación de reservas y reseñas se integrarán en el Segundo Parcial.
+      <strong>Alcance Primer Parcial:</strong> Registro de acciones sobre cuentas de usuarios. Los eventos de moderación de reservas y reseñas se integrarán en el Segundo Parcial.
     </div>
 
     <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
@@ -48,7 +59,7 @@
         </thead>
         <tbody id="tabla-auditoria-body">
           <tr>
-            <td colspan="5" style="text-align: center; color: var(--color-text-muted);">Cargando historial de auditoría...</td>
+            <td colspan="5" class="empty-cell">Cargando historial de auditoría...</td>
           </tr>
         </tbody>
       </table>
@@ -64,6 +75,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/componentes/utilidades.js"></script>
+  <script src="../js/componentes/tabla.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
   <script src="../js/modelos/usuarioAdminModelo.js"></script>

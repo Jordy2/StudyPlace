@@ -1,9 +1,5 @@
 /** Vista de nivel, barra de progreso accesible (aria-valuenow), reglas e historial XP. */
 const GamificacionVista = {
-  escaparHtml(texto) {
-    return window.Utilidades.escaparHtml(texto);
-  },
-
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { duracionMs: 0 });
   },
@@ -30,40 +26,38 @@ const GamificacionVista = {
   },
 
   renderizarReglas(reglas) {
-    const tbody = document.getElementById('tabla-reglas-body');
-    if (!tbody) return;
-
-    if (!reglas || reglas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" class="empty-cell">No hay reglas activas configuradas.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = reglas.map((regla) => `
-      <tr>
-        <td><strong>${this.escaparHtml(regla.descripcion)}</strong></td>
-        <td class="text-muted"><code>${this.escaparHtml(regla.accion)}</code></td>
-        <td><span class="badge badge-activo">+${Number(regla.puntos)} XP</span></td>
-      </tr>
-    `).join('');
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-reglas-body',
+      reglas,
+      3,
+      'No hay reglas activas configuradas.',
+      (regla) => `
+        <tr>
+          <td><strong>${escaparHtml(regla.descripcion)}</strong></td>
+          <td class="text-muted"><code>${escaparHtml(regla.accion)}</code></td>
+          <td><span class="badge badge-activo">+${Number(regla.puntos)} XP</span></td>
+        </tr>
+      `
+    );
   },
 
   renderizarHistorial(historial) {
-    const tbody = document.getElementById('tabla-historial-body');
-    if (!tbody) return;
-
-    if (!historial || historial.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Aún no has acumulado puntos XP. ¡Completa tu perfil, configura disponibilidad o solicita una tutoría!</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = historial.map((item) => `
-      <tr>
-        <td>${this.escaparHtml(item.descripcion)}</td>
-        <td class="text-muted">${item.referencia ? `#${this.escaparHtml(item.referencia)}` : 'Única vez'}</td>
-        <td><span class="badge badge-activo">+${Number(item.puntos)} XP</span></td>
-        <td class="nowrap text-muted">${this.escaparHtml(item.created_at)}</td>
-      </tr>
-    `).join('');
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-historial-body',
+      historial,
+      4,
+      'Aún no has acumulado puntos XP. ¡Completa tu perfil, configura disponibilidad o solicita una tutoría!',
+      (item) => `
+        <tr>
+          <td>${escaparHtml(item.descripcion)}</td>
+          <td class="text-muted">${item.referencia ? `#${escaparHtml(item.referencia)}` : 'Única vez'}</td>
+          <td><span class="badge badge-activo">+${Number(item.puntos)} XP</span></td>
+          <td class="nowrap text-muted">${escaparHtml(item.created_at)}</td>
+        </tr>
+      `
+    );
   },
 };
 

@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Sistema de Mentoría Académica</title>
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/paginas/auth.css">
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -20,11 +24,17 @@
           <li><a href="paginas/registro.html" class="btn btn-primary">Registrarse</a></li>
         </ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
 
-  <main id="contenido-principal" class="container">
+  <noscript>
+    <div class="container noscript-banner" role="alert">
+      <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para iniciar sesión y acceder a las funciones de la plataforma.
+    </div>
+  </noscript>
+
+  <main id="contenido-principal" class="container" tabindex="-1">
     <section class="hero-section">
       <h1 class="hero-title">Mentorías universitarias</h1>
       <p class="hero-subtitle">
@@ -32,7 +42,7 @@
         confirma asistencia y gana puntos de experiencia.
       </p>
       <div class="hero-actions">
-        <a href="paginas/login.html" class="btn btn-primary">Comenzar ahora</a>
+        <a href="paginas/login.html" id="hero-cta" class="btn btn-primary">Comenzar ahora</a>
       </div>
     </section>
   </main>

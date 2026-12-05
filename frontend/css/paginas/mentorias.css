@@ -9,7 +9,7 @@
   padding: 1.25rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg);
 }
 
 .module-heading {
@@ -32,6 +32,7 @@
   font-size: 0.8rem;
 }
 
+/* Disponibilidad del mentor (M4) */
 .availability-editor {
   margin-bottom: 1rem;
   padding: 1rem;
@@ -87,26 +88,42 @@
   text-align: center;
 }
 
+/* Búsqueda de mentores (M5) */
 .search-filter {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
   gap: 1rem;
   margin: 0 0 1.25rem;
-  padding: 0;
-  background: transparent;
-  border: 0;
 }
 
 .search-filter .form-group {
   margin-bottom: 0;
 }
 
+.search-filter .btn {
+  min-height: 2.5rem;
+  white-space: nowrap;
+}
+
+.search-count {
+  margin-bottom: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
 .mentor-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
   margin: 0;
 }
 
 .mentor-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   padding: 1.1rem;
 }
 
@@ -138,7 +155,7 @@
 .mentor-tag {
   display: inline-block;
   padding: 0.25rem 0.55rem;
-  border-radius: 0.35rem;
+  border-radius: var(--radius-sm);
   font-size: 0.7rem;
   line-height: 1.4;
 }
@@ -153,7 +170,15 @@
   color: var(--color-schedule);
 }
 
-@media (max-width: 720px) {
+.mentor-card-actions {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
   .availability-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -163,7 +188,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .module-main {
     padding-top: 1rem;
   }
@@ -182,16 +207,4 @@
     align-items: flex-start;
     flex-direction: column;
   }
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-}
-.skip-link:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 1000;
-  background: var(--color-surface);
-  padding: 0.5rem 1rem;
 }

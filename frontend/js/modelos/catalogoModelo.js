@@ -14,14 +14,14 @@ const CatalogoModelo = {
   },
 
   async actualizarMateria(id, datos) {
-    return await window.API.fetch(`catalogos/materias.php?id=${id}`, {
+    return await window.API.fetch(`catalogos/materias.php?id=${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: datos,
     });
   },
 
   async eliminarMateria(id) {
-    return await window.API.fetch(`catalogos/materias.php?id=${id}`, {
+    return await window.API.fetch(`catalogos/materias.php?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
   },
@@ -44,14 +44,14 @@ const CatalogoModelo = {
   },
 
   async actualizarEspacio(id, datos) {
-    return await window.API.fetch(`catalogos/espacios.php?id=${id}`, {
+    return await window.API.fetch(`catalogos/espacios.php?id=${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: datos,
     });
   },
 
   async eliminarEspacio(id) {
-    return await window.API.fetch(`catalogos/espacios.php?id=${id}`, {
+    return await window.API.fetch(`catalogos/espacios.php?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
   },

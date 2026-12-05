@@ -1,0 +1,49 @@
+:root {
+  /* Colores base y superficies */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-primary: #6366f1;
+  --color-on-primary: #ffffff;
+  --color-border: #e2e8f0;
+
+  /* Estados semánticos */
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-info: #1d4ed8;
+  --color-info-bg: #eff6ff;
+  --color-virtual: #7c3aed;
+  --color-virtual-bg: #f5f3ff;
+  --color-schedule: #047857;
+  --color-schedule-bg: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-overlay: rgba(15, 23, 42, 0.45);
+
+  /* Sombras */
+  --shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+
+  /* Radios */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Tipografía y escala de layout */
+  --font-sans: system-ui, sans-serif;
+  --container-max: 1100px;
+  --auth-max: 440px;
+  --modal-max: 520px;
+
+  /* Capas z-index */
+  --z-header: 10;
+  --z-modal: 50;
+  --z-dropdown: 100;
+  --z-skip: 1000;
+}

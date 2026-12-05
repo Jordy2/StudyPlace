@@ -8,7 +8,13 @@ const PerfilControlador = {
     await window.Layout?.esperarInicializacion();
     if (!window.Layout?.requerirRol(['estudiante', 'mentor', 'administrador'])) return;
 
-    this.configurarEventos();
+    window.PerfilVista.configurarEventos({
+      onGuardarPerfil: () => this.guardarPerfil(),
+      onGuardarMaterias: () => this.guardarMaterias(),
+      onFiltrarMaterias: (termino) => window.PerfilVista.filtrarMateriasVisual(termino),
+      onMarcarTodas: (seleccionar) => window.PerfilVista.marcarTodasMaterias(seleccionar),
+    });
+
     await this.cargarDatos();
   },
 
@@ -36,71 +42,28 @@ const PerfilControlador = {
     }
   },
 
-  configurarEventos() {
-    window.Utilidades.inicializarTogglePasswords();
-
-    const formPerfil = document.getElementById('form-perfil');
-    if (formPerfil) {
-      formPerfil.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await this.guardarPerfil();
-      });
-    }
-
-    const formMaterias = document.getElementById('form-materias');
-    if (formMaterias) {
-      formMaterias.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await this.guardarMaterias();
-      });
-    }
-
-    const inputFiltro = document.getElementById('filtro-materias');
-    if (inputFiltro) {
-      inputFiltro.addEventListener('input', (e) => {
-        window.PerfilVista.filtrarMateriasVisual(e.target.value);
-      });
-    }
-
-    document.getElementById('btn-seleccionar-todas')?.addEventListener('click', () => {
-      window.PerfilVista.marcarTodasMaterias(true);
-    });
-
-    document.getElementById('btn-deseleccionar-todas')?.addEventListener('click', () => {
-      window.PerfilVista.marcarTodasMaterias(false);
-    });
-  },
-
   async guardarPerfil() {
-    const nombre = document.getElementById('nombre')?.value.trim();
-    const correo = document.getElementById('correo')?.value.trim();
-    const semestre = document.getElementById('semestre')?.value;
-    const password = document.getElementById('password')?.value;
-    const passwordConfirm = document.getElementById('password_confirm')?.value;
-
+    const { nombre, correo, semestre, password, passwordConfirm } = window.PerfilVista.obtenerDatosPerfil();
     const rol = this.perfilActual?.usuario?.rol;
+    const { Validadores } = window.Utilidades;
 
-    // Validaciones del lado del cliente
-    if (!nombre || nombre.length > 100) {
+    if (!Validadores.esTextoEnRango(nombre, 1, 100)) {
       window.PerfilVista.mostrarAlerta('El nombre completo es obligatorio y no puede exceder los 100 caracteres.', true);
       return;
     }
 
-    if (!correo || correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    if (!Validadores.esTextoEnRango(correo, 1, 150) || !Validadores.esEmailValido(correo)) {
       window.PerfilVista.mostrarAlerta('Por favor ingresa un correo electrónico válido.', true);
       return;
     }
 
-    if (rol === 'estudiante') {
-      const semestreNum = parseInt(semestre, 10);
-      if (isNaN(semestreNum) || semestreNum < 1 || semestreNum > 12) {
-        window.PerfilVista.mostrarAlerta('El semestre debe ser un número entero entre 1 y 12.', true);
-        return;
-      }
+    if (rol === 'estudiante' && !Validadores.esSemestreValido(semestre)) {
+      window.PerfilVista.mostrarAlerta('El semestre debe ser un número entero entre 1 y 12.', true);
+      return;
     }
 
     if (password && password.trim() !== '') {
-      if (password.length < 8) {
+      if (!Validadores.esPasswordValida(password)) {
         window.PerfilVista.mostrarAlerta('La nueva contraseña debe tener al menos 8 caracteres.', true);
         return;
       }
@@ -111,15 +74,10 @@ const PerfilControlador = {
       }
     }
 
-    const payload = {
-      nombre,
-      correo,
-    };
-
+    const payload = { nombre, correo };
     if (rol === 'estudiante') {
       payload.semestre = parseInt(semestre, 10);
     }
-
     if (password && password.trim() !== '') {
       payload.password = password;
       payload.password_confirm = passwordConfirm;
@@ -131,21 +89,9 @@ const PerfilControlador = {
       const res = await window.PerfilModelo.actualizarPerfil(payload);
       const datosActualizados = res?.datos;
 
-      if (datosActualizados && datosActualizados.usuario) {
+      if (datosActualizados?.usuario) {
         this.perfilActual = datosActualizados;
-
-        // Actualizar en localStorage y layout global
-        const storageKey = window.API_CONFIG?.USER_KEY || 'studyplace_user';
-        localStorage.setItem(storageKey, JSON.stringify(datosActualizados.usuario));
-
-        if (window.Layout) {
-          window.Layout.usuarioActual = datosActualizados.usuario;
-        }
-
-        if (window.MenuComponente) {
-          window.MenuComponente.renderizar('menu-navegacion', datosActualizados.usuario);
-        }
-
+        window.Layout?.actualizarUsuario(datosActualizados.usuario);
         window.PerfilVista.renderizarDatosUsuario(datosActualizados.usuario);
         window.PerfilVista.limpiarCamposPassword();
         window.PerfilVista.mostrarAlerta(
@@ -165,14 +111,10 @@ const PerfilControlador = {
 
   async guardarMaterias() {
     const materiasSeleccionadas = window.PerfilVista.obtenerMateriasSeleccionadas();
-    const payload = {
-      materias: materiasSeleccionadas,
-    };
-
     window.PerfilVista.setBotonCargando(true, 'materias');
 
     try {
-      const res = await window.PerfilModelo.actualizarPerfil(payload);
+      const res = await window.PerfilModelo.actualizarPerfil({ materias: materiasSeleccionadas });
       const datosActualizados = res?.datos;
 
       if (datosActualizados) {

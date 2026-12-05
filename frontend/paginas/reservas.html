@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyPlace - Reservas de Tutorías</title>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <script>document.documentElement.classList.add('auth-pending');</script>
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -16,11 +20,18 @@
       <nav aria-label="Navegación principal">
         <ul class="nav-links" id="menu-navegacion"></ul>
       </nav>
-      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false">&#9776;</button>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
 
-  <main id="contenido-principal" class="container">
+  <noscript>
+    <style>#contenido-principal { display: none; }</style>
+    <div class="container noscript-banner" role="alert">
+      <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para verificar tu sesión y cargar esta pantalla.
+    </div>
+  </noscript>
+
+  <main id="contenido-principal" class="container" tabindex="-1">
     <div class="page-header">
       <div>
         <h1 class="page-title">Reservas de Tutorías</h1>
@@ -31,9 +42,9 @@
     <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
 
     <!-- Vista Estudiante (M6 Primer Parcial) -->
-    <section id="seccion-estudiante-reservas" style="display: none;">
+    <section id="seccion-estudiante-reservas" hidden>
       <div class="notice-scope">
-        <strong>Alcance Primer Parcial (M6):</strong> Puedes solicitar tutorías individuales o grupales, unirte a sesiones grupales con cupo y cancelar tu participación. La aceptación/rechazo por el mentor (M7), asistencia con PIN (M8) y reseñas (M9) se habilitarán en el Segundo Parcial.
+        <strong>Alcance Primer Parcial:</strong> Puedes solicitar tutorías individuales o grupales, unirte a sesiones grupales con cupo y cancelar tu participación. La aceptación o rechazo por el mentor, la asistencia con PIN y las reseñas se habilitarán en el Segundo Parcial.
       </div>
 
       <div class="tabs-nav" role="tablist" aria-label="Opciones de reservas">
@@ -44,7 +55,7 @@
 
       <section id="tab-nueva-reserva" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-nueva-reserva">
         <div class="card-section">
-          <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;">Solicitar Nueva Tutoría</h2>
+          <h2 class="card-section-title">Solicitar Nueva Tutoría</h2>
           <form id="form-reserva">
             <div class="form-grid">
               <div class="form-group">
@@ -68,7 +79,7 @@
                 <select id="reserva-disponibilidad" class="form-select" required>
                   <option value="">-- Selecciona primero un mentor --</option>
                 </select>
-                <small id="ayuda-dia-franja" style="font-size: 0.75rem; color: var(--color-text-muted);">
+                <small id="ayuda-dia-franja" class="form-help">
                   Selecciona una franja horaria del mentor.
                 </small>
               </div>
@@ -115,7 +126,7 @@
               </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+            <div class="form-actions">
               <button type="submit" id="btn-submit-reserva" class="btn btn-primary">Confirmar Reserva (+10 XP)</button>
             </div>
           </form>
@@ -133,12 +144,12 @@
                 <th>Fecha y Horario</th>
                 <th>Espacio</th>
                 <th>Cupos</th>
-                <th style="width: 110px;">Acción</th>
+                <th class="col-actions-sm">Acción</th>
               </tr>
             </thead>
             <tbody id="tabla-grupales-body">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--color-text-muted);">Cargando tutorías grupales...</td>
+                <td colspan="7" class="empty-cell">Cargando tutorías grupales...</td>
               </tr>
             </tbody>
           </table>
@@ -156,12 +167,12 @@
                 <th>Espacio</th>
                 <th>Modalidad / Cupo</th>
                 <th>Estado</th>
-                <th style="width: 110px;">Acción</th>
+                <th class="col-actions-sm">Acción</th>
               </tr>
             </thead>
             <tbody id="tabla-mis-reservas-body">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--color-text-muted);">Cargando tus reservas...</td>
+                <td colspan="7" class="empty-cell">Cargando tus reservas...</td>
               </tr>
             </tbody>
           </table>
@@ -170,9 +181,9 @@
     </section>
 
     <!-- Vista Mentor (Solo lectura en Primer Parcial) -->
-    <section id="seccion-mentor-reservas" style="display: none;">
+    <section id="seccion-mentor-reservas" hidden>
       <div class="notice-scope">
-        <strong>Vista de Solo Lectura (Primer Parcial - M6):</strong> Puedes consultar las tutorías que los estudiantes han agendado contigo. La gestión de aceptación o rechazo de solicitudes (M7) y generación de PIN (M8) corresponden al Segundo Parcial.
+        <strong>Vista de Solo Lectura (Primer Parcial):</strong> Puedes consultar las tutorías que los estudiantes han agendado contigo. La gestión de aceptación o rechazo de solicitudes y generación de PIN corresponden al Segundo Parcial.
       </div>
 
       <div class="table-responsive">
@@ -189,7 +200,7 @@
           </thead>
           <tbody id="tabla-mentor-reservas-body">
             <tr>
-              <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando tutorías agendadas...</td>
+              <td colspan="6" class="empty-cell">Cargando tutorías agendadas...</td>
             </tr>
           </tbody>
         </table>
@@ -202,10 +213,10 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-titulo">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-cancelar-titulo">Cancelar Participación</h3>
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <div class="modal-body">
-        <p id="confirmar-cancelar-mensaje" style="color: var(--color-text);"></p>
+        <p id="confirmar-cancelar-mensaje" class="modal-message"></p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary btn-modal-cancelar">Volver</button>
@@ -223,6 +234,8 @@
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/componentes/utilidades.js"></script>
+  <script src="../js/componentes/modal.js"></script>
+  <script src="../js/componentes/tabla.js"></script>
   <script src="../js/componentes/menu.js"></script>
   <script src="../js/componentes/layout.js"></script>
   <script src="../js/modelos/reservaModelo.js"></script>
