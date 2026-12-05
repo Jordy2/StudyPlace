@@ -1,3 +1,4 @@
+/** Vista de formulario y tablas de reservas para estudiantes y mentores. */
 const ReservaVista = {
   escaparHtml(texto) {
     return window.Utilidades.escaparHtml(texto);

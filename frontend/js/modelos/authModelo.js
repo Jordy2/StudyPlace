@@ -1,3 +1,4 @@
+/** Modelo cliente para autenticación y registro de usuarios vía API.fetch. */
 const AuthModelo = {
   async login(correo, password) {
     return await window.API.fetch('auth/login.php', {

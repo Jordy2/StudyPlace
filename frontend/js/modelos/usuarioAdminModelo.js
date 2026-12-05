@@ -1,3 +1,4 @@
+/** Modelo cliente administrativo para gestión de usuarios y lectura de auditoría. */
 const UsuarioAdminModelo = {
   async listarUsuarios(filtros = {}) {
     const params = new URLSearchParams();

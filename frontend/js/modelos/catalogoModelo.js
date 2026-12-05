@@ -1,3 +1,4 @@
+/** Modelo cliente para el CRUD de catálogos de materias y espacios. */
 const CatalogoModelo = {
   async obtenerMaterias(todas = true) {
     const query = todas ? '?todas=1' : '';

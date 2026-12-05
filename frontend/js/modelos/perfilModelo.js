@@ -1,3 +1,4 @@
+/** Modelo cliente para consultar y actualizar el perfil personal y materias dominadas. */
 const PerfilModelo = {
   async obtenerPerfil() {
     const res = await window.API.fetch('perfil/perfil.php');

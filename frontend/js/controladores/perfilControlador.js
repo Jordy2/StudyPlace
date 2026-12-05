@@ -1,3 +1,6 @@
+/**
+ * Controlador de perfil.html: edición de cuenta, contraseña y materias dominadas del mentor (RF5).
+ */
 const PerfilControlador = {
   perfilActual: null,
 

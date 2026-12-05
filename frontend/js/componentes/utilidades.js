@@ -1,3 +1,6 @@
+/**
+ * Utilidades compartidas de UI, sanitización HTML/URL, alertas, pestañas y modales accesibles.
+ */
 const Utilidades = {
   escaparHtml(texto) {
     if (texto === null || texto === undefined) return '';

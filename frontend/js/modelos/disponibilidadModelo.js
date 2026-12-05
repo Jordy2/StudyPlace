@@ -1,3 +1,4 @@
+/** Modelo cliente para la gestión de franjas horarias del mentor. */
 const DisponibilidadModelo = {
   async listar() {
     const res = await window.API.fetch('disponibilidad/disponibilidad.php');

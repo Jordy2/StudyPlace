@@ -1,3 +1,6 @@
+/**
+ * Controlador de búsqueda asíncrona de mentores por materia y día en buscar.html (RF9).
+ */
 const BusquedaControlador = {
   temporizador: null,
 
@@ -31,6 +34,7 @@ const BusquedaControlador = {
     this.buscar();
   },
 
+  /** Ejecuta la búsqueda con debounce de 180 ms para evitar peticiones redundantes al cambiar filtros. */
   buscar() {
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(async () => {

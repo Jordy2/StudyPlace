@@ -1,3 +1,6 @@
+/**
+ * Controlador administrativo para usuarios.html y auditoria.html (RF17, RF19).
+ */
 const UsuarioAdminControlador = {
   accionPendiente: null,
 

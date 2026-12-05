@@ -1,3 +1,6 @@
+/**
+ * Controlador CRUD de catálogos de materias y espacios para administrador en catalogos.html (RF6, RF8).
+ */
 const CatalogoControlador = {
   materiaEnEdicion: null,
   espacioEnEdicion: null,

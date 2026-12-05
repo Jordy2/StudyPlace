@@ -1,3 +1,4 @@
+/** Vista de nivel, barra de progreso accesible (aria-valuenow), reglas e historial XP. */
 const GamificacionVista = {
   escaparHtml(texto) {
     return window.Utilidades.escaparHtml(texto);

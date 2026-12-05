@@ -1,3 +1,4 @@
+/** Vista de perfil académico y selector de materias dominadas para mentores. */
 const PerfilVista = {
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { scrollArriba: true });

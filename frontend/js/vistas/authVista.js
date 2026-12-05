@@ -1,3 +1,4 @@
+/** Vista de formularios de login y registro con feedback accesible en tiempo real. */
 const AuthVista = {
   mostrarAlerta(mensaje, tipo = 'error') {
     window.Utilidades.mostrarAlerta('alerta', mensaje, tipo === 'error', { duracionMs: 0 });

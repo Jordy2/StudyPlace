@@ -1,3 +1,4 @@
+/** Vista de resultados de búsqueda de mentores, contador y estado aria-busy. */
 const BusquedaVista = {
   llenarMaterias(materias) {
     const select = document.getElementById('buscar-materia');

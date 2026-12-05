@@ -1,3 +1,4 @@
+/** Vista de tablas y modales CRUD de materias y espacios (con sanitización de enlaces virtuales). */
 const CatalogoVista = {
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError);

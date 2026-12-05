@@ -1,3 +1,6 @@
+/**
+ * Componente de barra de navegación dinámica adaptada al rol del usuario autenticado (RNF4).
+ */
 const MenuComponente = {
   obtenerRutas() {
     const esSubpagina = window.location.pathname.includes('/paginas/');

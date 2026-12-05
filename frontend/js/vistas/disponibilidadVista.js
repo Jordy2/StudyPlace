@@ -1,3 +1,4 @@
+/** Vista de listado de franjas horarias y modales de edición/confirmación del mentor. */
 const DisponibilidadVista = {
   mostrarAlerta(texto, error = false) {
     window.Utilidades.mostrarAlerta('alerta-global', texto, error);

@@ -1,3 +1,6 @@
+/**
+ * Gestor global de sesión en frontend: sincroniza token/usuario con auth/me.php y menú móvil.
+ */
 const Layout = {
   usuarioActual: null,
   _promesaListo: null,
@@ -12,6 +15,9 @@ const Layout = {
     return this._promesaListo;
   },
 
+  /**
+   * Inicializa la sesión y revalida contra auth/me.php; conserva caché ante fallos temporales de red/503.
+   */
   async inicializar() {
     this.esperarInicializacion();
     const token = window.API?.obtenerToken();

@@ -1,3 +1,6 @@
+/**
+ * Controlador de franjas horarias del mentor en disponibilidad.html (RF7).
+ */
 const DisponibilidadControlador = {
   disponibilidad: [],
   idAEliminar: null,

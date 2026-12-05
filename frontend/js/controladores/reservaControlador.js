@@ -1,3 +1,6 @@
+/**
+ * Controlador de reservas.html: agenda del mentor, nuevas reservas, unión a grupales y cancelaciones (RF10, RF11).
+ */
 const ReservaControlador = {
   mentores: [],
   espacios: [],
@@ -177,6 +180,7 @@ const ReservaControlador = {
     return `${yyyy}-${mm}-${dd}`;
   },
 
+  /** Calcula la fecha local (YYYY-MM-DD) más próxima para el día de la franja seleccionada. */
   proximaFechaParaDia(diaSemana) {
     const objetivo = this.DIAS_INDICE[diaSemana];
     if (objetivo === undefined) return '';

@@ -1,3 +1,6 @@
+/**
+ * Controlador de la pantalla logros.html: carga nivel, historial de XP y reglas (RF20).
+ */
 const GamificacionControlador = {
   async inicializar() {
     await window.Layout?.esperarInicializacion();

@@ -1,3 +1,6 @@
+/**
+ * Controlador de eventos y validación en tiempo real para login.html y registro.html.
+ */
 document.addEventListener('DOMContentLoaded', () => {
   window.Utilidades.inicializarTogglePasswords();
 

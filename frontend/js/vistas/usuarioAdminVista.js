@@ -1,3 +1,4 @@
+/** Vista administrativa de tabla de usuarios, modal de confirmación y tabla de auditoría. */
 const UsuarioAdminVista = {
   ETIQUETAS_ACCION: {
     suspender_usuario: 'Suspender usuario',

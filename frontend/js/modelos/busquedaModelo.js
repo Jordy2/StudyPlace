@@ -1,3 +1,4 @@
+/** Modelo cliente para consulta de materias activas y búsqueda filtrada de mentores. */
 const BusquedaModelo = {
   async listarMaterias() {
     const res = await window.API.fetch('catalogos/materias.php');
