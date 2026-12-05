@@ -201,7 +201,7 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
 - [ ] Documentar cómo abrir y ejecutar el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
-- [ ] Incluir el **Artículo de investigación**.
+- [x] Incluir el **Artículo de investigación**.
 
 ### Segundo parcial
 - [ ] Completar módulos del Segundo Parcial (`M7`–`M9`, `M10 completo`, `M11 moderación`).
