@@ -1,207 +1,308 @@
 /** Vista de formulario y tablas de reservas para estudiantes y mentores. */
 const ReservaVista = {
-  escaparHtml(texto) {
-    return window.Utilidades.escaparHtml(texto);
+  configurarEventosEstudiante({
+    fechaMinima,
+    onCambiarMentor,
+    onCambiarDisponibilidad,
+    onCambiarTipo,
+    onCambiarEspacio,
+    onEnviarReserva,
+    onCancelarReserva,
+    onUnirseGrupal,
+  } = {}) {
+    window.Utilidades.configurarTabs();
+
+    const inputFecha = document.getElementById('reserva-fecha');
+    if (inputFecha && fechaMinima) {
+      inputFecha.min = fechaMinima;
+    }
+
+    document.getElementById('reserva-mentor')?.addEventListener('change', () => onCambiarMentor?.());
+    document.getElementById('reserva-disponibilidad')?.addEventListener('change', () => onCambiarDisponibilidad?.());
+    document.getElementById('reserva-tipo')?.addEventListener('change', () => onCambiarTipo?.());
+    document.getElementById('reserva-espacio')?.addEventListener('change', () => onCambiarEspacio?.());
+
+    document.getElementById('form-reserva')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      onEnviarReserva?.();
+    });
+
+    window.TablaComponente.vincularAcciones('tabla-mis-reservas-body', {
+      cancelar: (id) => onCancelarReserva?.(Number(id)),
+    });
+
+    window.TablaComponente.vincularAcciones('tabla-grupales-body', {
+      unirse: (id) => onUnirseGrupal?.(Number(id)),
+    });
   },
 
-  capitalizar(texto) {
-    return window.Utilidades.capitalizar(texto);
+  mostrarSeccionPorRol(rol) {
+    const seccionEstudiante = document.getElementById('seccion-estudiante-reservas');
+    const seccionMentor = document.getElementById('seccion-mentor-reservas');
+    const esMentor = rol === 'mentor';
+
+    if (seccionEstudiante) seccionEstudiante.hidden = esMentor;
+    if (seccionMentor) seccionMentor.hidden = !esMentor;
   },
 
   mostrarAlerta(mensaje, esError = false) {
     window.Utilidades.mostrarAlerta('alerta-global', mensaje, esError, { duracionMs: 5000 });
   },
 
-  abrirModal(modalId, focoInicialId = null) {
-    window.Utilidades.Modal.abrir(modalId, focoInicialId);
+  activarTab(targetId) {
+    window.Utilidades.activarTab(targetId);
   },
 
-  cerrarModal(modalId) {
-    window.Utilidades.Modal.cerrar(modalId);
+  setCargandoReserva(cargando) {
+    window.Utilidades.setBotonCargando('btn-submit-reserva', cargando, 'Confirmar Reserva (+10 XP)', 'Reservando...');
+  },
+
+  obtenerMentorIdSeleccionado() {
+    return Number(document.getElementById('reserva-mentor')?.value || 0);
+  },
+
+  obtenerDisponibilidadIdSeleccionada() {
+    return Number(document.getElementById('reserva-disponibilidad')?.value || 0);
+  },
+
+  obtenerEspacioIdSeleccionado() {
+    return Number(document.getElementById('reserva-espacio')?.value || 0);
+  },
+
+  obtenerTipoSeleccionado() {
+    return document.getElementById('reserva-tipo')?.value || 'individual';
+  },
+
+  obtenerDatosFormulario() {
+    const espacioVal = document.getElementById('reserva-espacio')?.value || '';
+    const tipo = this.obtenerTipoSeleccionado();
+    const cupo = Number(document.getElementById('reserva-cupo')?.value || 1);
+
+    return {
+      mentorId: this.obtenerMentorIdSeleccionado(),
+      materiaId: Number(document.getElementById('reserva-materia')?.value || 0),
+      disponibilidadId: this.obtenerDisponibilidadIdSeleccionada(),
+      espacioId: espacioVal ? Number(espacioVal) : null,
+      fecha: document.getElementById('reserva-fecha')?.value || '',
+      horaInicio: document.getElementById('reserva-inicio')?.value || '',
+      horaFin: document.getElementById('reserva-fin')?.value || '',
+      tipo,
+      cupoMaximo: tipo === 'individual' ? 1 : cupo,
+    };
+  },
+
+  seleccionarMentor(mentorId) {
+    const select = document.getElementById('reserva-mentor');
+    if (select && mentorId) select.value = String(mentorId);
+  },
+
+  seleccionarMateria(materiaId) {
+    const select = document.getElementById('reserva-materia');
+    if (select && materiaId) select.value = String(materiaId);
+  },
+
+  seleccionarDisponibilidad(dispId) {
+    const select = document.getElementById('reserva-disponibilidad');
+    if (select && dispId) select.value = String(dispId);
+  },
+
+  actualizarAyudaFranja(texto) {
+    const ayudaDia = document.getElementById('ayuda-dia-franja');
+    if (ayudaDia) ayudaDia.textContent = texto;
+  },
+
+  aplicarFranja({ horaInicio, horaFin, fechaSugerida, ayudaTexto }) {
+    const inputInicio = document.getElementById('reserva-inicio');
+    const inputFin = document.getElementById('reserva-fin');
+    const inputFecha = document.getElementById('reserva-fecha');
+
+    if (inputInicio) inputInicio.value = horaInicio;
+    if (inputFin) inputFin.value = horaFin;
+    if (inputFecha && fechaSugerida) inputFecha.value = fechaSugerida;
+    if (ayudaTexto) this.actualizarAyudaFranja(ayudaTexto);
+  },
+
+  configurarModoCupo({ esIndividual, maxCapacidad = 100 }) {
+    const inputCupo = document.getElementById('reserva-cupo');
+    if (!inputCupo) return;
+
+    if (esIndividual) {
+      inputCupo.value = '1';
+      inputCupo.min = '1';
+      inputCupo.max = '1';
+      inputCupo.disabled = true;
+      return;
+    }
+
+    inputCupo.disabled = false;
+    inputCupo.min = '2';
+    inputCupo.max = String(maxCapacidad);
+    if (Number(inputCupo.value) < 2) {
+      inputCupo.value = String(Math.min(5, maxCapacidad));
+    } else if (Number(inputCupo.value) > maxCapacidad) {
+      inputCupo.value = String(maxCapacidad);
+    }
   },
 
   formatearEspacio(r) {
+    const { escaparHtml, formatearEnlaceSeguro } = window.Utilidades;
     if (!r.espacio_nombre) {
       return '<span class="text-muted">Sin especificar</span>';
     }
+
     let detalle = '';
     if (r.espacio_tipo === 'virtual') {
       if (r.espacio_enlace) {
-        const urlSegura = window.Utilidades.esUrlWebSegura(r.espacio_enlace);
-        detalle = urlSegura
-          ? `<small class="block-meta"><a href="${this.escaparHtml(urlSegura)}" target="_blank" rel="noopener noreferrer">Enlace virtual</a></small>`
-          : `<small class="block-meta text-muted">${this.escaparHtml(r.espacio_enlace)}</small>`;
+        detalle = `<small class="block-meta text-muted">${formatearEnlaceSeguro(r.espacio_enlace, 'Enlace virtual')}</small>`;
       }
     } else if (r.espacio_ubicacion) {
-      detalle = `<small class="block-meta text-muted">${this.escaparHtml(r.espacio_ubicacion)}</small>`;
+      detalle = `<small class="block-meta text-muted">${escaparHtml(r.espacio_ubicacion)}</small>`;
     }
 
-    return `<strong>${this.escaparHtml(r.espacio_nombre)}</strong>${detalle}`;
+    return `<strong>${escaparHtml(r.espacio_nombre)}</strong>${detalle}`;
   },
 
   badgeEstado(estado) {
+    const { escaparHtml } = window.Utilidades;
     const clase = `badge-${estado || 'pendiente'}`;
-    return `<span class="badge ${this.escaparHtml(clase)}">${this.escaparHtml(estado)}</span>`;
+    return `<span class="badge ${escaparHtml(clase)}">${escaparHtml(estado)}</span>`;
   },
 
   llenarMentores(mentores) {
-    const select = document.getElementById('reserva-mentor');
-    if (!select) return;
-
-    select.innerHTML = '<option value="">-- Selecciona un mentor --</option>';
-    mentores.forEach((m) => {
-      const opt = document.createElement('option');
-      opt.value = String(m.id);
-      opt.textContent = m.semestre ? `${m.nombre} (Semestre ${m.semestre})` : m.nombre;
-      select.appendChild(opt);
+    window.Utilidades.llenarSelect('reserva-mentor', mentores, {
+      placeholder: '-- Selecciona un mentor --',
+      mapear: (m) => ({
+        value: m.id,
+        label: m.semestre ? `${m.nombre} (Semestre ${m.semestre})` : m.nombre,
+      }),
     });
   },
 
   llenarMaterias(materias) {
-    const select = document.getElementById('reserva-materia');
-    if (!select) return;
-
-    select.innerHTML = '<option value="">-- Selecciona una materia --</option>';
-    (materias || []).forEach((m) => {
-      const opt = document.createElement('option');
-      opt.value = String(m.id);
-      opt.textContent = `${m.codigo} - ${m.nombre}`;
-      select.appendChild(opt);
+    window.Utilidades.llenarSelect('reserva-materia', materias, {
+      placeholder: '-- Selecciona una materia --',
+      mapear: (m) => ({ value: m.id, label: `${m.codigo} - ${m.nombre}` }),
     });
   },
 
   llenarDisponibilidades(horarios) {
-    const select = document.getElementById('reserva-disponibilidad');
-    if (!select) return;
-
-    select.innerHTML = '<option value="">-- Selecciona una franja --</option>';
-    (horarios || []).forEach((h) => {
-      const opt = document.createElement('option');
-      opt.value = String(h.id);
-      opt.textContent = `${this.capitalizar(h.dia_semana)}: ${h.hora_inicio} - ${h.hora_fin}`;
-      select.appendChild(opt);
+    const { capitalizar } = window.Utilidades;
+    window.Utilidades.llenarSelect('reserva-disponibilidad', horarios, {
+      placeholder: '-- Selecciona una franja --',
+      mapear: (h) => ({
+        value: h.id,
+        label: `${capitalizar(h.dia_semana)}: ${h.hora_inicio} - ${h.hora_fin}`,
+      }),
     });
   },
 
   llenarEspacios(espacios) {
-    const select = document.getElementById('reserva-espacio');
-    if (!select) return;
-
-    select.innerHTML = '<option value="">-- Sin espacio asignado (opcional) --</option>';
-    (espacios || []).forEach((e) => {
-      const opt = document.createElement('option');
-      opt.value = String(e.id);
-      const info = e.tipo === 'fisico'
-        ? `Aula física - Cap. ${e.capacidad}`
-        : 'Sala virtual';
-      opt.textContent = `${e.nombre} (${info})`;
-      select.appendChild(opt);
+    window.Utilidades.llenarSelect('reserva-espacio', espacios, {
+      placeholder: '-- Sin espacio asignado (opcional) --',
+      mapear: (e) => ({
+        value: e.id,
+        label: `${e.nombre} (${e.tipo === 'fisico' ? `Aula física - Cap. ${e.capacidad}` : 'Sala virtual'})`,
+      }),
     });
   },
 
-  renderizarMisReservasEstudiante(reservas, onCancelar) {
-    const tbody = document.getElementById('tabla-mis-reservas-body');
-    if (!tbody) return;
+  renderizarMisReservasEstudiante(reservas, puedeCancelarFn) {
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-mis-reservas-body',
+      reservas,
+      7,
+      'Aún no tienes reservas activas.',
+      (r) => {
+        const puedeCancelar = typeof puedeCancelarFn === 'function' ? puedeCancelarFn(r) : false;
+        const horaIni = escaparHtml(String(r.hora_inicio).slice(0, 5));
+        const horaFin = escaparHtml(String(r.hora_fin).slice(0, 5));
+        const accionesHtml = puedeCancelar
+          ? `<button type="button" class="btn btn-danger btn-sm" data-accion="cancelar" data-id="${escaparHtml(r.id)}">Cancelar</button>`
+          : '<span class="text-muted">-</span>';
 
-    if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Aún no tienes reservas activas.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = '';
-    reservas.forEach((r) => {
-      const tr = document.createElement('tr');
-      const puedeCancelar = r.estado === 'pendiente' || r.estado === 'aceptada';
-      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
-      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
-
-      tr.innerHTML = `
-        <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
-        <td>${this.escaparHtml(r.mentor_nombre)}</td>
-        <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
-        <td>${this.formatearEspacio(r)}</td>
-        <td><span class="badge badge-rol">${this.escaparHtml(r.tipo)}</span><br><small>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</small></td>
-        <td>${this.badgeEstado(r.estado)}</td>
-        <td><div class="table-actions"></div></td>
-      `;
-
-      const acciones = tr.querySelector('.table-actions');
-      if (puedeCancelar) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-danger btn-sm';
-        btn.textContent = 'Cancelar';
-        btn.addEventListener('click', () => onCancelar(r));
-        acciones.appendChild(btn);
-      } else {
-        acciones.innerHTML = '<span class="text-muted">-</span>';
+        return `
+          <tr>
+            <td><strong>${escaparHtml(r.materia_codigo)}</strong> - ${escaparHtml(r.materia_nombre)}</td>
+            <td>${escaparHtml(r.mentor_nombre)}</td>
+            <td class="nowrap">${escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
+            <td>${this.formatearEspacio(r)}</td>
+            <td><span class="badge badge-rol">${escaparHtml(r.tipo)}</span><br><small>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</small></td>
+            <td>${this.badgeEstado(r.estado)}</td>
+            <td><div class="table-actions">${accionesHtml}</div></td>
+          </tr>
+        `;
       }
-
-      tbody.appendChild(tr);
-    });
+    );
   },
 
-  renderizarGrupalesDisponibles(reservas, onUnirse) {
-    const tbody = document.getElementById('tabla-grupales-body');
-    if (!tbody) return;
+  renderizarGrupalesDisponibles(reservas) {
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-grupales-body',
+      reservas,
+      7,
+      'No hay tutorías grupales con cupos disponibles en este momento.',
+      (r) => {
+        const horaIni = escaparHtml(String(r.hora_inicio).slice(0, 5));
+        const horaFin = escaparHtml(String(r.hora_fin).slice(0, 5));
+        const libres = Math.max(0, Number(r.cupo_maximo) - Number(r.participantes));
 
-    if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No hay tutorías grupales con cupos disponibles en este momento.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = '';
-    reservas.forEach((r) => {
-      const tr = document.createElement('tr');
-      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
-      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
-      const libres = Math.max(0, Number(r.cupo_maximo) - Number(r.participantes));
-
-      tr.innerHTML = `
-        <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
-        <td>${this.escaparHtml(r.mentor_nombre)}</td>
-        <td>${this.escaparHtml(r.solicitante_nombre)}</td>
-        <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
-        <td>${this.formatearEspacio(r)}</td>
-        <td><strong>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</strong><br><small class="text-success">${libres} cupo(s) libre(s)</small></td>
-        <td><div class="table-actions"></div></td>
-      `;
-
-      const acciones = tr.querySelector('.table-actions');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-primary btn-sm';
-      btn.textContent = 'Unirse';
-      btn.addEventListener('click', () => onUnirse(r));
-      acciones.appendChild(btn);
-
-      tbody.appendChild(tr);
-    });
+        return `
+          <tr>
+            <td><strong>${escaparHtml(r.materia_codigo)}</strong> - ${escaparHtml(r.materia_nombre)}</td>
+            <td>${escaparHtml(r.mentor_nombre)}</td>
+            <td>${escaparHtml(r.solicitante_nombre)}</td>
+            <td class="nowrap">${escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
+            <td>${this.formatearEspacio(r)}</td>
+            <td><strong>${Number(r.participantes)} / ${Number(r.cupo_maximo)}</strong><br><small class="text-success">${libres} cupo(s) libre(s)</small></td>
+            <td><div class="table-actions"><button type="button" class="btn btn-primary btn-sm" data-accion="unirse" data-id="${escaparHtml(r.id)}">Unirse</button></div></td>
+          </tr>
+        `;
+      }
+    );
   },
 
   renderizarReservasMentor(reservas) {
-    const tbody = document.getElementById('tabla-mentor-reservas-body');
-    if (!tbody) return;
+    const { escaparHtml } = window.Utilidades;
+    window.TablaComponente.renderizarFilas(
+      'tabla-mentor-reservas-body',
+      reservas,
+      6,
+      'Aún no tienes tutorías reservadas.',
+      (r) => {
+        const horaIni = escaparHtml(String(r.hora_inicio).slice(0, 5));
+        const horaFin = escaparHtml(String(r.hora_fin).slice(0, 5));
+        return `
+          <tr>
+            <td><strong>${escaparHtml(r.materia_codigo)}</strong> - ${escaparHtml(r.materia_nombre)}</td>
+            <td>${escaparHtml(r.solicitante_nombre)}</td>
+            <td class="nowrap">${escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
+            <td>${this.formatearEspacio(r)}</td>
+            <td><span class="badge badge-rol">${escaparHtml(r.tipo)}</span> (${Number(r.participantes)} / ${Number(r.cupo_maximo)})</td>
+            <td>${this.badgeEstado(r.estado)}</td>
+          </tr>
+        `;
+      }
+    );
+  },
 
-    if (!reservas || reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Aún no tienes tutorías reservadas.</td></tr>';
-      return;
-    }
+  abrirConfirmacionCancelar(reserva, onConfirmar) {
+    window.ModalComponente.confirmar({
+      modalId: 'modal-confirmar-cancelar',
+      mensajeId: 'confirmar-cancelar-mensaje',
+      btnConfirmarId: 'btn-confirmar-cancelar',
+      titulo: 'Cancelar Participación',
+      mensaje: `¿Seguro que deseas cancelar tu participación en ${reserva.materia_nombre} con ${reserva.mentor_nombre} el ${reserva.fecha}?`,
+      textoConfirmar: 'Confirmar Cancelación',
+      textoCargando: 'Cancelando...',
+      variante: 'danger',
+      onConfirmar,
+    });
+  },
 
-    tbody.innerHTML = reservas.map((r) => {
-      const horaIni = this.escaparHtml(String(r.hora_inicio).slice(0, 5));
-      const horaFin = this.escaparHtml(String(r.hora_fin).slice(0, 5));
-      return `
-        <tr>
-          <td><strong>${this.escaparHtml(r.materia_codigo)}</strong> - ${this.escaparHtml(r.materia_nombre)}</td>
-          <td>${this.escaparHtml(r.solicitante_nombre)}</td>
-          <td class="nowrap">${this.escaparHtml(r.fecha)}<br><small class="text-muted">${horaIni} - ${horaFin}</small></td>
-          <td>${this.formatearEspacio(r)}</td>
-          <td><span class="badge badge-rol">${this.escaparHtml(r.tipo)}</span> (${Number(r.participantes)} / ${Number(r.cupo_maximo)})</td>
-          <td>${this.badgeEstado(r.estado)}</td>
-        </tr>
-      `;
-    }).join('');
+  cerrarConfirmacionCancelar() {
+    window.ModalComponente.cerrar('modal-confirmar-cancelar');
   },
 };
 

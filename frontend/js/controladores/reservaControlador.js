@@ -4,7 +4,8 @@
 const ReservaControlador = {
   mentores: [],
   espacios: [],
-  reservaCancelarId: null,
+  misReservas: [],
+  grupalesDisponibles: [],
 
   DIAS_INDICE: {
     domingo: 0,
@@ -21,68 +22,36 @@ const ReservaControlador = {
     if (!window.Layout?.requerirRol(['estudiante', 'mentor'])) return;
 
     const usuario = window.Layout.obtenerUsuario();
-    const seccionEstudiante = document.getElementById('seccion-estudiante-reservas');
-    const seccionMentor = document.getElementById('seccion-mentor-reservas');
+    window.ReservaVista.mostrarSeccionPorRol(usuario.rol);
 
     if (usuario.rol === 'mentor') {
-      if (seccionEstudiante) seccionEstudiante.style.display = 'none';
-      if (seccionMentor) seccionMentor.style.display = 'block';
       await this.cargarReservasMentor();
       return;
     }
 
-    if (seccionEstudiante) seccionEstudiante.style.display = 'block';
-    if (seccionMentor) seccionMentor.style.display = 'none';
+    window.ReservaVista.configurarEventosEstudiante({
+      fechaMinima: this.fechaHoyLocal(),
+      onCambiarMentor: () => this.alCambiarMentor(),
+      onCambiarDisponibilidad: () => this.alCambiarDisponibilidad(),
+      onCambiarTipo: () => this.alCambiarTipo(),
+      onCambiarEspacio: () => this.actualizarLimiteCupo(),
+      onEnviarReserva: () => this.enviarReserva(),
+      onCancelarReserva: (id) => {
+        const reserva = this.misReservas.find((r) => Number(r.id) === id);
+        if (reserva) this.pedirConfirmacionCancelar(reserva);
+      },
+      onUnirseGrupal: (id) => {
+        const grupal = this.grupalesDisponibles.find((r) => Number(r.id) === id);
+        if (grupal) this.unirseAGrupal(grupal);
+      },
+    });
 
-    this.configurarEventosEstudiante();
     await this.cargarCatalogosReserva();
     this.aplicarParametrosUrl();
     await Promise.all([
       this.cargarMisReservas(),
       this.cargarGrupalesDisponibles(),
     ]);
-  },
-
-  configurarEventosEstudiante() {
-    window.Utilidades.configurarTabs();
-
-    const inputFecha = document.getElementById('reserva-fecha');
-    if (inputFecha) {
-      inputFecha.min = this.fechaHoyLocal();
-    }
-
-    document.getElementById('reserva-mentor')?.addEventListener('change', () => this.alCambiarMentor());
-    document.getElementById('reserva-disponibilidad')?.addEventListener('change', () => this.alCambiarDisponibilidad());
-    document.getElementById('reserva-tipo')?.addEventListener('change', () => this.alCambiarTipo());
-    document.getElementById('reserva-espacio')?.addEventListener('change', () => this.actualizarLimiteCupo());
-
-    document.getElementById('form-reserva')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.enviarReserva();
-    });
-
-    document.querySelectorAll('.modal-close, .btn-modal-cancelar').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.ReservaVista.cerrarModal('modal-confirmar-cancelar');
-        this.reservaCancelarId = null;
-      });
-    });
-
-    document.getElementById('btn-confirmar-cancelar')?.addEventListener('click', () => this.confirmarCancelacion());
-  },
-
-  activarTab(targetId) {
-    document.querySelectorAll('.tab-btn').forEach((b) => {
-      const activo = b.dataset.target === targetId;
-      b.classList.toggle('active', activo);
-      b.setAttribute('aria-selected', activo ? 'true' : 'false');
-      b.setAttribute('tabindex', activo ? '0' : '-1');
-    });
-    document.querySelectorAll('.tab-content').forEach((c) => {
-      const activo = c.id === targetId;
-      c.classList.toggle('active', activo);
-      c.hidden = !activo;
-    });
   },
 
   async cargarCatalogosReserva() {
@@ -111,28 +80,21 @@ const ReservaControlador = {
 
     if (!mentorId) return;
 
-    const selectMentor = document.getElementById('reserva-mentor');
-    if (selectMentor) {
-      selectMentor.value = mentorId;
-      this.alCambiarMentor();
-    }
+    window.ReservaVista.seleccionarMentor(mentorId);
+    this.alCambiarMentor();
 
     if (materiaId) {
-      const selectMateria = document.getElementById('reserva-materia');
-      if (selectMateria) selectMateria.value = materiaId;
+      window.ReservaVista.seleccionarMateria(materiaId);
     }
 
     if (dispId) {
-      const selectDisp = document.getElementById('reserva-disponibilidad');
-      if (selectDisp) {
-        selectDisp.value = dispId;
-        this.alCambiarDisponibilidad();
-      }
+      window.ReservaVista.seleccionarDisponibilidad(dispId);
+      this.alCambiarDisponibilidad();
     }
   },
 
   obtenerMentorSeleccionado() {
-    const mentorId = Number(document.getElementById('reserva-mentor')?.value || 0);
+    const mentorId = window.ReservaVista.obtenerMentorIdSeleccionado();
     return this.mentores.find((m) => Number(m.id) === mentorId) || null;
   },
 
@@ -140,36 +102,26 @@ const ReservaControlador = {
     const mentor = this.obtenerMentorSeleccionado();
     window.ReservaVista.llenarMaterias(mentor?.materias || []);
     window.ReservaVista.llenarDisponibilidades(mentor?.horarios || []);
-
-    const ayudaDia = document.getElementById('ayuda-dia-franja');
-    if (ayudaDia) ayudaDia.textContent = 'Selecciona una franja horaria del mentor.';
+    window.ReservaVista.actualizarAyudaFranja('Selecciona una franja horaria del mentor.');
   },
 
   alCambiarDisponibilidad() {
     const mentor = this.obtenerMentorSeleccionado();
-    const dispId = Number(document.getElementById('reserva-disponibilidad')?.value || 0);
+    const dispId = window.ReservaVista.obtenerDisponibilidadIdSeleccionada();
     const franja = (mentor?.horarios || []).find((h) => Number(h.id) === dispId);
 
-    const inputInicio = document.getElementById('reserva-inicio');
-    const inputFin = document.getElementById('reserva-fin');
-    const inputFecha = document.getElementById('reserva-fecha');
-    const ayudaDia = document.getElementById('ayuda-dia-franja');
-
     if (!franja) {
-      if (ayudaDia) ayudaDia.textContent = 'Selecciona una franja horaria del mentor.';
+      window.ReservaVista.actualizarAyudaFranja('Selecciona una franja horaria del mentor.');
       return;
     }
 
-    if (inputInicio) inputInicio.value = franja.hora_inicio;
-    if (inputFin) inputFin.value = franja.hora_fin;
-
-    if (ayudaDia) {
-      ayudaDia.textContent = `La fecha debe caer en ${window.ReservaVista.capitalizar(franja.dia_semana)} (${franja.hora_inicio} a ${franja.hora_fin}).`;
-    }
-
-    if (inputFecha) {
-      inputFecha.value = this.proximaFechaParaDia(franja.dia_semana);
-    }
+    const diaTexto = window.Utilidades.capitalizar(franja.dia_semana);
+    window.ReservaVista.aplicarFranja({
+      horaInicio: franja.hora_inicio,
+      horaFin: franja.hora_fin,
+      fechaSugerida: this.proximaFechaParaDia(franja.dia_semana),
+      ayudaTexto: `La fecha debe caer en ${diaTexto} (${franja.hora_inicio} a ${franja.hora_fin}).`,
+    });
   },
 
   fechaHoyLocal() {
@@ -197,50 +149,42 @@ const ReservaControlador = {
     return `${yyyy}-${mm}-${dd}`;
   },
 
-  alCambiarTipo() {
-    const tipo = document.getElementById('reserva-tipo')?.value || 'individual';
-    const inputCupo = document.getElementById('reserva-cupo');
-    if (!inputCupo) return;
+  calcularMaxCapacidadGrupal() {
+    const espacioId = window.ReservaVista.obtenerEspacioIdSeleccionado();
+    const espacio = this.espacios.find((e) => Number(e.id) === espacioId);
+    return espacio && espacio.tipo === 'fisico' && espacio.capacidad
+      ? Math.min(100, Number(espacio.capacidad))
+      : 100;
+  },
 
-    if (tipo === 'individual') {
-      inputCupo.value = '1';
-      inputCupo.min = '1';
-      inputCupo.max = '1';
-      inputCupo.disabled = true;
-    } else {
-      inputCupo.disabled = false;
-      inputCupo.min = '2';
-      if (Number(inputCupo.value) < 2) inputCupo.value = '5';
-      this.actualizarLimiteCupo();
-    }
+  alCambiarTipo() {
+    const tipo = window.ReservaVista.obtenerTipoSeleccionado();
+    window.ReservaVista.configurarModoCupo({
+      esIndividual: tipo === 'individual',
+      maxCapacidad: this.calcularMaxCapacidadGrupal(),
+    });
   },
 
   actualizarLimiteCupo() {
-    const tipo = document.getElementById('reserva-tipo')?.value || 'individual';
-    const inputCupo = document.getElementById('reserva-cupo');
-    const espacioId = Number(document.getElementById('reserva-espacio')?.value || 0);
-    if (!inputCupo || tipo !== 'grupal') return;
-
-    const espacio = this.espacios.find((e) => Number(e.id) === espacioId);
-    const maxCapacidad = espacio && espacio.tipo === 'fisico' && espacio.capacidad
-      ? Math.min(100, Number(espacio.capacidad))
-      : 100;
-
-    inputCupo.max = String(maxCapacidad);
-    if (Number(inputCupo.value) > maxCapacidad) {
-      inputCupo.value = String(maxCapacidad);
-    }
+    const tipo = window.ReservaVista.obtenerTipoSeleccionado();
+    if (tipo !== 'grupal') return;
+    window.ReservaVista.configurarModoCupo({
+      esIndividual: false,
+      maxCapacidad: this.calcularMaxCapacidadGrupal(),
+    });
   },
 
-  validarFormulario() {
-    const mentorId = Number(document.getElementById('reserva-mentor')?.value || 0);
-    const materiaId = Number(document.getElementById('reserva-materia')?.value || 0);
-    const disponibilidadId = Number(document.getElementById('reserva-disponibilidad')?.value || 0);
-    const fecha = document.getElementById('reserva-fecha')?.value || '';
-    const horaInicio = document.getElementById('reserva-inicio')?.value || '';
-    const horaFin = document.getElementById('reserva-fin')?.value || '';
-    const tipo = document.getElementById('reserva-tipo')?.value || 'individual';
-    const cupo = Number(document.getElementById('reserva-cupo')?.value || 1);
+  validarFormulario(datos) {
+    const {
+      mentorId,
+      materiaId,
+      disponibilidadId,
+      fecha,
+      horaInicio,
+      horaFin,
+      tipo,
+      cupoMaximo,
+    } = datos;
 
     if (!mentorId || !materiaId || !disponibilidadId) {
       throw new Error('Selecciona mentor, materia y franja horaria.');
@@ -255,7 +199,7 @@ const ReservaControlador = {
       throw new Error('No puedes reservar en una fecha pasada.');
     }
 
-    if (!horaInicio || !horaFin || horaInicio >= horaFin) {
+    if (!window.Utilidades.Validadores.esRangoHorarioValido(horaInicio, horaFin)) {
       throw new Error('La hora de inicio debe ser anterior a la hora de fin.');
     }
 
@@ -267,7 +211,7 @@ const ReservaControlador = {
       }
     }
 
-    const mentor = this.obtenerMentorSeleccionado();
+    const mentor = this.mentores.find((m) => Number(m.id) === mentorId) || null;
     const franja = (mentor?.horarios || []).find((h) => Number(h.id) === disponibilidadId);
     if (franja) {
       const [y, m, d] = fecha.split('-').map(Number);
@@ -280,32 +224,28 @@ const ReservaControlador = {
       }
     }
 
-    if (tipo === 'grupal' && (cupo < 2 || cupo > 100)) {
+    if (tipo === 'grupal' && (cupoMaximo < 2 || cupoMaximo > 100)) {
       throw new Error('El cupo grupal debe estar entre 2 y 100.');
     }
   },
 
   async enviarReserva() {
-    const btn = document.getElementById('btn-submit-reserva');
-
     try {
-      this.validarFormulario();
-
-      const espacioVal = document.getElementById('reserva-espacio')?.value || '';
-      const tipo = document.getElementById('reserva-tipo')?.value || 'individual';
+      const datos = window.ReservaVista.obtenerDatosFormulario();
+      this.validarFormulario(datos);
 
       const payload = {
-        disponibilidad_id: Number(document.getElementById('reserva-disponibilidad').value),
-        materia_id: Number(document.getElementById('reserva-materia').value),
-        espacio_id: espacioVal ? Number(espacioVal) : null,
-        fecha: document.getElementById('reserva-fecha').value,
-        hora_inicio: document.getElementById('reserva-inicio').value,
-        hora_fin: document.getElementById('reserva-fin').value,
-        tipo,
-        cupo_maximo: tipo === 'individual' ? 1 : Number(document.getElementById('reserva-cupo').value),
+        disponibilidad_id: datos.disponibilidadId,
+        materia_id: datos.materiaId,
+        espacio_id: datos.espacioId,
+        fecha: datos.fecha,
+        hora_inicio: datos.horaInicio,
+        hora_fin: datos.horaFin,
+        tipo: datos.tipo,
+        cupo_maximo: datos.cupoMaximo,
       };
 
-      if (btn) btn.disabled = true;
+      window.ReservaVista.setCargandoReserva(true);
       const res = await window.ReservaModelo.crearReserva(payload);
 
       window.ReservaVista.mostrarAlerta(res?.mensaje || 'Reserva creada correctamente.');
@@ -313,18 +253,25 @@ const ReservaControlador = {
         this.cargarMisReservas(),
         this.cargarGrupalesDisponibles(),
       ]);
-      this.activarTab('tab-mis-reservas');
+      window.ReservaVista.activarTab('tab-mis-reservas');
     } catch (e) {
       window.ReservaVista.mostrarAlerta(e.message, true);
     } finally {
-      if (btn) btn.disabled = false;
+      window.ReservaVista.setCargandoReserva(false);
     }
+  },
+
+  puedeCancelarReserva(reserva) {
+    return reserva?.estado === 'pendiente' || reserva?.estado === 'aceptada';
   },
 
   async cargarMisReservas() {
     try {
-      const reservas = await window.ReservaModelo.listarMisReservas();
-      window.ReservaVista.renderizarMisReservasEstudiante(reservas, (r) => this.pedirConfirmacionCancelar(r));
+      this.misReservas = await window.ReservaModelo.listarMisReservas();
+      window.ReservaVista.renderizarMisReservasEstudiante(
+        this.misReservas,
+        (r) => this.puedeCancelarReserva(r)
+      );
     } catch (e) {
       window.ReservaVista.mostrarAlerta(`Error al cargar tus reservas: ${e.message}`, true);
     }
@@ -332,8 +279,8 @@ const ReservaControlador = {
 
   async cargarGrupalesDisponibles() {
     try {
-      const grupales = await window.ReservaModelo.listarGrupalesDisponibles();
-      window.ReservaVista.renderizarGrupalesDisponibles(grupales, (r) => this.unirseAGrupal(r));
+      this.grupalesDisponibles = await window.ReservaModelo.listarGrupalesDisponibles();
+      window.ReservaVista.renderizarGrupalesDisponibles(this.grupalesDisponibles);
     } catch (e) {
       window.ReservaVista.mostrarAlerta(`Error al cargar tutorías grupales: ${e.message}`, true);
     }
@@ -356,41 +303,31 @@ const ReservaControlador = {
         this.cargarMisReservas(),
         this.cargarGrupalesDisponibles(),
       ]);
-      this.activarTab('tab-mis-reservas');
+      window.ReservaVista.activarTab('tab-mis-reservas');
     } catch (e) {
       window.ReservaVista.mostrarAlerta(e.message, true);
     }
   },
 
   pedirConfirmacionCancelar(reserva) {
-    this.reservaCancelarId = reserva.id;
-    const msg = document.getElementById('confirmar-cancelar-mensaje');
-    if (msg) {
-      msg.textContent = `¿Seguro que deseas cancelar tu participación en ${reserva.materia_nombre} con ${reserva.mentor_nombre} el ${reserva.fecha}?`;
-    }
-    window.ReservaVista.abrirModal('modal-confirmar-cancelar', 'btn-confirmar-cancelar');
+    window.ReservaVista.abrirConfirmacionCancelar(
+      reserva,
+      () => this.confirmarCancelacion(reserva.id)
+    );
   },
 
-  async confirmarCancelacion() {
-    if (!this.reservaCancelarId) return;
-
-    const btn = document.getElementById('btn-confirmar-cancelar');
-    if (btn) btn.disabled = true;
-
+  async confirmarCancelacion(reservaId) {
     try {
-      const res = await window.ReservaModelo.cancelarParticipacion(this.reservaCancelarId);
-      window.ReservaVista.cerrarModal('modal-confirmar-cancelar');
+      const res = await window.ReservaModelo.cancelarParticipacion(reservaId);
+      window.ReservaVista.cerrarConfirmacionCancelar();
       window.ReservaVista.mostrarAlerta(res?.mensaje || 'Participación cancelada correctamente.');
-      this.reservaCancelarId = null;
       await Promise.all([
         this.cargarMisReservas(),
         this.cargarGrupalesDisponibles(),
       ]);
     } catch (e) {
-      window.ReservaVista.cerrarModal('modal-confirmar-cancelar');
+      window.ReservaVista.cerrarConfirmacionCancelar();
       window.ReservaVista.mostrarAlerta(e.message, true);
-    } finally {
-      if (btn) btn.disabled = false;
     }
   },
 };
