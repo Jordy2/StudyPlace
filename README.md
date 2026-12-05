@@ -235,9 +235,9 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [x] Base de datos e infraestructura inicial (`database/script.sql` y migraciones).
 - [x] Módulos del Primer Parcial (`M1`–`M6`, `M10 base`, `M11 base`) implementados y scripts en `backend/tests/`.
 - [x] Documento de alcance (`documentacion/Alcande del proyecto.pdf`) y control en `MODULOS.md`.
-- [ ] Adjuntar el **Plan de Pruebas**.
-- [ ] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
-- [ ] Implementar y documentar una **técnica de tolerancia a fallos**.
+- [x] Adjuntar el **Plan de Pruebas**.
+- [x] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
+- [x] Implementar y documentar una **técnica de tolerancia a fallos**.
 - [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
 - [x] Documentar cómo abrir y ejecutar el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
