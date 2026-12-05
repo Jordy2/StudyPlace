@@ -53,4 +53,10 @@ class TokenRepositorio implements TokenRepositorioInterface {
     $stmt = $this->pdo->prepare($sql);
     return $stmt->execute([':usuario_id' => $usuarioId]);
   }
+
+  public function eliminarTokensExpiradosDeUsuario(int $usuarioId): bool {
+    $sql = 'DELETE FROM tokens_sesion WHERE usuario_id = :usuario_id AND expira_en <= NOW()';
+    $stmt = $this->pdo->prepare($sql);
+    return $stmt->execute([':usuario_id' => $usuarioId]);
+  }
 }

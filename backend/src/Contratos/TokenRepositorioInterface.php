@@ -9,4 +9,5 @@ interface TokenRepositorioInterface {
   public function buscarToken(string $token): ?TokenSesion;
   public function eliminarToken(string $token): bool;
   public function eliminarTokensDeUsuario(int $usuarioId): bool;
+  public function eliminarTokensExpiradosDeUsuario(int $usuarioId): bool;
 }

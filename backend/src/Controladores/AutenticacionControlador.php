@@ -47,7 +47,8 @@ class AutenticacionControlador {
     } catch (InvalidArgumentException $e) {
       respuestaError($e->getMessage(), 400);
     } catch (Throwable $e) {
-      respuestaError('Error interno al registrar usuario: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][AutenticacionControlador::registro] ' . $e->getMessage());
+      respuestaError('Error interno al registrar usuario.', 500);
     }
   }
 
@@ -70,31 +71,28 @@ class AutenticacionControlador {
       $codigo = (str_contains($mensaje, 'suspendida') || str_contains($mensaje, 'baja')) ? 403 : 401;
       respuestaError($mensaje, $codigo);
     } catch (Throwable $e) {
-      respuestaError('Error interno al iniciar sesión: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][AutenticacionControlador::login] ' . $e->getMessage());
+      respuestaError('Error interno al iniciar sesión.', 500);
     }
   }
 
   public function logout(): void {
-    if (!in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), ['POST', 'GET'], true)) {
-      respuestaError('Método no permitido.', 405);
+    if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+      respuestaError('Método no permitido. Se espera POST.', 405);
     }
 
     $token = $this->authMiddleware->extraerToken();
 
     if ($token === null) {
-      $datos = $this->obtenerCuerpoJson();
-      $token = $datos['token'] ?? null;
-    }
-
-    if ($token === null) {
-      respuestaError('Token de sesión no proporcionado.', 400);
+      respuestaError('Token de sesión no proporcionado.', 401);
     }
 
     try {
       $this->authServicio->cerrarSesion($token);
       respuestaJson(true, null, 200, 'Sesión cerrada exitosamente.');
     } catch (Throwable $e) {
-      respuestaError('Error interno al cerrar sesión: ' . $e->getMessage(), 500);
+      error_log('[StudyPlace][AutenticacionControlador::logout] ' . $e->getMessage());
+      respuestaError('Error interno al cerrar sesión.', 500);
     }
   }
 

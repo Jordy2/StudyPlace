@@ -1,13 +1,23 @@
 <?php
 
-$origen = $_SERVER['HTTP_ORIGIN'] ?? '*';
+$origen = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+$envOrigenes = getenv('CORS_ORIGINS');
+$origenesPermitidos = $envOrigenes !== false && trim($envOrigenes) !== ''
+  ? array_map('trim', explode(',', $envOrigenes))
+  : ['https://jordy2.github.io', 'http://localhost', 'http://127.0.0.1'];
 
-header("Access-Control-Allow-Origin: {$origen}");
+$esLocalhost = $origen !== '' && preg_match('/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i', $origen) === 1;
+$origenAutorizado = $origen !== '' && ($esLocalhost || in_array($origen, $origenesPermitidos, true));
+
+header('Vary: Origin');
+if ($origenAutorizado) {
+  header("Access-Control-Allow-Origin: {$origen}");
+}
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
 header('Access-Control-Max-Age: 86400');
 
 if (isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'OPTIONS') {
-  http_response_code(204);
+  http_response_code($origen !== '' && !$origenAutorizado ? 403 : 204);
   exit;
 }

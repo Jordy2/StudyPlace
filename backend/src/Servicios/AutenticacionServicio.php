@@ -99,6 +99,7 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
     $token = bin2hex(random_bytes(32));
     $expiraEn = date('Y-m-d H:i:s', time() + ($this->horasExpiracion * 3600));
 
+    $this->tokenRepo->eliminarTokensExpiradosDeUsuario((int)$usuario->getId());
     $this->tokenRepo->crearToken((int)$usuario->getId(), $token, $expiraEn);
 
     return [
