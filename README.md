@@ -100,7 +100,7 @@ Si la base ya tenía la versión anterior de `disponibilidad_mentor` vinculada a
 
 4. Revisa que la configuración local sea correcta:
    - En `backend/config/database.php` deben estar estos valores: host `localhost`, base de datos `studyplace_db`, usuario `root`, contraseña vacía y puerto `3306`.
-   - En `frontend/js/config.js`, la variable `BASE_URL` debe valer `http://localhost/StudyPlace/backend/api`.
+   - En `frontend/js/config.js`, `BASE_URL` apunta automáticamente a `http://localhost/StudyPlace/backend/api` cuando se accede desde `localhost` o `127.0.0.1` (fuera de local toma `window.STUDYPLACE_API_URL` o `<meta name="studyplace-api-url">`).
 
 5. Comprueba que todo funciona:
    - Abre `http://localhost/StudyPlace/backend/api/health.php`. Si la API está bien, responderá sin errores.
@@ -193,14 +193,14 @@ backend/
 frontend/
 ├── index.html       ← página de inicio / bienvenida
 ├── paginas/         ← una página HTML por pantalla (login, perfil, buscar, reservas, admin, logros...)
-├── css/base.css     ← estilos globales y componentes visuales
+├── css/             ← estilos modulares (tokens.css, base.css, layout.css, componentes.css y paginas/)
 └── js/
     ├── api.js           ← único lugar que habla con el backend
-    ├── config.js        ← dirección del backend
-    ├── componentes/     ← menú y plantilla comunes dinámicos por rol
-    ├── modelos/         ← los datos
-    ├── vistas/          ← funciones que dibujan en pantalla
-    └── controladores/   ← capturan clics y conectan todo
+    ├── config.js        ← dirección del backend según entorno
+    ├── componentes/     ← utilidades, modal, tabla, menú por rol y layout de sesión
+    ├── modelos/         ← comunicación con la API por módulo
+    ├── vistas/          ← manipulación del DOM y renderizado en pantalla
+    └── controladores/   ← coordinación de eventos, validaciones y flujo Modelo ↔ Vista
 ```
 
 ## Comunicación entre capas

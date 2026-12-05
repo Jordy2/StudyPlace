@@ -23,7 +23,7 @@ Este documento sirve como registro de avance para el desarrollo del proyecto. Pe
   - Autoloader PSR-4 (`backend/lib/autoload.php`) y utilidades de respuesta JSON / CORS.
   - Contenedor de inyección de dependencias (`backend/src/Contenedor.php`).
   - Cliente base de API en frontend (`frontend/js/api.js` y `frontend/js/config.js`).
-  - Portada inicial (`frontend/index.html` y `frontend/css/base.css`).
+  - Portada inicial y arquitectura CSS modular (`frontend/index.html` y `frontend/css/`).
 
 
 ## Primer Parcial
