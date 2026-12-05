@@ -5,8 +5,7 @@ namespace App\Servicios;
 use App\Contratos\DisponibilidadRepositorioInterface;
 use App\Contratos\DisponibilidadServicioInterface;
 use App\Contratos\GamificacionServicioInterface;
-use App\Contratos\MateriaRepositorioInterface;
-use App\Contratos\ReservaRepositorioInterface;
+use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Modelos\Disponibilidad;
 use DomainException;
 use InvalidArgumentException;
@@ -15,9 +14,8 @@ use Throwable;
 class DisponibilidadServicio implements DisponibilidadServicioInterface {
   public function __construct(
     private DisponibilidadRepositorioInterface $disponibilidadRepo,
-    private MateriaRepositorioInterface $materiaRepo,
     private ?GamificacionServicioInterface $gamificacionServicio = null,
-    private ?ReservaRepositorioInterface $reservaRepo = null
+    private ?ReservaLecturaRepositorioInterface $reservaRepo = null
   ) {}
 
   public function listarPorMentor(int $mentorId): array {
@@ -88,20 +86,5 @@ class DisponibilidadServicio implements DisponibilidadServicioInterface {
       throw new DomainException('No puedes eliminar la franja porque tiene reservas activas pendientes o aceptadas.');
     }
     return $this->disponibilidadRepo->eliminar($id, true);
-  }
-
-  public function buscarMentores(?int $materiaId, ?string $dia): array {
-    if ($materiaId !== null && $this->materiaRepo->buscarPorId($materiaId) === null) {
-      throw new InvalidArgumentException('La materia seleccionada no existe.');
-    }
-    $dias = ['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
-    $diaNormalizado = $dia === null ? null : strtolower(trim($dia));
-    if ($diaNormalizado !== null && $diaNormalizado !== '' && !in_array($diaNormalizado, $dias, true)) {
-      throw new InvalidArgumentException('El día seleccionado no es válido.');
-    }
-    return $this->disponibilidadRepo->buscarMentores(
-      $materiaId,
-      $diaNormalizado === '' ? null : $diaNormalizado
-    );
   }
 }

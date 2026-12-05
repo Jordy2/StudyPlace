@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 class ValidadorDisponibilidadReserva implements ValidadorReservaInterface {
   public function __construct(
-    private ?UsuarioRepositorioInterface $usuarioRepo = null
+    private UsuarioRepositorioInterface $usuarioRepo
   ) {}
 
   public function soporta(string $fase): bool {
@@ -28,11 +28,9 @@ class ValidadorDisponibilidadReserva implements ValidadorReservaInterface {
       throw new InvalidArgumentException('No puedes reservar una tutoría contigo mismo.');
     }
 
-    if ($this->usuarioRepo !== null) {
-      $mentor = $this->usuarioRepo->buscarPorId($mentorId);
-      if (!$mentor || !$mentor->esActivo() || !$mentor->tieneRol('mentor')) {
-        throw new InvalidArgumentException('El mentor seleccionado no está disponible.');
-      }
+    $mentor = $this->usuarioRepo->buscarPorId($mentorId);
+    if (!$mentor || !$mentor->esActivo() || !$mentor->tieneRol('mentor')) {
+      throw new InvalidArgumentException('El mentor seleccionado no está disponible.');
     }
 
     $dia = (string) ($contexto['dia_semana'] ?? '');

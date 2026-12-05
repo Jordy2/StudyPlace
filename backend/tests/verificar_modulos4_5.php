@@ -9,6 +9,7 @@ echo "INICIANDO PRUEBAS DE LOS MÓDULOS 4 Y 5\n\n";
 $pdo = (new Contenedor())->obtenerConexion();
 $contenedor = new Contenedor($pdo);
 $disponibilidadServicio = $contenedor->obtenerDisponibilidadServicio();
+$busquedaServicio = $contenedor->obtenerBusquedaMentoresServicio();
 $pasadas = 0;
 $total = 0;
 
@@ -63,8 +64,8 @@ if (isset($horario)) {
   }
 }
 
-$buscarMentor = function () use ($disponibilidadServicio, $materiaId, $mentorId): bool {
-  $resultados = $disponibilidadServicio->buscarMentores($materiaId, 'lunes');
+$buscarMentor = function () use ($busquedaServicio, $materiaId, $mentorId): bool {
+  $resultados = $busquedaServicio->buscarMentores($materiaId, 'lunes');
   return count(array_filter($resultados, fn($mentor) => (int)$mentor['id'] === $mentorId)) > 0;
 };
 

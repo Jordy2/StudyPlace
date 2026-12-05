@@ -3,14 +3,14 @@
 namespace App\Validadores;
 
 use App\Contratos\EspacioRepositorioInterface;
-use App\Contratos\ReservaRepositorioInterface;
+use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
 class ValidadorEspacioReserva implements ValidadorReservaInterface {
   public function __construct(
     private EspacioRepositorioInterface $espacioRepo,
-    private ReservaRepositorioInterface $reservaRepo
+    private ReservaLecturaRepositorioInterface $reservaRepo
   ) {}
 
   public function soporta(string $fase): bool {

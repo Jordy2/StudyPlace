@@ -2,12 +2,12 @@
 
 namespace App\Validadores;
 
-use App\Contratos\ReservaRepositorioInterface;
+use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use InvalidArgumentException;
 
 class ValidadorChoquesHorario implements ValidadorReservaInterface {
-  public function __construct(private ReservaRepositorioInterface $reservaRepo) {}
+  public function __construct(private ReservaLecturaRepositorioInterface $reservaRepo) {}
 
   public function soporta(string $fase): bool {
     return $fase === 'crear_transaccion' || $fase === 'unirse';

@@ -14,11 +14,13 @@ use App\Contratos\MateriaRepositorioInterface;
 use App\Contratos\MentorMateriaRepositorioInterface;
 use App\Contratos\ReservaRepositorioInterface;
 use App\Contratos\ReservaServicioInterface;
+use App\Contratos\UsuarioRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
 use App\Controladores\ReservaControlador;
 use App\Modelos\Espacio;
 use App\Modelos\Materia;
 use App\Modelos\Reserva;
+use App\Modelos\Usuario;
 use App\Servicios\GamificacionServicio;
 use App\Servicios\ReservaServicio;
 use App\Validadores\ValidadorChoquesHorario;
@@ -26,6 +28,7 @@ use App\Validadores\ValidadorCupoReserva;
 use App\Validadores\ValidadorDatosReserva;
 use App\Validadores\ValidadorDisponibilidadReserva;
 use App\Validadores\ValidadorEspacioReserva;
+use App\Validadores\ValidadorEstadoParticipacionReserva;
 use App\Validadores\ValidadorMateriaMentor;
 
 final class ReservaRepositorioFalsoM6 implements ReservaRepositorioInterface {
@@ -172,6 +175,21 @@ final class GamificacionRepoFalsoM6 implements GamificacionRepositorioInterface 
   public function listarReglasActivas(): array { return []; }
 }
 
+final class UsuarioRepoFalsoM6 implements UsuarioRepositorioInterface {
+  public function buscarPorId(int $id): ?Usuario {
+    if ($id === 10) return new Usuario(10, 'Mentor Prueba', 'mentor@test.local', 'x', 'mentor', null, 'activo');
+    return null;
+  }
+  public function buscarPorCorreo(string $correo): ?Usuario { return null; }
+  public function crear(Usuario $usuario): Usuario { return $usuario; }
+  public function actualizar(Usuario $usuario): bool { return true; }
+  public function existeCorreo(string $correo): bool { return false; }
+  public function existeOtroConCorreo(string $correo, int $idExcluir): bool { return false; }
+  public function listar(array $filtros = []): array { return []; }
+  public function actualizarRol(int $id, string $rol): bool { return true; }
+  public function actualizarEstado(int $id, string $estado): bool { return true; }
+}
+
 function crearServicioPrueba(
   ReservaRepositorioFalsoM6 $repo,
   ?MentorMateriaRepoFalsoM6 $mmRepo = null,
@@ -179,10 +197,11 @@ function crearServicioPrueba(
 ): ReservaServicio {
   $validadores = [
     new ValidadorDatosReserva(),
-    new ValidadorDisponibilidadReserva(),
+    new ValidadorDisponibilidadReserva(new UsuarioRepoFalsoM6()),
     new ValidadorMateriaMentor(new MateriaRepoFalsoM6(), $mmRepo ?? new MentorMateriaRepoFalsoM6()),
     new ValidadorEspacioReserva(new EspacioRepoFalsoM6(), $repo),
     new ValidadorChoquesHorario($repo),
+    new ValidadorEstadoParticipacionReserva(),
     new ValidadorCupoReserva(),
   ];
   $gam = $gamRepo ? new GamificacionServicio($gamRepo) : null;
