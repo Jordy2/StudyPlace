@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyPlace - Mis Logros y XP</title>
+  <link rel="stylesheet" href="../css/base.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo">
+        <span>StudyPlace</span>
+      </a>
+      <nav>
+        <ul class="nav-links" id="menu-navegacion"></ul>
+      </nav>
+      <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú">&#9776;</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Mis Logros y Experiencia (XP)</h1>
+        <p class="page-subtitle">Consulta tu nivel académico, barra de progreso, historial de XP y reglas de puntuación.</p>
+      </div>
+    </div>
+
+    <div class="notice-scope">
+      <strong>Alcance Primer Parcial (M10 base):</strong> Puntos XP por eventos activos (completar perfil, configurar disponibilidad y solicitar sesión) y niveles. Las insignias automáticas (RF21) y rankings (RF22) se habilitarán en el Segundo Parcial.
+    </div>
+
+    <div id="alerta-global" class="alert" role="alert" aria-live="polite"></div>
+
+    <section class="xp-summary-card">
+      <div class="xp-header">
+        <div>
+          <span class="xp-level-badge" id="logros-nivel">Nivel 1</span>
+        </div>
+        <strong id="logros-xp-total" style="font-size: 1.25rem; color: var(--color-text);">0 XP totales</strong>
+      </div>
+
+      <div class="xp-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <div class="xp-progress-fill" id="logros-barra-progreso"></div>
+      </div>
+
+      <div class="xp-progress-meta">
+        <span id="logros-progreso-texto">0 / 100 XP para el siguiente nivel</span>
+        <span id="logros-progreso-porcentaje">0%</span>
+      </div>
+    </section>
+
+    <div class="tabs-nav">
+      <button class="tab-btn active" type="button" data-target="tab-historial">Historial de XP</button>
+      <button class="tab-btn" type="button" data-target="tab-reglas">Reglas de Puntos</button>
+    </div>
+
+    <section id="tab-historial" class="tab-content active">
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Acción</th>
+              <th>Referencia</th>
+              <th>Puntos</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-historial-body">
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--color-text-muted);">Cargando historial de puntos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-reglas" class="tab-content">
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th>Código</th>
+              <th>Recompensa</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-reglas-body">
+            <tr>
+              <td colspan="3" style="text-align: center; color: var(--color-text-muted);">Cargando reglas de puntos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 StudyPlace - Plataforma de Mentoría Académica</p>
+    </div>
+  </footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/componentes/menu.js"></script>
+  <script src="../js/componentes/layout.js"></script>
+  <script src="../js/modelos/gamificacionModelo.js"></script>
+  <script src="../js/vistas/gamificacionVista.js"></script>
+  <script src="../js/controladores/gamificacionControlador.js"></script>
+</body>
+</html>

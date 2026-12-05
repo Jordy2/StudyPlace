@@ -1,10 +1,10 @@
 <?php
+
 namespace App\Contratos;
 
 use App\Modelos\Reserva;
 
 interface ReservaRepositorioInterface {
-
   public function iniciarTransaccion(): void;
 
   public function confirmarTransaccion(): void;
@@ -41,18 +41,21 @@ interface ReservaRepositorioInterface {
     string $fin
   ): bool;
 
+  public function existeChoqueEspacio(
+    int $espacioId,
+    string $fecha,
+    string $inicio,
+    string $fin,
+    ?int $excluirReservaId = null
+  ): bool;
+
   public function listarPorEstudiante(int $estudianteId): array;
 
   public function listarPorMentor(int $mentorId): array;
 
-  public function cancelarParticipacion(
-    int $reservaId,
-    int $estudianteId
-  ): bool;
+  public function listarGrupalesDisponibles(int $estudianteId): array;
 
-  public function cambiarEstado(
-    int $reservaId,
-    int $mentorId,
-    string $estado
-  ): bool;
+  public function cancelarParticipacion(int $reservaId, int $estudianteId): bool;
+
+  public function actualizarEstadoSistema(int $reservaId, string $estado): bool;
 }

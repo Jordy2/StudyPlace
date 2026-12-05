@@ -25,9 +25,9 @@ function assertPrueba(string $descripcion, bool $condicion): void {
   $totalPruebas++;
   if ($condicion) {
     $pruebasPasadas++;
-    echo "[PASS] " . $descripcion . "\n";
+    echo "\033[32m✔ [PASS]\033[0m " . $descripcion . "\n";
   } else {
-    echo "[FAIL] " . $descripcion . "\n";
+    echo "\033[31m✘ [FAIL]\033[0m " . $descripcion . "\n";
   }
 }
 
@@ -127,6 +127,15 @@ $mockUsuarioRepo = new class implements UsuarioRepositorioInterface {
       return true;
     }
     return false;
+  }
+  public function listar(array $filtros = []): array {
+    return [];
+  }
+  public function actualizarRol(int $id, string $rol): bool {
+    return true;
+  }
+  public function actualizarEstado(int $id, string $estado): bool {
+    return true;
   }
 };
 

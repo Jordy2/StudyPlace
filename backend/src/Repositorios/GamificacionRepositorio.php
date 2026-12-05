@@ -38,4 +38,31 @@ class GamificacionRepositorio implements GamificacionRepositorioInterface {
 
     return (int) $st->fetchColumn();
   }
+
+  public function obtenerHistorialPorUsuario(int $usuarioId, int $limite = 50): array {
+    $limite = max(1, min($limite, 200));
+    $st = $this->pdo->prepare(
+      "SELECT h.id, h.accion, COALESCE(r.descripcion, h.accion) AS descripcion,
+              h.referencia, h.puntos, h.created_at
+       FROM historial_xp h
+       LEFT JOIN reglas_puntos r ON r.accion = h.accion
+       WHERE h.usuario_id = ?
+       ORDER BY h.created_at DESC, h.id DESC
+       LIMIT {$limite}"
+    );
+    $st->execute([$usuarioId]);
+
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function listarReglasActivas(): array {
+    $st = $this->pdo->query(
+      "SELECT accion, descripcion, puntos
+       FROM reglas_puntos
+       WHERE estado = 'activo'
+       ORDER BY puntos DESC, id ASC"
+    );
+
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+  }
 }

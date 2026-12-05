@@ -7,7 +7,6 @@ use App\Modelos\Reserva;
 use PDO;
 
 class ReservaRepositorio implements ReservaRepositorioInterface {
-
   public function __construct(private PDO $pdo) {}
 
   public function iniciarTransaccion(): void {
@@ -98,26 +97,20 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
       ':inicio' => $d['hora_inicio'],
       ':fin' => $d['hora_fin'],
       ':cupo' => $d['cupo_maximo'],
-      ':estado' => $d['estado']
+      ':estado' => $d['estado'],
     ]);
 
-    return $this->buscarModeloPorId(
-      (int)$this->pdo->lastInsertId()
-    );
+    return $this->buscarModeloPorId((int) $this->pdo->lastInsertId());
   }
 
   private function buscarModeloPorId(int $id): Reserva {
-    $stmt = $this->pdo->prepare(
-      'SELECT * FROM reservas WHERE id = :id'
-    );
+    $stmt = $this->pdo->prepare('SELECT * FROM reservas WHERE id = :id');
     $stmt->execute([':id' => $id]);
+
     return Reserva::fromArray($stmt->fetch(PDO::FETCH_ASSOC));
   }
 
-  public function buscarPorId(
-    int $id,
-    bool $bloquear = false
-  ): ?array {
+  public function buscarPorId(int $id, bool $bloquear = false): ?array {
     $sql = 'SELECT r.*,
               (SELECT COUNT(*)
                FROM reserva_participantes rp
@@ -137,10 +130,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return $fila ?: null;
   }
 
-  public function agregarParticipante(
-    int $reservaId,
-    int $estudianteId
-  ): bool {
+  public function agregarParticipante(int $reservaId, int $estudianteId): bool {
     $stmt = $this->pdo->prepare(
       'INSERT INTO reserva_participantes
        (reserva_id, estudiante_id, estado)
@@ -151,14 +141,11 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
 
     return $stmt->execute([
       ':reserva' => $reservaId,
-      ':estudiante' => $estudianteId
+      ':estudiante' => $estudianteId,
     ]);
   }
 
-  public function esParticipanteActivo(
-    int $reservaId,
-    int $estudianteId
-  ): bool {
+  public function esParticipanteActivo(int $reservaId, int $estudianteId): bool {
     $stmt = $this->pdo->prepare(
       'SELECT COUNT(*)
        FROM reserva_participantes
@@ -169,10 +156,10 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
 
     $stmt->execute([
       ':reserva' => $reservaId,
-      ':estudiante' => $estudianteId
+      ':estudiante' => $estudianteId,
     ]);
 
-    return (int)$stmt->fetchColumn() > 0;
+    return (int) $stmt->fetchColumn() > 0;
   }
 
   public function contarParticipantes(int $reservaId): int {
@@ -183,7 +170,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     );
     $stmt->execute([':id' => $reservaId]);
 
-    return (int)$stmt->fetchColumn();
+    return (int) $stmt->fetchColumn();
   }
 
   public function existeChoqueMentor(
@@ -205,7 +192,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
       ':mentor' => $mentorId,
       ':fecha' => $fecha,
       ':inicio' => $inicio,
-      ':fin' => $fin
+      ':fin' => $fin,
     ];
 
     if ($excluirReservaId !== null) {
@@ -216,7 +203,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     $stmt = $this->pdo->prepare($sql);
     $stmt->execute($params);
 
-    return (int)$stmt->fetchColumn() > 0;
+    return (int) $stmt->fetchColumn() > 0;
   }
 
   public function existeChoqueEstudiante(
@@ -241,18 +228,55 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
       ':estudiante' => $estudianteId,
       ':fecha' => $fecha,
       ':inicio' => $inicio,
-      ':fin' => $fin
+      ':fin' => $fin,
     ]);
 
-    return (int)$stmt->fetchColumn() > 0;
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
+  public function existeChoqueEspacio(
+    int $espacioId,
+    string $fecha,
+    string $inicio,
+    string $fin,
+    ?int $excluirReservaId = null
+  ): bool {
+    $sql = 'SELECT COUNT(*)
+            FROM reservas
+            WHERE espacio_id = :espacio
+              AND fecha = :fecha
+              AND estado IN ("pendiente", "aceptada")
+              AND hora_inicio < :fin
+              AND hora_fin > :inicio';
+
+    $params = [
+      ':espacio' => $espacioId,
+      ':fecha' => $fecha,
+      ':inicio' => $inicio,
+      ':fin' => $fin,
+    ];
+
+    if ($excluirReservaId !== null) {
+      $sql .= ' AND id != :excluir';
+      $params[':excluir'] = $excluirReservaId;
+    }
+
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn() > 0;
   }
 
   public function listarPorEstudiante(int $estudianteId): array {
     $stmt = $this->pdo->prepare(
       'SELECT r.*,
+              m.codigo AS materia_codigo,
               m.nombre AS materia_nombre,
               u.nombre AS mentor_nombre,
               e.nombre AS espacio_nombre,
+              e.tipo AS espacio_tipo,
+              e.ubicacion AS espacio_ubicacion,
+              e.enlace_virtual AS espacio_enlace,
               (SELECT COUNT(*)
                FROM reserva_participantes rp2
                WHERE rp2.reserva_id = r.id
@@ -263,6 +287,7 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
        INNER JOIN usuarios u ON u.id = r.mentor_id
        LEFT JOIN espacios e ON e.id = r.espacio_id
        WHERE rp.estudiante_id = :estudiante
+         AND rp.estado = "activo"
        ORDER BY r.fecha DESC, r.hora_inicio DESC'
     );
 
@@ -273,9 +298,13 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
   public function listarPorMentor(int $mentorId): array {
     $stmt = $this->pdo->prepare(
       'SELECT r.*,
+              m.codigo AS materia_codigo,
               m.nombre AS materia_nombre,
               u.nombre AS solicitante_nombre,
               e.nombre AS espacio_nombre,
+              e.tipo AS espacio_tipo,
+              e.ubicacion AS espacio_ubicacion,
+              e.enlace_virtual AS espacio_enlace,
               (SELECT COUNT(*)
                FROM reserva_participantes rp
                WHERE rp.reserva_id = r.id
@@ -292,10 +321,49 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  public function cancelarParticipacion(
-    int $reservaId,
-    int $estudianteId
-  ): bool {
+  public function listarGrupalesDisponibles(int $estudianteId): array {
+    $stmt = $this->pdo->prepare(
+      'SELECT r.*,
+              m.codigo AS materia_codigo,
+              m.nombre AS materia_nombre,
+              u.nombre AS mentor_nombre,
+              sol.nombre AS solicitante_nombre,
+              e.nombre AS espacio_nombre,
+              e.tipo AS espacio_tipo,
+              e.ubicacion AS espacio_ubicacion,
+              e.enlace_virtual AS espacio_enlace,
+              (SELECT COUNT(*)
+               FROM reserva_participantes rp2
+               WHERE rp2.reserva_id = r.id
+                 AND rp2.estado = "activo") AS participantes
+       FROM reservas r
+       INNER JOIN materias m ON m.id = r.materia_id
+       INNER JOIN usuarios u ON u.id = r.mentor_id
+       INNER JOIN usuarios sol ON sol.id = r.solicitante_id
+       LEFT JOIN espacios e ON e.id = r.espacio_id
+       WHERE r.tipo = "grupal"
+         AND r.estado IN ("pendiente", "aceptada")
+         AND r.fecha >= CURDATE()
+         AND r.mentor_id != :estudiante_mentor
+         AND NOT EXISTS (
+           SELECT 1 FROM reserva_participantes rp
+           WHERE rp.reserva_id = r.id
+             AND rp.estudiante_id = :estudiante_part
+             AND rp.estado = "activo"
+         )
+       HAVING participantes < r.cupo_maximo
+       ORDER BY r.fecha ASC, r.hora_inicio ASC'
+    );
+
+    $stmt->execute([
+      ':estudiante_mentor' => $estudianteId,
+      ':estudiante_part' => $estudianteId,
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function cancelarParticipacion(int $reservaId, int $estudianteId): bool {
     $stmt = $this->pdo->prepare(
       'UPDATE reserva_participantes
        SET estado = "cancelado"
@@ -306,48 +374,20 @@ class ReservaRepositorio implements ReservaRepositorioInterface {
 
     $stmt->execute([
       ':reserva' => $reservaId,
-      ':estudiante' => $estudianteId
+      ':estudiante' => $estudianteId,
     ]);
 
-    if ($stmt->rowCount() > 0) {
-      $actualizar = $this->pdo->prepare(
-        'UPDATE reservas
-         SET estado = "cancelada"
-         WHERE id = :reserva
-           AND NOT EXISTS (
-             SELECT 1 FROM reserva_participantes
-             WHERE reserva_id = :reserva2
-               AND estado = "activo"
-           )'
-      );
-
-      $actualizar->execute([
-        ':reserva' => $reservaId,
-        ':reserva2' => $reservaId
-      ]);
-
-      return true;
-    }
-
-    return false;
+    return $stmt->rowCount() > 0;
   }
-    public function cambiarEstado(
-    int $reservaId,
-    int $mentorId,
-    string $estado
-  ): bool {
+
+  public function actualizarEstadoSistema(int $reservaId, string $estado): bool {
     $stmt = $this->pdo->prepare(
-      'UPDATE reservas
-       SET estado = :estado
-       WHERE id = :id
-         AND mentor_id = :mentor
-         AND estado = "pendiente"'
+      'UPDATE reservas SET estado = :estado WHERE id = :id'
     );
 
     $stmt->execute([
       ':estado' => $estado,
       ':id' => $reservaId,
-      ':mentor' => $mentorId
     ]);
 
     return $stmt->rowCount() > 0;

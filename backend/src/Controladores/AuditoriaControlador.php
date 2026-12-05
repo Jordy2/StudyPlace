@@ -2,21 +2,15 @@
 
 namespace App\Controladores;
 
-use App\Contratos\GestionUsuariosServicioInterface;
+use App\Contratos\AuditoriaServicioInterface;
 use App\Middleware\AutenticacionMiddleware;
 use Throwable;
 
 class AuditoriaControlador {
-  private GestionUsuariosServicioInterface $servicio;
-  private AutenticacionMiddleware $authMiddleware;
-
   public function __construct(
-    GestionUsuariosServicioInterface $servicio,
-    AutenticacionMiddleware $authMiddleware
-  ) {
-    $this->servicio = $servicio;
-    $this->authMiddleware = $authMiddleware;
-  }
+    private AuditoriaServicioInterface $servicio,
+    private AutenticacionMiddleware $authMiddleware
+  ) {}
 
   public function manejar(): void {
     $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -28,8 +22,8 @@ class AuditoriaControlador {
     $this->authMiddleware->verificarRol('administrador');
 
     try {
-      $limite = isset($_GET['limite']) ? (int)$_GET['limite'] : 100;
-      respuestaJson(true, $this->servicio->listarAuditoria($limite), 200);
+      $limite = isset($_GET['limite']) ? (int) $_GET['limite'] : 100;
+      respuestaJson(true, $this->servicio->listar($limite), 200);
     } catch (Throwable $e) {
       respuestaError('Error al consultar la auditoría: ' . $e->getMessage(), 500);
     }
