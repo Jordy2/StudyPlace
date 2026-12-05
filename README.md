@@ -238,7 +238,7 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [x] Adjuntar el **Plan de Pruebas**.
 - [x] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
 - [x] Implementar y documentar una **técnica de tolerancia a fallos**.
-- [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
+- [x] Comentar el código fuente (`backend/` y `frontend/js/`).
 - [x] Documentar cómo abrir y ejecutar el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
 - [x] Incluir el **Artículo de investigación**.
