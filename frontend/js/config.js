@@ -1,6 +1,9 @@
 /**
  * Configuración global del cliente HTTP y claves de almacenamiento local para sesión.
+ * En producción (GitHub Pages), ajusta URL_API_PRODUCCION según la ruta donde alojes el backend.
  */
+const URL_API_PRODUCCION = 'https://studyplace.zkreations.com/api';
+
 const esLocal = typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
@@ -14,11 +17,12 @@ const resolverBaseUrl = () => {
   if (esLocal) {
     return 'http://localhost/StudyPlace/backend/api';
   }
-  const urlConfigurada = (typeof window !== 'undefined' && window.STUDYPLACE_API_URL) || obtenerApiUrlMeta();
-  if (!urlConfigurada && typeof console !== 'undefined') {
-    console.warn('StudyPlace: configura window.STUDYPLACE_API_URL o <meta name="studyplace-api-url"> para entornos fuera de localhost.');
-  }
-  return urlConfigurada || '';
+  const urlConfigurada =
+    (typeof window !== 'undefined' && window.STUDYPLACE_API_URL) ||
+    obtenerApiUrlMeta() ||
+    URL_API_PRODUCCION;
+
+  return urlConfigurada.replace(/\/+$/, '');
 };
 
 const API_CONFIG = Object.freeze({

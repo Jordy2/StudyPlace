@@ -100,7 +100,7 @@ Si la base ya tenía la versión anterior de `disponibilidad_mentor` vinculada a
 
 4. Revisa que la configuración local sea correcta:
    - En `backend/config/database.php` deben estar estos valores: host `localhost`, base de datos `studyplace_db`, usuario `root`, contraseña vacía y puerto `3306`.
-   - En `frontend/js/config.js`, `BASE_URL` apunta automáticamente a `http://localhost/StudyPlace/backend/api` cuando se accede desde `localhost` o `127.0.0.1` (fuera de local toma `window.STUDYPLACE_API_URL` o `<meta name="studyplace-api-url">`).
+   - En `frontend/js/config.js`, `BASE_URL` apunta automáticamente a `http://localhost/StudyPlace/backend/api` cuando se accede desde `localhost` o `127.0.0.1` (en producción usa `URL_API_PRODUCCION`, salvo que se defina `window.STUDYPLACE_API_URL` o `<meta name="studyplace-api-url">`).
 
 5. Comprueba que todo funciona:
    - Abre `http://localhost/StudyPlace/backend/api/health.php`. Si la API está bien, responderá sin errores.
@@ -122,6 +122,27 @@ Al importar `database/script.sql`, el sistema carga usuarios de demostración pa
 | **Estudiante** (Mateo Vega — prueba bloqueo) | `suspendido` | `suspendido.prueba@studyplace.local` | `Estudiante123*` |
 
 > **Nota:** Estas credenciales son exclusivamente para pruebas y demostración en entorno local; deben reemplazarse antes de cualquier despliegue en producción.
+
+## Despliegue en producción (GitHub Pages + Backend PHP)
+
+El proyecto está preparado para publicar el **frontend** en GitHub Pages y el **backend** en un hosting PHP/MySQL independiente (por ejemplo `https://studyplace.zkreations.com/`):
+
+1. **Sube el backend al servidor:**
+   - Sube el contenido de `backend/` (`api/`, `config/`, `lib/`, `src/`) a la raíz de tu dominio o subdominio (de modo que la API quede accesible en `https://studyplace.zkreations.com/api`).
+   - *(Si decides subir la carpeta `backend/` completa dentro de la raíz, actualiza `URL_API_PRODUCCION` en `frontend/js/config.js` a `https://studyplace.zkreations.com/backend/api`).*
+
+2. **Configura el entorno (`backend/.env`):**
+   - Copia `backend/.env.example` a `backend/.env` (archivo ignorado por Git) y completa tus credenciales de MySQL (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_PORT`).
+   - En `CORS_ORIGINS`, indica el dominio exacto de tu frontend en GitHub Pages (por defecto `https://jordy2.github.io`, sin `/` al final; puedes separar varios orígenes por coma).
+
+3. **Prepara la base de datos en el hosting:**
+   - Crea la base de datos con cotejamiento `utf8mb4_unicode_ci` e importa `database/script.sql`.
+   - Reemplaza o elimina las cuentas semilla de prueba antes de abrir el sitio al público.
+
+4. **Verifica la API y el frontend:**
+   - Abre `https://studyplace.zkreations.com/api/health.php` para confirmar la conexión con MySQL.
+   - Publica la carpeta `frontend/` en GitHub Pages. `frontend/js/config.js` detectará que no está en `localhost` y usará `URL_API_PRODUCCION` automáticamente.
+   - El archivo `backend/api/.htaccess` ya reenvía la cabecera `Authorization` para mantener las sesiones `Bearer` en hostings Apache con CGI/PHP-FPM.
 
 ### Ejecutar las pruebas
 
