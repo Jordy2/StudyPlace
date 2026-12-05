@@ -78,6 +78,46 @@ Sistema web donde **estudiantes** pueden buscar **mentores** por materia y día,
 
 Si la base ya tenía la versión anterior de `disponibilidad_mentor` vinculada a materias, ejecuta una sola vez `database/migraciones/002_disponibilidad_general.sql` después de actualizar el código. La migración conserva una copia de la tabla anterior en `disponibilidad_mentor_legado`. Si los datos de las materias muestran signos `?` en lugar de tildes, ejecuta `database/migraciones/003_corregir_tildes_materias.sql`; esta corrección de datos es repetible y no cambia el esquema. Para activar la gestión de usuarios y la auditoría (módulo 11), ejecuta una sola vez `database/migraciones/004_auditoria.sql`; crea la tabla `auditoria_admin`. Para una instalación nueva, usa `database/script.sql`.
 
+## Instalación y ejecución en el IDE
+
+### Qué necesitas antes de empezar
+
+- XAMPP, que incluye Apache, MySQL y PHP. Debe ser PHP 8.0 o superior.
+- Git.
+- Visual Studio Code.
+
+### Pasos
+
+1. Descarga el proyecto dentro de la carpeta `htdocs` de XAMPP. Abre una terminal, entra a esa carpeta con el comando `cd C:\xampp\htdocs` y luego escribe `git clone https://github.com/Jordy2/StudyPlace.git`.
+
+2. Abre el proyecto en Visual Studio Code. Ve a Archivo → Abrir carpeta y elige `C:\xampp\htdocs\StudyPlace`.
+
+3. Prepara la base de datos:
+   - Abre el Panel de Control de XAMPP y pulsa Start en Apache y en MySQL.
+   - Entra a `http://localhost/phpmyadmin` en el navegador.
+   - Crea una base de datos llamada `studyplace_db` con el cotejamiento `utf8mb4_unicode_ci`.
+   - Entra a esa base de datos, ve a la pestaña Importar y selecciona el archivo `database/script.sql` del proyecto.
+
+4. Revisa que la configuración local sea correcta:
+   - En `backend/config/database.php` deben estar estos valores: host `localhost`, base de datos `studyplace_db`, usuario `root`, contraseña vacía y puerto `3306`.
+   - En `frontend/js/config.js`, la variable `BASE_URL` debe valer `http://localhost/StudyPlace/backend/api`.
+
+5. Comprueba que todo funciona:
+   - Abre `http://localhost/StudyPlace/backend/api/health.php`. Si la API está bien, responderá sin errores.
+   - Abre `http://localhost/StudyPlace/frontend/index.html` para ver la aplicación.
+
+### Ejecutar las pruebas
+
+Abre la terminal de Visual Studio Code (menú Terminal → Nueva terminal) y ejecuta estos comandos, uno por uno, desde la carpeta del proyecto:
+
+`php backend/tests/verificar_modulo1.php`
+`php backend/tests/verificar_modulo2.php`
+`php backend/tests/verificar_modulo3.php`
+`php backend/tests/verificar_modulos4_5.php`
+`php backend/tests/verificar_modulo6.php`
+`php backend/tests/verificar_modulo10.php`
+`php backend/tests/verificar_modulo11.php`
+
 ## Roles
  
 | Rol | Qué puede hacer | Requisitos asociados |
@@ -199,7 +239,7 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [ ] Adjuntar el **Documento de Diseño Detallado (actualizado)**.
 - [ ] Implementar y documentar una **técnica de tolerancia a fallos**.
 - [ ] Comentar el código fuente (`backend/` y `frontend/js/`).
-- [ ] Documentar cómo abrir y ejecutar el proyecto en el IDE.
+- [x] Documentar cómo abrir y ejecutar el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance parcial).
 - [x] Incluir el **Artículo de investigación**.
 
@@ -210,4 +250,3 @@ El orden de implementación, las dependencias técnicas, el estado de avance y l
 - [ ] Mantener código comentado e instrucciones para abrir el proyecto en el IDE.
 - [ ] Elaborar la **Bitácora de actividades** (7 h/integrante, módulos y % de avance).
 - [ ] Subir video a **YouTube** (≤ 10 min) cubriendo cada punto de la métrica.
-
