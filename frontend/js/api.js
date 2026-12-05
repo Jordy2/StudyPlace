@@ -13,6 +13,10 @@ const API = {
     return window.API_CONFIG?.TOKEN_KEY || 'studyplace_token';
   },
 
+  getUserKey() {
+    return window.API_CONFIG?.USER_KEY || 'studyplace_user';
+  },
+
   obtenerToken() {
     return localStorage.getItem(this.getTokenKey());
   },
@@ -23,6 +27,11 @@ const API = {
 
   eliminarToken() {
     localStorage.removeItem(this.getTokenKey());
+  },
+
+  limpiarSesionLocal() {
+    this.eliminarToken();
+    localStorage.removeItem(this.getUserKey());
   },
 
   esperar(ms) {
@@ -86,8 +95,14 @@ const API = {
           }
 
           if (response.status === 401) {
-            this.eliminarToken();
-            localStorage.removeItem(window.API_CONFIG?.USER_KEY || 'studyplace_user');
+            const habiaToken = Boolean(token);
+            this.limpiarSesionLocal();
+            const esAuthPublico = route.startsWith('/auth/login') || route.startsWith('/auth/registro') || route.startsWith('/auth/me');
+            if (habiaToken && !esAuthPublico && typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('studyplace:sesion-expirada', {
+                detail: { endpoint: route },
+              }));
+            }
           }
 
           const error = new Error(
