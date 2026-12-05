@@ -241,6 +241,17 @@
   font-size: 0.875rem;
 }
 
+.noscript-banner {
+  margin: 1.5rem auto;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
+  border-inline-start: 4px solid var(--color-warning);
+  background-color: var(--color-warning-bg);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+}
+
 /* Tarjetas de sección y cabeceras internas */
 .card-section {
   background: var(--color-surface);

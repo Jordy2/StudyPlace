@@ -4,6 +4,7 @@
  */
 const Layout = {
   usuarioActual: null,
+  sesionConfirmada: false,
   _promesaListo: null,
   _resolverListo: null,
   _eventosMovilRegistrados: false,
@@ -67,16 +68,19 @@ const Layout = {
         const res = await window.API?.fetch('auth/me.php');
         if (res?.datos?.usuario) {
           this.usuarioActual = res.datos.usuario;
+          this.sesionConfirmada = true;
           localStorage.setItem(storageKey, JSON.stringify(this.usuarioActual));
         }
       } catch (err) {
         if (err?.status === 401 || err?.status === 403) {
           this.usuarioActual = null;
+          this.sesionConfirmada = false;
           window.API?.limpiarSesionLocal();
         }
       }
     } else {
       this.usuarioActual = null;
+      this.sesionConfirmada = false;
       localStorage.removeItem(storageKey);
     }
 
@@ -84,6 +88,7 @@ const Layout = {
       window.MenuComponente.renderizar('menu-navegacion', this.usuarioActual);
     }
 
+    this.actualizarCtaInicio();
     this.configurarMenuMovil();
 
     if (this._resolverListo) {
@@ -203,18 +208,47 @@ const Layout = {
     return this.usuarioActual;
   },
 
+  desbloquearVista() {
+    document.documentElement.classList.remove('auth-pending');
+  },
+
+  actualizarCtaInicio() {
+    const cta = document.getElementById('hero-cta');
+    if (!cta) return;
+
+    const rutas = this.obtenerRutas();
+    const rol = this.usuarioActual?.rol;
+    if (rol === 'estudiante') {
+      cta.href = rutas.buscar;
+      cta.textContent = 'Buscar Mentores';
+    } else if (rol === 'mentor') {
+      cta.href = rutas.disponibilidad;
+      cta.textContent = 'Gestionar Mi Disponibilidad';
+    } else if (rol === 'administrador') {
+      cta.href = rutas.catalogos;
+      cta.textContent = 'Administrar Catálogos';
+    } else {
+      cta.href = rutas.login;
+      cta.textContent = 'Comenzar ahora';
+    }
+  },
+
   requerirRol(rolesPermitidos, redireccion = 'login.html') {
     const roles = Array.isArray(rolesPermitidos) ? rolesPermitidos : [rolesPermitidos];
     if (!this.usuarioActual || !roles.includes(this.usuarioActual.rol)) {
       const rutaLogin = this.esSubpagina() ? redireccion : `paginas/${redireccion}`;
-      window.location.href = rutaLogin;
+      window.location.replace(rutaLogin);
       return false;
     }
+    this.desbloquearVista();
     return true;
   },
 
   redirigirSiAutenticado(destino = null) {
-    if (!this.usuarioActual) return false;
+    if (!this.usuarioActual || !this.sesionConfirmada) {
+      this.desbloquearVista();
+      return false;
+    }
     const url = destino || this.obtenerRutas().inicio;
     window.location.replace(url);
     return true;

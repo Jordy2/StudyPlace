@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/layout.css" />
     <link rel="stylesheet" href="../css/componentes.css" />
     <link rel="stylesheet" href="../css/paginas/mentorias.css" />
+    <script>document.documentElement.classList.add('auth-pending');</script>
   </head>
   <body>
     <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -35,6 +36,13 @@
         </button>
       </div>
     </header>
+
+    <noscript>
+      <style>#contenido-principal { display: none; }</style>
+      <div class="container noscript-banner" role="alert">
+        <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para verificar tu sesión y buscar mentores.
+      </div>
+    </noscript>
 
     <main id="contenido-principal" class="container module-main" tabindex="-1">
       <section class="module-panel" aria-labelledby="titulo-busqueda">
@@ -99,12 +107,6 @@
         >
           <p class="search-message">Cargando mentores...</p>
         </section>
-
-        <noscript
-          ><p class="search-message">
-            Necesitas activar JavaScript para buscar mentores.
-          </p></noscript
-        >
       </section>
     </main>
 

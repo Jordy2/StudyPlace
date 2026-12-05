@@ -58,6 +58,10 @@ a:hover {
 }
 
 /* Utilidades globales */
+.auth-pending #contenido-principal {
+  visibility: hidden;
+}
+
 [hidden],
 .hidden {
   display: none !important;

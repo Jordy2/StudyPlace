@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/componentes.css">
   <link rel="stylesheet" href="../css/paginas/logros.css">
+  <script>document.documentElement.classList.add('auth-pending');</script>
 </head>
 <body>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
@@ -23,6 +24,13 @@
       <button class="menu-toggle" id="btn-menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-navegacion" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
     </div>
   </header>
+
+  <noscript>
+    <style>#contenido-principal { display: none; }</style>
+    <div class="container noscript-banner" role="alert">
+      <strong>JavaScript desactivado:</strong> StudyPlace requiere JavaScript habilitado para verificar tu sesión y cargar esta pantalla.
+    </div>
+  </noscript>
 
   <main id="contenido-principal" class="container" tabindex="-1">
     <div class="page-header">
