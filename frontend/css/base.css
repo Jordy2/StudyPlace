@@ -60,7 +60,7 @@ a:hover {
 /* Utilidades globales */
 [hidden],
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .sr-only {
