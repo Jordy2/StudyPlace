@@ -4,7 +4,7 @@ namespace App\Validadores;
 
 use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
-use InvalidArgumentException;
+use App\Excepciones\ConflictoReservaException;
 
 /**
  * Garantiza que ni el mentor ni el estudiante tengan reservas activas solapadas (fases: crear_transaccion, unirse).
@@ -18,7 +18,7 @@ class ValidadorChoquesHorario implements ValidadorReservaInterface {
 
   /**
    * @param array<string, mixed> $contexto Claves esperadas: fase, estudiante_id, fecha, hora_inicio, hora_fin y mentor_id al crear.
-   * @throws InvalidArgumentException Si existe solapamiento de horario para mentor o estudiante.
+   * @throws ConflictoReservaException Si existe solapamiento de horario para mentor o estudiante.
    */
   public function validar(array $contexto): void {
     $fase = (string) ($contexto['fase'] ?? '');
@@ -30,12 +30,12 @@ class ValidadorChoquesHorario implements ValidadorReservaInterface {
     if ($fase === 'crear_transaccion') {
       $mentorId = (int) ($contexto['mentor_id'] ?? 0);
       if ($this->reservaRepo->existeChoqueMentor($mentorId, $fecha, $inicio, $fin)) {
-        throw new InvalidArgumentException('El mentor ya tiene una reserva en ese horario.');
+        throw new ConflictoReservaException('El mentor ya tiene una reserva en ese horario.');
       }
     }
 
     if ($this->reservaRepo->existeChoqueEstudiante($estudianteId, $fecha, $inicio, $fin)) {
-      throw new InvalidArgumentException('Ya tienes otra tutoría en ese horario.');
+      throw new ConflictoReservaException('Ya tienes otra tutoría en ese horario.');
     }
   }
 }

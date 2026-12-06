@@ -3,6 +3,9 @@
 namespace App\Controladores;
 
 use App\Contratos\AutenticacionServicioInterface;
+use App\Excepciones\ContrasenaIncorrectaException;
+use App\Excepciones\CuentaBloqueadaException;
+use App\Excepciones\UsuarioNoExistenteException;
 use App\Middleware\AutenticacionMiddleware;
 use DomainException;
 use InvalidArgumentException;
@@ -48,9 +51,15 @@ class AutenticacionControlador extends ControladorBase {
     try {
       $resultado = $this->authServicio->autenticar($correo, $password);
       $this->responderExito($resultado, 200, 'Inicio de sesión exitoso.');
+    } catch (UsuarioNoExistenteException $e) {
+      $this->responderError($e->getMessage(), 404);
+    } catch (ContrasenaIncorrectaException $e) {
+      $this->responderError($e->getMessage(), 401);
+    } catch (CuentaBloqueadaException $e) {
+      $this->responderError($e->getMessage(), 403);
     } catch (DomainException $e) {
       $mensaje = $e->getMessage();
-      $codigo = (str_contains($mensaje, 'suspendida') || str_contains($mensaje, 'baja')) ? 403 : 401;
+      $codigo = str_contains($mensaje, 'baja') ? 403 : 401;
       $this->responderError($mensaje, $codigo);
     } catch (Throwable $e) {
       $this->manejarExcepcion($e, 'AutenticacionControlador::login', 'Error interno al iniciar sesión.');

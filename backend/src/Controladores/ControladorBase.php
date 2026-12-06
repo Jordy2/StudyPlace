@@ -2,6 +2,8 @@
 
 namespace App\Controladores;
 
+use App\Excepciones\ConflictoReservaException;
+use App\Excepciones\JsonInvalidoException;
 use App\Vistas\RespuestaHttpException;
 use DomainException;
 use InvalidArgumentException;
@@ -12,18 +14,35 @@ use Throwable;
  * Clase base con utilidades HTTP comunes y mapeo uniforme de excepciones para controladores REST.
  */
 abstract class ControladorBase {
+  /** Decodifica un JSON objeto/arreglo y lanza JsonInvalidoException si está malformado. */
+  protected function decodificarJson(string $raw): array {
+    if (trim($raw) === '') {
+      return [];
+    }
+
+    $datos = json_decode($raw, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
+      throw new JsonInvalidoException();
+    }
+
+    return $datos;
+  }
+
   protected function obtenerCuerpoJson(): array {
     $raw = file_get_contents('php://input');
     if ($raw === false || trim($raw) === '') {
       return !empty($_POST) ? $_POST : [];
     }
 
-    $datos = json_decode($raw, true);
-    if (!is_array($datos)) {
-      return !empty($_POST) ? $_POST : [];
+    if (!empty($_POST)) {
+      return $_POST;
     }
 
-    return $datos;
+    try {
+      return $this->decodificarJson($raw);
+    } catch (JsonInvalidoException $e) {
+      $this->responderError($e->getMessage(), 400);
+    }
   }
 
   /** Resuelve el verbo HTTP soportando emulación vía _method o X-HTTP-Method-Override en POST. */
@@ -64,6 +83,10 @@ abstract class ControladorBase {
 
     if ($e instanceof OutOfBoundsException) {
       $this->responderError($e->getMessage(), 404);
+    }
+
+    if ($e instanceof ConflictoReservaException) {
+      $this->responderError($e->getMessage(), 409);
     }
 
     if ($e instanceof InvalidArgumentException) {

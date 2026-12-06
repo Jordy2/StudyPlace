@@ -4,6 +4,9 @@
 require_once __DIR__ . '/../lib/autoload.php';
 
 use App\Contenedor;
+use App\Excepciones\ContrasenaIncorrectaException;
+use App\Excepciones\CuentaBloqueadaException;
+use App\Excepciones\UsuarioNoExistenteException;
 use App\Modelos\Usuario;
 
 echo "INICIANDO PRUEBAS AUTOMATIZADAS DEL MÓDULO 1\n\n";
@@ -118,16 +121,34 @@ try {
   assertPrueba('RF2: Inicio de sesión exitoso: ' . $e->getMessage(), false);
 }
 
-// 6. Login fallido con contraseña incorrecta (RF2)
+// 6. Login fallido: usuario no existente (UsuarioNoExistenteException)
 try {
-  $authServicio->autenticar($correoPrueba, 'ClaveErronea123');
-  assertPrueba('RF2: Rechazo de login con contraseña incorrecta', false);
-} catch (DomainException $e) {
+  $authServicio->autenticar('no.existe.prueba@studyplace.local', 'ClaveErronea123');
+  assertPrueba('RF2: Excepción UsuarioNoExistenteException ante correo inexistente', false);
+} catch (UsuarioNoExistenteException $e) {
   assertPrueba(
-    'RF2: Rechazo de login con contraseña incorrecta',
-    str_contains($e->getMessage(), 'Credenciales incorrectas')
+    'RF2: Excepción UsuarioNoExistenteException ante correo inexistente',
+    str_contains($e->getMessage(), 'No existe una cuenta')
   );
 }
+
+// 6b. Login fallido: contraseña incorrecta (ContrasenaIncorrectaException) y reinicio al acertar
+try {
+  $authServicio->autenticar($correoPrueba, 'ClaveErronea123');
+  assertPrueba('RF2: Rechazo de login con contraseña incorrecta (intento 1/3)', false);
+} catch (ContrasenaIncorrectaException $e) {
+  assertPrueba(
+    'RF2: Rechazo de login con contraseña incorrecta (intento 1/3)',
+    $e->getIntentosRestantes() === 2 && str_contains($e->getMessage(), 'Credenciales incorrectas')
+  );
+}
+
+$loginRecuperado = $authServicio->autenticar($correoPrueba, 'Segura1234*');
+$usuarioTrasAcierto = $contenedor->obtenerUsuarioRepositorio()->buscarPorCorreo($correoPrueba);
+assertPrueba(
+  'RF2: Reinicio del contador de intentos fallidos tras inicio de sesión exitoso',
+  isset($loginRecuperado['token']) && $usuarioTrasAcierto !== null && $usuarioTrasAcierto->getIntentosFallidos() === 0
+);
 
 // 7. Validación de sesión con token activo (RF4)
 $usuarioValidado = $authServicio->validarToken($tokenSesion);
@@ -165,12 +186,40 @@ $stmtSuspender->execute([':correo' => $correoPrueba]);
 try {
   $authServicio->autenticar($correoPrueba, 'Segura1234*');
   assertPrueba('RF2: Bloqueo de inicio de sesión para cuenta suspendida', false);
-} catch (DomainException $e) {
+} catch (CuentaBloqueadaException $e) {
   assertPrueba(
     'RF2: Bloqueo de inicio de sesión para cuenta suspendida',
     str_contains($e->getMessage(), 'suspendida')
   );
 }
+
+// 11. Bloqueo automático tras 3 intentos fallidos consecutivos (CuentaBloqueadaException)
+$contenedor->obtenerUsuarioRepositorio()->actualizarEstado((int)$estudiante->getId(), 'activo');
+$bloqueoAlTercerIntento = false;
+$restantesCorrectos = true;
+
+for ($intento = 1; $intento <= 3; $intento++) {
+  try {
+    $authServicio->autenticar($correoPrueba, 'ClaveMala' . $intento);
+    $restantesCorrectos = false;
+  } catch (ContrasenaIncorrectaException $e) {
+    if ($intento === 3 || $e->getIntentosRestantes() !== (3 - $intento)) {
+      $restantesCorrectos = false;
+    }
+  } catch (CuentaBloqueadaException $e) {
+    $bloqueoAlTercerIntento = ($intento === 3);
+  }
+}
+
+$usuarioBloqueado = $contenedor->obtenerUsuarioRepositorio()->buscarPorCorreo($correoPrueba);
+assertPrueba(
+  'RF2: Bloqueo automático al 3er intento fallido con CuentaBloqueadaException',
+  $restantesCorrectos &&
+  $bloqueoAlTercerIntento &&
+  $usuarioBloqueado !== null &&
+  $usuarioBloqueado->esSuspendido() &&
+  $usuarioBloqueado->getIntentosFallidos() === 3
+);
 
 $stmtClean->execute([':correo' => $correoPrueba]);
 

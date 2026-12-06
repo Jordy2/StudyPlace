@@ -10,7 +10,12 @@ require_once __DIR__ . '/../lib/autoload.php';
 
 use App\Contenedor;
 use App\Contratos\BusquedaMentoresServicioInterface;
+use App\Contratos\ReservaServicioInterface;
 use App\Controladores\BusquedaControlador;
+use App\Controladores\ControladorBase;
+use App\Controladores\ReservaControlador;
+use App\Excepciones\ConflictoReservaException;
+use App\Excepciones\JsonInvalidoException;
 use App\Modelos\Reserva;
 use App\Repositorios\EspacioRepositorio;
 use App\Servicios\EspacioServicio;
@@ -452,6 +457,50 @@ PHP;
   assertSeguridad(
     'M6: Disponibilidad con reserva activa futura rechaza encogimiento y eliminación',
     $rechazaEncoger && $rechazaEliminar
+  );
+
+  // Excepciones tipadas: JsonInvalidoException (400) y ConflictoReservaException (409)
+  $controladorJson = new class extends ControladorBase {
+    public function parsear(string $raw): array {
+      return $this->decodificarJson($raw);
+    }
+  };
+  $jsonMalformadoRechazado = false;
+  try {
+    $controladorJson->parsear('{json_invalido');
+  } catch (JsonInvalidoException) {
+    $jsonMalformadoRechazado = true;
+  }
+  $jsonEscalarRechazado = false;
+  try {
+    $controladorJson->parsear('"solo_texto"');
+  } catch (JsonInvalidoException) {
+    $jsonEscalarRechazado = true;
+  }
+  $jsonValido = $controladorJson->parsear('{"ok":true}');
+  assertSeguridad(
+    'HTTP/400: ControladorBase::decodificarJson() rechaza JSON malformado o escalar con JsonInvalidoException',
+    $jsonMalformadoRechazado && $jsonEscalarRechazado && ($jsonValido['ok'] ?? false) === true
+  );
+
+  $_SERVER['REQUEST_METHOD'] = 'POST';
+  $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $tokens[0];
+  $servicioConflicto = new class implements ReservaServicioInterface {
+    public function crearReserva(int $estudianteId, array $datos): array {
+      throw new ConflictoReservaException('Choque de horario simulado.');
+    }
+    public function unirseReserva(int $reservaId, int $estudianteId): array { return []; }
+    public function listarPorEstudiante(int $estudianteId): array { return []; }
+    public function listarPorMentor(int $mentorId): array { return []; }
+    public function listarGrupalesDisponibles(int $estudianteId): array { return []; }
+    public function cancelarParticipacion(int $reservaId, int $estudianteId): bool { return false; }
+  };
+  $reservaCtrlConflicto = new ReservaControlador($servicioConflicto, $authMiddleware);
+  $respConflicto = capturarRespuesta(fn() => $reservaCtrlConflicto->manejar());
+  unset($_SERVER['REQUEST_METHOD']);
+  assertSeguridad(
+    'HTTP/409: ReservaControlador devuelve 409 ante ConflictoReservaException',
+    $respConflicto['codigo'] === 409
   );
 } finally {
   @unlink(__DIR__ . '/_worker_concurrencia.php');

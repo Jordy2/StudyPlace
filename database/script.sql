@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `rol` ENUM('estudiante', 'mentor', 'administrador') NOT NULL,
   `semestre` TINYINT UNSIGNED NULL,
   `estado` ENUM('activo', 'suspendido', 'eliminado') NOT NULL DEFAULT 'activo',
+  `intentos_fallidos` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_usuarios_correo` (`correo`),

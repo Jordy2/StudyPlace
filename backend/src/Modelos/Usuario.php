@@ -11,6 +11,7 @@ class Usuario {
   private string $rol;
   private ?int $semestre;
   private string $estado;
+  private int $intentosFallidos;
   private ?string $createdAt;
   private ?string $updatedAt;
 
@@ -23,7 +24,8 @@ class Usuario {
     ?int $semestre = null,
     string $estado = 'activo',
     ?string $createdAt = null,
-    ?string $updatedAt = null
+    ?string $updatedAt = null,
+    int $intentosFallidos = 0
   ) {
     $this->id = $id;
     $this->nombre = $nombre;
@@ -34,6 +36,7 @@ class Usuario {
     $this->estado = $estado;
     $this->createdAt = $createdAt;
     $this->updatedAt = $updatedAt;
+    $this->intentosFallidos = max(0, $intentosFallidos);
   }
 
   public function getId(): ?int {
@@ -64,6 +67,10 @@ class Usuario {
     return $this->estado;
   }
 
+  public function getIntentosFallidos(): int {
+    return $this->intentosFallidos;
+  }
+
   public function getCreatedAt(): ?string {
     return $this->createdAt;
   }
@@ -90,6 +97,10 @@ class Usuario {
 
   public function setEstado(string $estado): void {
     $this->estado = $estado;
+  }
+
+  public function setIntentosFallidos(int $intentos): void {
+    $this->intentosFallidos = max(0, $intentos);
   }
 
   public function esActivo(): bool {
@@ -141,7 +152,8 @@ class Usuario {
       isset($datos['semestre']) && $datos['semestre'] !== null ? (int)$datos['semestre'] : null,
       $datos['estado'] ?? 'activo',
       $datos['created_at'] ?? null,
-      $datos['updated_at'] ?? null
+      $datos['updated_at'] ?? null,
+      isset($datos['intentos_fallidos']) ? (int)$datos['intentos_fallidos'] : 0
     );
   }
 }

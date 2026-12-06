@@ -3,6 +3,7 @@
 namespace App\Validadores;
 
 use App\Contratos\ValidadorReservaInterface;
+use App\Excepciones\ConflictoReservaException;
 use InvalidArgumentException;
 
 /**
@@ -27,7 +28,7 @@ class ValidadorEstadoParticipacionReserva implements ValidadorReservaInterface {
     }
 
     if (!in_array($reserva['estado'] ?? '', ['pendiente', 'aceptada'], true)) {
-      throw new InvalidArgumentException('La reserva no está disponible.');
+      throw new ConflictoReservaException('La reserva no está disponible.');
     }
 
     $fecha = (string) ($reserva['fecha'] ?? '');
@@ -45,11 +46,11 @@ class ValidadorEstadoParticipacionReserva implements ValidadorReservaInterface {
     }
 
     if ((int) ($reserva['solicitante_id'] ?? 0) === $estudianteId) {
-      throw new InvalidArgumentException('Ya eres el solicitante de esta reserva.');
+      throw new ConflictoReservaException('Ya eres el solicitante de esta reserva.');
     }
 
     if ($participanteActivo) {
-      throw new InvalidArgumentException('Ya estás inscrito en esta reserva.');
+      throw new ConflictoReservaException('Ya estás inscrito en esta reserva.');
     }
   }
 }

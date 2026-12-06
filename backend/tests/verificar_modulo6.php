@@ -188,6 +188,8 @@ final class UsuarioRepoFalsoM6 implements UsuarioRepositorioInterface {
   public function listar(array $filtros = []): array { return []; }
   public function actualizarRol(int $id, string $rol): bool { return true; }
   public function actualizarEstado(int $id, string $estado): bool { return true; }
+  public function registrarIntentoFallido(int $id, int $intentos, bool $bloquear = false): bool { return true; }
+  public function reiniciarIntentosFallidos(int $id): bool { return true; }
 }
 
 function crearServicioPrueba(

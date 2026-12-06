@@ -15,7 +15,7 @@ class UsuarioRepositorio implements UsuarioRepositorioInterface {
   }
 
   public function buscarPorId(int $id): ?Usuario {
-    $sql = 'SELECT id, nombre, correo, password_hash, rol, semestre, estado, created_at, updated_at
+    $sql = 'SELECT id, nombre, correo, password_hash, rol, semestre, estado, intentos_fallidos, created_at, updated_at
             FROM usuarios
             WHERE id = :id
             LIMIT 1';
@@ -32,7 +32,7 @@ class UsuarioRepositorio implements UsuarioRepositorioInterface {
   }
 
   public function buscarPorCorreo(string $correo): ?Usuario {
-    $sql = 'SELECT id, nombre, correo, password_hash, rol, semestre, estado, created_at, updated_at
+    $sql = 'SELECT id, nombre, correo, password_hash, rol, semestre, estado, intentos_fallidos, created_at, updated_at
             FROM usuarios
             WHERE correo = :correo
             LIMIT 1';
@@ -147,7 +147,23 @@ class UsuarioRepositorio implements UsuarioRepositorioInterface {
   }
 
   public function actualizarEstado(int $id, string $estado): bool {
-    $stmt = $this->pdo->prepare('UPDATE usuarios SET estado = :estado WHERE id = :id');
+    $sql = $estado === 'activo'
+      ? 'UPDATE usuarios SET estado = :estado, intentos_fallidos = 0 WHERE id = :id'
+      : 'UPDATE usuarios SET estado = :estado WHERE id = :id';
+    $stmt = $this->pdo->prepare($sql);
     return $stmt->execute([':estado' => $estado, ':id' => $id]);
+  }
+
+  public function registrarIntentoFallido(int $id, int $intentos, bool $bloquear = false): bool {
+    $sql = $bloquear
+      ? 'UPDATE usuarios SET intentos_fallidos = :intentos, estado = \'suspendido\' WHERE id = :id'
+      : 'UPDATE usuarios SET intentos_fallidos = :intentos WHERE id = :id';
+    $stmt = $this->pdo->prepare($sql);
+    return $stmt->execute([':intentos' => $intentos, ':id' => $id]);
+  }
+
+  public function reiniciarIntentosFallidos(int $id): bool {
+    $stmt = $this->pdo->prepare('UPDATE usuarios SET intentos_fallidos = 0 WHERE id = :id');
+    return $stmt->execute([':id' => $id]);
   }
 }

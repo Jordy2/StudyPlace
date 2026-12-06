@@ -138,6 +138,12 @@ $mockUsuarioRepo = new class implements UsuarioRepositorioInterface {
   public function actualizarEstado(int $id, string $estado): bool {
     return true;
   }
+  public function registrarIntentoFallido(int $id, int $intentos, bool $bloquear = false): bool {
+    return true;
+  }
+  public function reiniciarIntentosFallidos(int $id): bool {
+    return true;
+  }
 };
 
 $mockMentorMateriaRepo = new class implements MentorMateriaRepositorioInterface {

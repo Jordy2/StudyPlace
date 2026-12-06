@@ -3,6 +3,7 @@
 namespace App\Controladores;
 
 use App\Contratos\ReservaServicioInterface;
+use App\Excepciones\ConflictoReservaException;
 use App\Middleware\AutenticacionMiddleware;
 use InvalidArgumentException;
 use Throwable;
@@ -62,21 +63,11 @@ class ReservaControlador extends ControladorBase {
       }
 
       $this->responderError('Método HTTP no soportado: ' . $metodo, 405);
+    } catch (ConflictoReservaException $e) {
+      $this->responderError($e->getMessage(), 409);
     } catch (InvalidArgumentException $e) {
       $mensaje = $e->getMessage();
-      $codigo = 400;
-      if (str_contains($mensaje, 'no existe')) {
-        $codigo = 404;
-      } elseif (
-        str_contains($mensaje, 'choque') ||
-        str_contains($mensaje, 'ya tiene') ||
-        str_contains($mensaje, 'Ya tienes') ||
-        str_contains($mensaje, 'ya está') ||
-        str_contains($mensaje, 'Ya estás') ||
-        str_contains($mensaje, 'cupo máximo')
-      ) {
-        $codigo = 409;
-      }
+      $codigo = str_contains($mensaje, 'no existe') ? 404 : 400;
       $this->responderError($mensaje, $codigo);
     } catch (Throwable $e) {
       $this->manejarExcepcion($e, 'ReservaControlador', 'Error interno al procesar la reserva.', 409);

@@ -3,6 +3,7 @@
 namespace App\Validadores;
 
 use App\Contratos\ValidadorReservaInterface;
+use App\Excepciones\ConflictoReservaException;
 use InvalidArgumentException;
 
 /**
@@ -26,11 +27,11 @@ class ValidadorCupoReserva implements ValidadorReservaInterface {
     }
 
     if (($reserva['tipo'] ?? '') !== 'grupal') {
-      throw new InvalidArgumentException('Esta reserva no admite más participantes.');
+      throw new ConflictoReservaException('Esta reserva no admite más participantes.');
     }
 
     if ($participantes >= (int) ($reserva['cupo_maximo'] ?? 0)) {
-      throw new InvalidArgumentException('La reserva ya alcanzó su cupo máximo.');
+      throw new ConflictoReservaException('La reserva ya alcanzó su cupo máximo.');
     }
   }
 }

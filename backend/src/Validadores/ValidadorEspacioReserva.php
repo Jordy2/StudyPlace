@@ -5,6 +5,7 @@ namespace App\Validadores;
 use App\Contratos\EspacioRepositorioInterface;
 use App\Contratos\ReservaLecturaRepositorioInterface;
 use App\Contratos\ValidadorReservaInterface;
+use App\Excepciones\ConflictoReservaException;
 use InvalidArgumentException;
 
 /**
@@ -50,7 +51,7 @@ class ValidadorEspacioReserva implements ValidadorReservaInterface {
         (string) $contexto['hora_inicio'],
         (string) $contexto['hora_fin']
       )) {
-        throw new InvalidArgumentException('El espacio físico ya está reservado en ese horario.');
+        throw new ConflictoReservaException('El espacio físico ya está reservado en ese horario.');
       }
     }
   }

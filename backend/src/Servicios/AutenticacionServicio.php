@@ -5,6 +5,9 @@ namespace App\Servicios;
 use App\Contratos\AutenticacionServicioInterface;
 use App\Contratos\TokenRepositorioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
+use App\Excepciones\ContrasenaIncorrectaException;
+use App\Excepciones\CuentaBloqueadaException;
+use App\Excepciones\UsuarioNoExistenteException;
 use App\Modelos\Usuario;
 use DomainException;
 use InvalidArgumentException;
@@ -14,6 +17,8 @@ use PDOException;
  * Servicio de autenticación desacoplada por tokens Bearer y registro público (RF1, RF2, RF16, RNF10).
  */
 class AutenticacionServicio implements AutenticacionServicioInterface {
+  private const MAX_INTENTOS_FALLIDOS = 3;
+
   private UsuarioRepositorioInterface $usuarioRepo;
   private TokenRepositorioInterface $tokenRepo;
   private int $horasExpiracion;
@@ -96,10 +101,10 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
   }
 
   /**
-   * Autentica credenciales, purga tokens vencidos y emite un nuevo token Bearer de 64 caracteres.
+   * Autentica credenciales, controla intentos fallidos (máx. 3), purga tokens vencidos y emite un token Bearer.
    *
    * @return array{token: string, expira_en: string, usuario: array<string, mixed>}
-   * @throws InvalidArgumentException|DomainException Si las credenciales o el estado de cuenta son inválidos.
+   * @throws InvalidArgumentException|UsuarioNoExistenteException|ContrasenaIncorrectaException|CuentaBloqueadaException|DomainException
    */
   public function autenticar(string $correo, string $password): array {
     $correo = mb_strtolower(trim($correo));
@@ -110,20 +115,41 @@ class AutenticacionServicio implements AutenticacionServicioInterface {
 
     $usuario = $this->usuarioRepo->buscarPorCorreo($correo);
 
-    if (!$usuario || !password_verify($password, $usuario->getPasswordHash())) {
-      throw new DomainException('Credenciales incorrectas.');
-    }
-
-    if ($usuario->esSuspendido()) {
-      throw new DomainException('Su cuenta se encuentra suspendida. Contacte al administrador.');
+    if (!$usuario) {
+      throw new UsuarioNoExistenteException($correo);
     }
 
     if ($usuario->esEliminado()) {
       throw new DomainException('Su cuenta ha sido dada de baja.');
     }
 
+    if ($usuario->esSuspendido()) {
+      $motivo = $usuario->getIntentosFallidos() >= self::MAX_INTENTOS_FALLIDOS
+        ? 'Su cuenta está suspendida por superar 3 intentos fallidos de inicio de sesión. Contacte al administrador.'
+        : 'Su cuenta se encuentra suspendida. Contacte al administrador.';
+      throw new CuentaBloqueadaException($motivo);
+    }
+
     if (!$usuario->esActivo()) {
       throw new DomainException('Su cuenta no está activa.');
+    }
+
+    if (!password_verify($password, $usuario->getPasswordHash())) {
+      $intentos = $usuario->getIntentosFallidos() + 1;
+      $bloquear = $intentos >= self::MAX_INTENTOS_FALLIDOS;
+      $this->usuarioRepo->registrarIntentoFallido((int)$usuario->getId(), $intentos, $bloquear);
+
+      if ($bloquear) {
+        throw new CuentaBloqueadaException(
+          'Su cuenta ha sido suspendida tras superar 3 intentos fallidos de inicio de sesión.'
+        );
+      }
+
+      throw new ContrasenaIncorrectaException(self::MAX_INTENTOS_FALLIDOS - $intentos);
+    }
+
+    if ($usuario->getIntentosFallidos() > 0) {
+      $this->usuarioRepo->reiniciarIntentosFallidos((int)$usuario->getId());
     }
 
     $token = bin2hex(random_bytes(32));
