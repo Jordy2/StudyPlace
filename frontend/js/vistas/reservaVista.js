@@ -263,16 +263,36 @@ const ReservaVista = {
     );
   },
 
+  /** Registra el filtro por estado y las acciones aceptar/rechazar de la tabla del mentor (M7). */
+  configurarEventosMentor({ onCambiarFiltro, onAceptar, onRechazar } = {}) {
+    document.getElementById('filtro-estado-solicitudes')?.addEventListener('change', () => onCambiarFiltro?.());
+
+    window.TablaComponente.vincularAcciones('tabla-mentor-reservas-body', {
+      aceptar: (id) => onAceptar?.(Number(id)),
+      rechazar: (id) => onRechazar?.(Number(id)),
+    });
+  },
+
+  obtenerFiltroEstadoSolicitudes() {
+    return document.getElementById('filtro-estado-solicitudes')?.value || 'pendiente';
+  },
+
   renderizarReservasMentor(reservas) {
     const { escaparHtml } = window.Utilidades;
     window.TablaComponente.renderizarFilas(
       'tabla-mentor-reservas-body',
       reservas,
-      6,
-      'Aún no tienes tutorías reservadas.',
+      7,
+      'No hay solicitudes para mostrar con este filtro.',
       (r) => {
         const horaIni = escaparHtml(String(r.hora_inicio).slice(0, 5));
         const horaFin = escaparHtml(String(r.hora_fin).slice(0, 5));
+        const id = escaparHtml(r.id);
+        const accionesHtml = r.estado === 'pendiente'
+          ? `<button type="button" class="btn btn-primary btn-sm" data-accion="aceptar" data-id="${id}">Aceptar</button>
+             <button type="button" class="btn btn-danger btn-sm" data-accion="rechazar" data-id="${id}">Rechazar</button>`
+          : '<span class="text-muted">-</span>';
+
         return `
           <tr>
             <td><strong>${escaparHtml(r.materia_codigo)}</strong> - ${escaparHtml(r.materia_nombre)}</td>
@@ -281,10 +301,33 @@ const ReservaVista = {
             <td>${this.formatearEspacio(r)}</td>
             <td><span class="badge badge-rol">${escaparHtml(r.tipo)}</span> (${Number(r.participantes)} / ${Number(r.cupo_maximo)})</td>
             <td>${this.badgeEstado(r.estado)}</td>
+            <td><div class="table-actions">${accionesHtml}</div></td>
           </tr>
         `;
       }
     );
+  },
+
+  /** Abre la confirmación para aceptar o rechazar; accion es 'aceptar' o 'rechazar'. */
+  abrirConfirmacionSolicitud(accion, solicitud, onConfirmar) {
+    const esAceptar = accion === 'aceptar';
+    window.ModalComponente.confirmar({
+      modalId: 'modal-confirmar-solicitud',
+      mensajeId: 'confirmar-solicitud-mensaje',
+      btnConfirmarId: 'btn-confirmar-solicitud',
+      titulo: esAceptar ? 'Aceptar Solicitud' : 'Rechazar Solicitud',
+      mensaje: esAceptar
+        ? `¿Aceptar la tutoría de ${solicitud.materia_nombre} con ${solicitud.solicitante_nombre} el ${solicitud.fecha}?`
+        : `¿Rechazar la tutoría de ${solicitud.materia_nombre} solicitada por ${solicitud.solicitante_nombre} el ${solicitud.fecha}?`,
+      textoConfirmar: esAceptar ? 'Aceptar Solicitud' : 'Rechazar Solicitud',
+      textoCargando: esAceptar ? 'Aceptando...' : 'Rechazando...',
+      variante: esAceptar ? 'primary' : 'danger',
+      onConfirmar,
+    });
+  },
+
+  cerrarConfirmacionSolicitud() {
+    window.ModalComponente.cerrar('modal-confirmar-solicitud');
   },
 
   abrirConfirmacionCancelar(reserva, onConfirmar) {

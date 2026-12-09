@@ -1,11 +1,12 @@
 /**
- * Controlador de reservas.html: agenda del mentor, nuevas reservas, unión a grupales y cancelaciones (RF10, RF11).
+ * Controlador de reservas.html: solicitudes del mentor (RF12), nuevas reservas, unión a grupales y cancelaciones (RF10, RF11).
  */
 const ReservaControlador = {
   mentores: [],
   espacios: [],
   misReservas: [],
   grupalesDisponibles: [],
+  solicitudesMentor: [],
 
   DIAS_INDICE: {
     domingo: 0,
@@ -25,7 +26,12 @@ const ReservaControlador = {
     window.ReservaVista.mostrarSeccionPorRol(usuario.rol);
 
     if (usuario.rol === 'mentor') {
-      await this.cargarReservasMentor();
+      window.ReservaVista.configurarEventosMentor({
+        onCambiarFiltro: () => this.cargarSolicitudesMentor(),
+        onAceptar: (id) => this.pedirConfirmacionSolicitud('aceptar', id),
+        onRechazar: (id) => this.pedirConfirmacionSolicitud('rechazar', id),
+      });
+      await this.cargarSolicitudesMentor();
       return;
     }
 
@@ -286,13 +292,42 @@ const ReservaControlador = {
     }
   },
 
-  async cargarReservasMentor() {
+  /** Carga las solicitudes del mentor según el filtro de estado elegido (M7). */
+  async cargarSolicitudesMentor() {
     try {
-      const reservas = await window.ReservaModelo.listarMisReservas();
-      window.ReservaVista.renderizarReservasMentor(reservas);
+      const estado = window.ReservaVista.obtenerFiltroEstadoSolicitudes();
+      this.solicitudesMentor = await window.ReservaModelo.listarSolicitudes(estado);
+      window.ReservaVista.renderizarReservasMentor(this.solicitudesMentor);
     } catch (e) {
-      window.ReservaVista.mostrarAlerta(`Error al cargar tu agenda de reservas: ${e.message}`, true);
+      window.ReservaVista.mostrarAlerta(`Error al cargar tus solicitudes: ${e.message}`, true);
     }
+  },
+
+  pedirConfirmacionSolicitud(accion, id) {
+    const solicitud = this.solicitudesMentor.find((r) => Number(r.id) === id);
+    if (!solicitud) return;
+
+    window.ReservaVista.abrirConfirmacionSolicitud(
+      accion,
+      solicitud,
+      () => this.resolverSolicitud(accion, id)
+    );
+  },
+
+  async resolverSolicitud(accion, id) {
+    try {
+      const res = accion === 'aceptar'
+        ? await window.ReservaModelo.aceptarSolicitud(id)
+        : await window.ReservaModelo.rechazarSolicitud(id);
+
+      window.ReservaVista.cerrarConfirmacionSolicitud();
+      window.ReservaVista.mostrarAlerta(res?.mensaje || 'Solicitud actualizada correctamente.');
+    } catch (e) {
+      window.ReservaVista.cerrarConfirmacionSolicitud();
+      window.ReservaVista.mostrarAlerta(e.message, true);
+    }
+
+    await this.cargarSolicitudesMentor();
   },
 
   async unirseAGrupal(reserva) {

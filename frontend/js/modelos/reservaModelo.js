@@ -1,4 +1,4 @@
-/** Modelo cliente para reservas, tutorías grupales disponibles y cancelación de participación. */
+/** Modelo cliente para reservas, tutorías grupales, cancelación de participación y gestión de solicitudes del mentor (M7). */
 const ReservaModelo = {
   async listarMentores() {
     const res = await window.API.fetch('busqueda/mentores.php');
@@ -37,6 +37,25 @@ const ReservaModelo = {
   async cancelarParticipacion(reservaId) {
     return await window.API.fetch(`reservas/reservas.php?id=${encodeURIComponent(reservaId)}`, {
       method: 'DELETE',
+    });
+  },
+
+  async listarSolicitudes(estado = 'pendiente') {
+    const res = await window.API.fetch(`reservas/solicitudes.php?estado=${encodeURIComponent(estado)}`);
+    return res?.datos || [];
+  },
+
+  async aceptarSolicitud(reservaId) {
+    return await window.API.fetch(`reservas/solicitudes.php?accion=aceptar&id=${encodeURIComponent(reservaId)}`, {
+      method: 'POST',
+      body: { accion: 'aceptar', reserva_id: reservaId },
+    });
+  },
+
+  async rechazarSolicitud(reservaId) {
+    return await window.API.fetch(`reservas/solicitudes.php?accion=rechazar&id=${encodeURIComponent(reservaId)}`, {
+      method: 'POST',
+      body: { accion: 'rechazar', reserva_id: reservaId },
     });
   },
 };
