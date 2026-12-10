@@ -22,6 +22,7 @@ use App\Contratos\ReservaRepositorioInterface;
 use App\Contratos\ReservaServicioInterface;
 use App\Contratos\SaludRepositorioInterface;
 use App\Contratos\SaludServicioInterface;
+use App\Contratos\SolicitudServicioInterface;
 use App\Contratos\TokenRepositorioInterface;
 use App\Contratos\UsuarioRepositorioInterface;
 use App\Controladores\AuditoriaControlador;
@@ -34,6 +35,7 @@ use App\Controladores\MateriaControlador;
 use App\Controladores\PerfilControlador;
 use App\Controladores\ReservaControlador;
 use App\Controladores\SaludControlador;
+use App\Controladores\SolicitudControlador;
 use App\Controladores\UsuarioAdminControlador;
 use App\Middleware\AutenticacionMiddleware;
 use App\Repositorios\AuditoriaRepositorio;
@@ -57,6 +59,7 @@ use App\Servicios\MateriaServicio;
 use App\Servicios\PerfilServicio;
 use App\Servicios\ReservaServicio;
 use App\Servicios\SaludServicio;
+use App\Servicios\SolicitudServicio;
 use App\Validadores\ValidadorChoquesHorario;
 use App\Validadores\ValidadorCupoReserva;
 use App\Validadores\ValidadorDatosReserva;
@@ -305,6 +308,20 @@ class Contenedor {
   public function obtenerReservaControlador(): ReservaControlador {
     return $this->resolver('reservaControlador', fn() => new ReservaControlador(
       $this->obtenerReservaServicio(),
+      $this->obtenerAutenticacionMiddleware()
+    ));
+  }
+
+  /** Servicio de gestión de solicitudes (M7): reutiliza el repositorio de reservas del M6. */
+  public function obtenerSolicitudServicio(): SolicitudServicioInterface {
+    return $this->resolver('solicitudServicio', fn() => new SolicitudServicio(
+      $this->obtenerReservaRepositorio()
+    ));
+  }
+
+  public function obtenerSolicitudControlador(): SolicitudControlador {
+    return $this->resolver('solicitudControlador', fn() => new SolicitudControlador(
+      $this->obtenerSolicitudServicio(),
       $this->obtenerAutenticacionMiddleware()
     ));
   }

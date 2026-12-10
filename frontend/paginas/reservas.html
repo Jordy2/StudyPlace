@@ -180,10 +180,20 @@
       </section>
     </section>
 
-    <!-- Vista Mentor (Solo lectura en Primer Parcial) -->
+    <!-- Vista Mentor (M7 Segundo Parcial): gestión de solicitudes -->
     <section id="seccion-mentor-reservas" hidden>
       <div class="notice-scope">
-        <strong>Vista de Solo Lectura (Primer Parcial):</strong> Puedes consultar las tutorías que los estudiantes han agendado contigo. La gestión de aceptación o rechazo de solicitudes y generación de PIN corresponden al Segundo Parcial.
+        <strong>Gestión de solicitudes (Segundo Parcial):</strong> Acepta o rechaza las solicitudes de tutoría pendientes. Al aceptar, el horario queda confirmado para el estudiante. La generación de PIN y la asistencia se habilitarán en el módulo M8.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="filtro-estado-solicitudes">Mostrar solicitudes</label>
+        <select id="filtro-estado-solicitudes" class="form-select">
+          <option value="pendiente" selected>Pendientes</option>
+          <option value="aceptada">Aceptadas</option>
+          <option value="rechazada">Rechazadas</option>
+          <option value="todas">Todas</option>
+        </select>
       </div>
 
       <div class="table-responsive">
@@ -196,11 +206,12 @@
               <th>Espacio</th>
               <th>Modalidad / Cupo</th>
               <th>Estado</th>
+              <th class="col-actions-sm">Acción</th>
             </tr>
           </thead>
           <tbody id="tabla-mentor-reservas-body">
             <tr>
-              <td colspan="6" class="empty-cell">Cargando tutorías agendadas...</td>
+              <td colspan="7" class="empty-cell">Cargando solicitudes...</td>
             </tr>
           </tbody>
         </table>
@@ -221,6 +232,23 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary btn-modal-cancelar">Volver</button>
         <button type="button" class="btn btn-danger" id="btn-confirmar-cancelar">Confirmar Cancelación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Aceptar/Rechazar Solicitud (M7, RNF7) -->
+  <div class="modal-overlay" id="modal-confirmar-solicitud" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-solicitud-titulo">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-solicitud-titulo">Gestionar Solicitud</h3>
+        <button class="modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmar-solicitud-mensaje" class="modal-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-modal-cancelar">Volver</button>
+        <button type="button" class="btn btn-primary" id="btn-confirmar-solicitud">Confirmar</button>
       </div>
     </div>
   </div>
